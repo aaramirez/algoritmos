@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Árboles generadores mínimos · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="arboles-generadores">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 14</span><h1>Árboles generadores mínimos y unión-búsqueda</h1><p class="lede">Tienda Ejemplo tiene el depósito de Puerto y siete bodegas de barrio en Ciudad Ejemplo, y quiere unirlos con lanzaderas diarias por las avenidas, gastando lo menos posible. De los 56 km de avenidas le bastan 19. Este capítulo demuestra por qué, con la propiedad del corte, y construye la red con tres algoritmos voraces: Kruskal, con la estructura de unión-búsqueda; Prim, con un montículo, y Borůvka, que se reparte entre muchos procesadores.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>El problema: tender la red de bodegas al menor costo</h2><div class="prose"><p>El depósito de Tienda Ejemplo está en Puerto, y desde allí salen los repartos del capítulo 9. Para entregar más rápido, la tienda abrió una <b>bodega de barrio</b> en cada uno de los otros siete barrios de Ciudad Ejemplo. Cada mañana la mercancía tiene que llegar a todas, y para eso el área de reparto contrata <b>lanzaderas</b>: una camioneta que va y viene por una avenida entre las bodegas de sus extremos. Cada una cuesta según los km de su avenida, y la mercancía puede hacer transbordo en cualquier bodega.</p><p>La pregunta es qué avenidas cubrir. Con las 14 se gastan 56 km, y sobra mucho: si de Centro se llega a Mirador y de Mirador a La Vega, una lanzadera directa de Centro a La Vega es un lujo. Lo que se necesita es que desde Puerto se llegue a todas las bodegas, por el camino que sea, con el menor total de kilómetros.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en unir con mangueras ocho tanques de agua. No importa por cuántos tanques pase el agua para llegar a uno, solo que llegue, y cada metro de manguera cuesta. Nunca vale la pena cerrar un circuito: si el agua ya llega de A a C pasando por B, una manguera de A a C no agrega nada. Y hay una regla de bolsillo: si divides los tanques en dos bandos, la manguera más corta entre los dos bandos siempre sirve.</p></div><div class="prose"><p>En el lenguaje del capítulo 8, la ciudad es un <b>grafo no dirigido con pesos</b> (<i>weighted undirected graph</i>) <span class="math">G = (V, E)</span>: 8 vértices, 14 aristas y un peso <span class="math">w(e) &gt; 0</span> por arista, los km. Un subconjunto de aristas que conecta todos los vértices y no tiene ciclos es un <b>árbol generador</b> (<i>spanning tree</i>): tiene exactamente <span class="math">|V| - 1</span> aristas, 7 en la ciudad. Un <b>árbol generador mínimo</b> (<i>minimum spanning tree</i>, AGM o MST) es uno de peso total mínimo. Como los pesos son positivos, la red más barata que conecta todo es siempre un árbol: si tuviera un ciclo, quitar una arista del ciclo la dejaría conectada y más barata. La teoría de los árboles está en <a href="https://aaramirez.github.io/matematicas-discretas/10-arboles.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 10</a>.</p><p>La ciudad tiene 1.122 árboles generadores, y probarlos todos no es un método: un grafo completo (<i>complete graph</i>, con una arista entre cada par de vértices) de <span class="math">n</span> vértices tiene <span class="math">n^{n-2}</span> (la fórmula de Cayley), más de <span class="math">10^{40}</span> con 30 vértices. Los algoritmos de este capítulo encuentran el mínimo en tiempo <span class="math">O(E \log V)</span>, y en la ciudad dan <b>19 km</b>: C–M, V–D, R–B, C–P, M–V, D–E y V–R, la misma red de fibra mínima de Matemáticas discretas con otro nombre.</p></div><figure class="fig fig-comparacion" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 348" style="min-width:620px" role="img" aria-label="Dos árboles generadores sobre las 14 avenidas de Ciudad Ejemplo. A la izquierda, el árbol generador mínimo en verde: C–M, V–D, R–B, C–P, M–V, D–E y V–R, que suman 19 km; desde el depósito de Puerto, Bellavista queda a 14 km por el árbol. A la derecha, el árbol de caminos mínimos desde Puerto en azul: P–C, P–M, P–B, C–V, C–D, B–R y D–E, que suman 27 km, pero cada barrio queda a su distancia mínima del depósito, Bellavista a 6 km." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m">ÁRBOL GENERADOR MÍNIMO</text>
+<text x="20" y="44" class="t t-b k-enl">19 km de lanzaderas</text>
+<path d="M70.4 155.4L53.6 88.6" class="ln s-enl" style="stroke-width:4"/>
+<path d="M86.7 162.1L157.3 117.9" class="ln s-enl" style="stroke-width:4"/>
+<path d="M88.0 175.3L156.0 200.7" class="ln ln-d" style="opacity:.55"/>
+<path d="M77.6 184.6L94.4 251.4" class="ln ln-d" style="opacity:.55"/>
+<path d="M64.4 78.3L155.6 105.7" class="ln ln-d" style="opacity:.55"/>
+<path d="M65.0 74.0L347.0 74.0" class="ln ln-d" style="opacity:.55"/>
+<path d="M170.0 125.0L170.0 191.0" class="ln s-enl" style="stroke-width:4"/>
+<path d="M158.5 215.6L109.5 256.4" class="ln s-enl" style="stroke-width:4"/>
+<path d="M183.7 199.9L264.3 164.1" class="ln s-enl" style="stroke-width:4"/>
+<path d="M113.0 266.0L275.0 266.0" class="ln s-enl" style="stroke-width:4"/>
+<path d="M279.7 172.9L288.3 251.1" class="ln ln-d" style="opacity:.55"/>
+<path d="M288.6 147.4L351.4 84.6" class="ln s-enl" style="stroke-width:4"/>
+<path d="M295.3 252.0L356.7 88.0" class="ln ln-d" style="opacity:.55"/>
+<path d="M183.7 116.1L264.3 151.9" class="ln ln-d" style="opacity:.55"/>
+<rect x="54.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="62.0" y="126.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="114.2" y="131.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="144.0" class="t t-s t-mono t-b " text-anchor="middle">2</text><rect x="114.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="192.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="78.2" y="209.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="86.0" y="222.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="102.2" y="83.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="110.0" y="96.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="198.2" y="65.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="206.0" y="78.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="162.2" y="149.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="170.0" y="162.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="126.2" y="227.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="240.0" class="t t-s t-mono t-b " text-anchor="middle">2</text><rect x="216.2" y="173.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="186.0" class="t t-s t-mono t-b " text-anchor="middle">4</text><rect x="186.2" y="257.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="194.0" y="270.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="276.2" y="203.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="284.0" y="216.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="312.2" y="107.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="320.0" y="120.0" class="t t-s t-mono t-b " text-anchor="middle">2</text><rect x="318.2" y="161.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="326.0" y="174.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="216.2" y="125.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="138.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text><circle cx="50.0" cy="74.0" r="15" class="c-apl"/><text x="50.0" y="78.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="170.0" cy="110.0" r="15" class="caja"/><text x="170.0" y="114.5" class="t t-b " text-anchor="middle">M</text><rect x="152.8" y="74.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="170.0" y="87.0" class="t t-s t-b t-b" text-anchor="middle">5 km</text>
+<circle cx="362.0" cy="74.0" r="15" class="caja"/><text x="362.0" y="78.5" class="t t-b " text-anchor="middle">B</text><rect x="341.5" y="38.0" width="41.0" height="17" rx="8" style="fill:var(--paper)"/><text x="362.0" y="51.0" class="t t-s t-b t-b" text-anchor="middle">14 km</text>
+<circle cx="278.0" cy="158.0" r="15" class="caja"/><text x="278.0" y="162.5" class="t t-b " text-anchor="middle">R</text><rect x="257.5" y="122.0" width="41.0" height="17" rx="8" style="fill:var(--paper)"/><text x="278.0" y="135.0" class="t t-s t-b t-b" text-anchor="middle">12 km</text>
+<circle cx="74.0" cy="170.0" r="15" class="caja"/><text x="74.0" y="174.5" class="t t-b " text-anchor="middle">C</text><rect x="18.8" y="161.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="36.0" y="174.0" class="t t-s t-b t-b" text-anchor="middle">3 km</text>
+<circle cx="170.0" cy="206.0" r="15" class="caja"/><text x="170.0" y="210.5" class="t t-b " text-anchor="middle">V</text><rect x="152.8" y="225.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="170.0" y="238.0" class="t t-s t-b t-b" text-anchor="middle">8 km</text>
+<circle cx="98.0" cy="266.0" r="15" class="caja"/><text x="98.0" y="270.5" class="t t-b " text-anchor="middle">D</text><rect x="77.5" y="285.0" width="41.0" height="17" rx="8" style="fill:var(--paper)"/><text x="98.0" y="298.0" class="t t-s t-b t-b" text-anchor="middle">10 km</text>
+<circle cx="290.0" cy="266.0" r="15" class="caja"/><text x="290.0" y="270.5" class="t t-b " text-anchor="middle">E</text><rect x="269.5" y="285.0" width="41.0" height="17" rx="8" style="fill:var(--paper)"/><text x="290.0" y="298.0" class="t t-s t-b t-b" text-anchor="middle">13 km</text>
+<text x="70.0" y="62.0" class="t t-s t-b k-apl">depósito</text>
+<text x="390" y="24" class="t t-xs t-b t-m">ÁRBOL DE CAMINOS MÍNIMOS DESDE PUERTO</text>
+<text x="390" y="44" class="t t-b k-red">27 km de lanzaderas</text>
+<path d="M440.4 155.4L423.6 88.6" class="ln s-red" style="stroke-width:4"/>
+<path d="M456.7 162.1L527.3 117.9" class="ln ln-d" style="opacity:.55"/>
+<path d="M458.0 175.3L526.0 200.7" class="ln s-red" style="stroke-width:4"/>
+<path d="M447.6 184.6L464.4 251.4" class="ln s-red" style="stroke-width:4"/>
+<path d="M434.4 78.3L525.6 105.7" class="ln s-red" style="stroke-width:4"/>
+<path d="M435.0 74.0L717.0 74.0" class="ln s-red" style="stroke-width:4"/>
+<path d="M540.0 125.0L540.0 191.0" class="ln ln-d" style="opacity:.55"/>
+<path d="M528.5 215.6L479.5 256.4" class="ln ln-d" style="opacity:.55"/>
+<path d="M553.7 199.9L634.3 164.1" class="ln ln-d" style="opacity:.55"/>
+<path d="M483.0 266.0L645.0 266.0" class="ln s-red" style="stroke-width:4"/>
+<path d="M649.7 172.9L658.3 251.1" class="ln ln-d" style="opacity:.55"/>
+<path d="M658.6 147.4L721.4 84.6" class="ln s-red" style="stroke-width:4"/>
+<path d="M665.3 252.0L726.7 88.0" class="ln ln-d" style="opacity:.55"/>
+<path d="M553.7 116.1L634.3 151.9" class="ln ln-d" style="opacity:.55"/>
+<rect x="424.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="432.0" y="126.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="484.2" y="131.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="144.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="484.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="192.0" class="t t-s t-mono t-b " text-anchor="middle">4</text><rect x="448.2" y="209.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="456.0" y="222.0" class="t t-s t-mono t-b " text-anchor="middle">5</text><rect x="472.2" y="83.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="480.0" y="96.0" class="t t-s t-mono t-b " text-anchor="middle">4</text><rect x="568.2" y="65.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="576.0" y="78.0" class="t t-s t-mono t-b " text-anchor="middle">6</text><rect x="532.2" y="149.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="540.0" y="162.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="496.2" y="227.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="504.0" y="240.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="586.2" y="173.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="186.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="556.2" y="257.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="564.0" y="270.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="646.2" y="203.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="654.0" y="216.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="682.2" y="107.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="690.0" y="120.0" class="t t-s t-mono t-b " text-anchor="middle">2</text><rect x="688.2" y="161.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="696.0" y="174.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="586.2" y="125.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="138.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text><circle cx="420.0" cy="74.0" r="15" class="c-apl"/><text x="420.0" y="78.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="540.0" cy="110.0" r="15" class="caja"/><text x="540.0" y="114.5" class="t t-b " text-anchor="middle">M</text><rect x="522.8" y="74.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="540.0" y="87.0" class="t t-s t-b t-b" text-anchor="middle">4 km</text>
+<circle cx="732.0" cy="74.0" r="15" class="caja"/><text x="732.0" y="78.5" class="t t-b " text-anchor="middle">B</text><rect x="714.8" y="38.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="732.0" y="51.0" class="t t-s t-b t-b" text-anchor="middle">6 km</text>
+<circle cx="648.0" cy="158.0" r="15" class="caja"/><text x="648.0" y="162.5" class="t t-b " text-anchor="middle">R</text><rect x="630.8" y="122.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="648.0" y="135.0" class="t t-s t-b t-b" text-anchor="middle">8 km</text>
+<circle cx="444.0" cy="170.0" r="15" class="caja"/><text x="444.0" y="174.5" class="t t-b " text-anchor="middle">C</text><rect x="388.8" y="161.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="406.0" y="174.0" class="t t-s t-b t-b" text-anchor="middle">3 km</text>
+<circle cx="540.0" cy="206.0" r="15" class="caja"/><text x="540.0" y="210.5" class="t t-b " text-anchor="middle">V</text><rect x="522.8" y="225.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="540.0" y="238.0" class="t t-s t-b t-b" text-anchor="middle">7 km</text>
+<circle cx="468.0" cy="266.0" r="15" class="caja"/><text x="468.0" y="270.5" class="t t-b " text-anchor="middle">D</text><rect x="450.8" y="285.0" width="34.4" height="17" rx="8" style="fill:var(--paper)"/><text x="468.0" y="298.0" class="t t-s t-b t-b" text-anchor="middle">8 km</text>
+<circle cx="660.0" cy="266.0" r="15" class="caja"/><text x="660.0" y="270.5" class="t t-b " text-anchor="middle">E</text><rect x="639.5" y="285.0" width="41.0" height="17" rx="8" style="fill:var(--paper)"/><text x="660.0" y="298.0" class="t t-s t-b t-b" text-anchor="middle">11 km</text>
+<text x="440.0" y="62.0" class="t t-s t-b k-apl">depósito</text>
+<text x="20" y="318" class="t t-s t-m">Junto a cada barrio: el recorrido desde el depósito de Puerto por las lanzaderas del árbol.</text>
+<text x="20" y="336" class="t t-s t-m">El árbol mínimo ahorra 8 km de lanzaderas, pero lleva a Bellavista por 14 km en lugar de 6: optimizan cosas distintas.</text>
+</svg></div><figcaption><b>Árbol generador mínimo frente a árbol de caminos mínimos.</b> Los dos usan 7 de las 14 avenidas y llegan al depósito de Puerto y a las siete bodegas de barrio. A la izquierda, en verde, el árbol generador mínimo: 19 km de lanzaderas en total. A la derecha, en azul, el árbol de caminos mínimos desde el depósito de Puerto que calculó Dijkstra en el capítulo 9: 27 km. Junto a cada barrio, la distancia desde Puerto siguiendo las lanzaderas del árbol: en el mínimo, Bellavista queda a 14 km; en el de caminos mínimos, a 6.</figcaption></figure><div class="prose"><p>Son dos problemas distintos que se confunden con facilidad. El árbol de caminos mínimos minimiza la distancia <b>de cada bodega al depósito</b>; el árbol generador mínimo, la <b>suma</b> de las avenidas, sin preocuparse de cuánto viaja cada paquete. El mínimo ahorra 8 km de lanzaderas, pero lleva la mercancía de Bellavista por un rodeo de 14 km.</p></div></section>
+<section><h2>La propiedad del corte y la del ciclo</h2><div class="prose"><p>Todos los algoritmos del capítulo son <b>voraces</b> (<i>greedy</i>): agregan la arista que parece mejor en ese momento y nunca se arrepienten. Que esa elección local no arruine la solución global hay que demostrarlo (el capítulo 11 trata eso), y aquí basta un teorema.</p><p>Un <b>corte</b> (<i>cut</i>) de <span class="math">G</span> es una partición de los vértices en dos grupos, <span class="math">S</span> y <span class="math">V \setminus S</span>. Una arista <b>cruza</b> el corte si tiene un extremo en cada grupo. Un corte <b>respeta</b> un conjunto de aristas <span class="math">A</span> si ninguna arista de <span class="math">A</span> lo cruza. Y una arista que cruza el corte es <b>ligera</b> (<i>light edge</i>) si ninguna otra arista que lo cruza pesa menos.</p></div><div class="enunciado enunciado-teorema" id="c10-corte"><p class="enunciado-t"><b>Teorema 10.1</b> <span class="nombre">(propiedad del corte)</span></p><p>Sea <span class="math">A</span> un conjunto de aristas contenido en algún árbol generador mínimo de <span class="math">G</span>. Sea <span class="math">(S, V \setminus S)</span> un corte que respeta <span class="math">A</span> y sea <span class="math">e</span> una arista ligera que lo cruza. Entonces <span class="math">A \cup \{e\}</span> también está contenido en algún árbol generador mínimo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-corte">Teorema 10.1</a></summary><p><b>Idea:</b> un intercambio. Si el árbol mínimo que contiene a <span class="math">A</span> no usa <span class="math">e</span>, se le cambia por <span class="math">e</span> una arista suya que cruza el mismo corte, y el peso no sube.</p><p>Sea <span class="math">T</span> un árbol generador mínimo con <span class="math">A \subseteq T</span>. Si <span class="math">e \in T</span>, no hay nada que probar. Si no, sea <span class="math">e = uv</span> con <span class="math">u \in S</span> y <span class="math">v \notin S</span>. En <span class="math">T</span> hay un único camino de <span class="math">u</span> a <span class="math">v</span>; empieza en <span class="math">S</span> y termina fuera, así que alguna arista <span class="math">f</span> de ese camino cruza el corte. Como el corte respeta <span class="math">A</span>, <span class="math">f \notin A</span>. Sea <span class="math">T' = T - f + e</span>. Quitar <span class="math">f</span> parte a <span class="math">T</span> en dos pedazos, uno con <span class="math">u</span> y otro con <span class="math">v</span> (porque <span class="math">f</span> estaba en su único camino), y <span class="math">e</span> los vuelve a unir: <span class="math">T'</span> es conexo, tiene <span class="math">|V| - 1</span> aristas y es un árbol generador. Como <span class="math">e</span> es ligera, <span class="math">w(e) \le w(f)</span>, así que <span class="math">w(T') = w(T) - w(f) + w(e)</span> es a lo sumo <span class="math">w(T)</span>. Entonces <span class="math">T'</span> también es mínimo, y contiene a <span class="math">A \cup \{e\}</span> porque <span class="math">f \notin A</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con <span class="math">A = \varnothing</span> dice algo fácil de recordar: <b>la arista más liviana de cualquier corte está en algún árbol mínimo</b>, y si es la única más liviana, está en todos. La versión con <span class="math">A</span> es la que usan los algoritmos: si lo elegido es parte de una solución óptima, agregar una arista ligera de un corte que no lo atraviesa la mantiene así. Esa arista se llama <b>segura</b> (<i>safe edge</i>).</p><p>La segunda propiedad mira los ciclos en lugar de los cortes, y sirve para descartar.</p></div><div class="enunciado enunciado-teorema" id="c10-ciclo"><p class="enunciado-t"><b>Teorema 10.2</b> <span class="nombre">(propiedad del ciclo)</span></p><p>Sea <span class="math">C</span> un ciclo de <span class="math">G</span> y sea <span class="math">e</span> una arista de <span class="math">C</span> estrictamente más pesada que todas las demás aristas de <span class="math">C</span>. Entonces ningún árbol generador mínimo contiene a <span class="math">e</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-ciclo">Teorema 10.2</a></summary><p>Supón que un árbol mínimo <span class="math">T</span> contiene a <span class="math">e = uv</span>. Quitar <span class="math">e</span> parte a <span class="math">T</span> en dos pedazos, con <span class="math">u</span> de un lado y <span class="math">v</span> del otro: es un corte. El resto del ciclo, <span class="math">C - e</span>, es un camino de <span class="math">u</span> a <span class="math">v</span>, así que alguna de sus aristas, <span class="math">f</span>, cruza ese corte. Entonces <span class="math">T - e + f</span> es un árbol generador de peso <span class="math">w(T) - w(e) + w(f)</span>, menor que <span class="math">w(T)</span> porque <span class="math">w(f) &lt; w(e)</span>. Eso contradice que <span class="math">T</span> sea mínimo. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:620px" role="img" aria-label="Las dos propiedades sobre el mapa de la ciudad. A la izquierda, un corte separa Puerto, Centro y Mirador del resto; lo cruzan cinco avenidas, de 4, 5, 6, 3 y 7 km, en ámbar, y la más liviana, M–V de 3 km, en verde, está en todo árbol generador mínimo. A la derecha, el ciclo Centro, Mirador, La Vega, con avenidas de 2, 3 y 4 km; la más pesada, C–V de 4 km, punteada en rosa, no está en ningún árbol mínimo." xmlns="http://www.w3.org/2000/svg">
+<polygon points="50.0,80.0 170.0,116.0 74.0,176.0" style="fill:var(--c-red-s);stroke:var(--c-red-s);stroke-width:62;stroke-linejoin:round;opacity:.8"/>
+<text x="20" y="24" class="t t-xs t-b t-m">PROPIEDAD DEL CORTE</text>
+<text x="20" y="44" class="t t-s t-m">S = {Puerto, Centro, Mirador} frente al resto</text>
+<path d="M70.4 161.4L53.6 94.6" class="ln ln-d" style="opacity:.5"/>
+<path d="M86.7 168.1L157.3 123.9" class="ln ln-d" style="opacity:.5"/>
+<path d="M88.0 181.3L156.0 206.7" class="ln s-fis" style="stroke-width:3"/>
+<path d="M77.6 190.6L94.4 257.4" class="ln s-fis" style="stroke-width:3"/>
+<path d="M64.4 84.3L155.6 111.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M65.0 80.0L347.0 80.0" class="ln s-fis" style="stroke-width:3"/>
+<path d="M170.0 131.0L170.0 197.0" class="ln s-enl" style="stroke-width:4"/>
+<path d="M158.5 221.6L109.5 262.4" class="ln ln-d" style="opacity:.5"/>
+<path d="M183.7 205.9L264.3 170.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M113.0 272.0L275.0 272.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M279.7 178.9L288.3 257.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M288.6 153.4L351.4 90.6" class="ln ln-d" style="opacity:.5"/>
+<path d="M295.3 258.0L356.7 94.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M183.7 122.1L264.3 157.9" class="ln s-fis" style="stroke-width:3"/>
+<rect x="54.2" y="119.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="62.0" y="132.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="114.2" y="137.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="150.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="114.2" y="185.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="198.0" class="t t-s t-mono t-b " text-anchor="middle">4</text><rect x="78.2" y="215.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="86.0" y="228.0" class="t t-s t-mono t-b " text-anchor="middle">5</text><rect x="102.2" y="89.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="110.0" y="102.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="198.2" y="71.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="206.0" y="84.0" class="t t-s t-mono t-b " text-anchor="middle">6</text><rect x="162.2" y="155.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="170.0" y="168.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="126.2" y="233.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="246.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="216.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="192.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="186.2" y="263.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="194.0" y="276.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="276.2" y="209.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="284.0" y="222.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="312.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="320.0" y="126.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="318.2" y="167.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="326.0" y="180.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="216.2" y="131.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="144.0" class="t t-s t-mono t-b " text-anchor="middle">7</text><circle cx="50.0" cy="80.0" r="15" class="caja"/><text x="50.0" y="84.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="170.0" cy="116.0" r="15" class="caja"/><text x="170.0" y="120.5" class="t t-b " text-anchor="middle">M</text>
+<circle cx="362.0" cy="80.0" r="15" class="caja"/><text x="362.0" y="84.5" class="t t-b " text-anchor="middle">B</text>
+<circle cx="278.0" cy="164.0" r="15" class="caja"/><text x="278.0" y="168.5" class="t t-b " text-anchor="middle">R</text>
+<circle cx="74.0" cy="176.0" r="15" class="caja"/><text x="74.0" y="180.5" class="t t-b " text-anchor="middle">C</text>
+<circle cx="170.0" cy="212.0" r="15" class="caja"/><text x="170.0" y="216.5" class="t t-b " text-anchor="middle">V</text>
+<circle cx="98.0" cy="272.0" r="15" class="caja"/><text x="98.0" y="276.5" class="t t-b " text-anchor="middle">D</text>
+<circle cx="290.0" cy="272.0" r="15" class="caja"/><text x="290.0" y="276.5" class="t t-b " text-anchor="middle">E</text>
+<text x="20" y="300" class="t t-s">Cruzan el corte 5 avenidas: 4, 5, 6, 3 y 7 km.</text>
+<text x="20" y="318" class="t t-s t-b k-enl">La más liviana, M–V (3 km), está en todo árbol mínimo.</text>
+<text x="405" y="24" class="t t-xs t-b t-m">PROPIEDAD DEL CICLO</text>
+<text x="405" y="44" class="t t-s t-m">El ciclo Centro – Mirador – La Vega – Centro</text>
+<path d="M440.4 161.4L423.6 94.6" class="ln ln-d" style="opacity:.5"/>
+<path d="M456.7 168.1L527.3 123.9" class="ln s-red" style="stroke-width:3"/>
+<path d="M458.0 181.3L526.0 206.7" class="ln s-apl" style="stroke-width:3;stroke-dasharray:7 5"/>
+<path d="M447.6 190.6L464.4 257.4" class="ln ln-d" style="opacity:.5"/>
+<path d="M434.4 84.3L525.6 111.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M435.0 80.0L717.0 80.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M540.0 131.0L540.0 197.0" class="ln s-red" style="stroke-width:3"/>
+<path d="M528.5 221.6L479.5 262.4" class="ln ln-d" style="opacity:.5"/>
+<path d="M553.7 205.9L634.3 170.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M483.0 272.0L645.0 272.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M649.7 178.9L658.3 257.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M658.6 153.4L721.4 90.6" class="ln ln-d" style="opacity:.5"/>
+<path d="M665.3 258.0L726.7 94.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M553.7 122.1L634.3 157.9" class="ln ln-d" style="opacity:.5"/>
+<rect x="424.2" y="119.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="432.0" y="132.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="484.2" y="137.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="150.0" class="t t-s t-mono t-b " text-anchor="middle">2</text><rect x="484.2" y="185.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="198.0" class="t t-s t-mono t-b k-apl" text-anchor="middle">4</text><rect x="448.2" y="215.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="456.0" y="228.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="472.2" y="89.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="480.0" y="102.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="568.2" y="71.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="576.0" y="84.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="532.2" y="155.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="540.0" y="168.0" class="t t-s t-mono t-b " text-anchor="middle">3</text><rect x="496.2" y="233.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="504.0" y="246.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="586.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="192.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="556.2" y="263.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="564.0" y="276.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="646.2" y="209.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="654.0" y="222.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="682.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="690.0" y="126.0" class="t t-s t-mono t-b t-m" text-anchor="middle">2</text><rect x="688.2" y="167.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="696.0" y="180.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="586.2" y="131.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="144.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text><circle cx="420.0" cy="80.0" r="15" class="caja"/><text x="420.0" y="84.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="540.0" cy="116.0" r="15" class="c-red"/><text x="540.0" y="120.5" class="t t-b " text-anchor="middle">M</text>
+<circle cx="732.0" cy="80.0" r="15" class="caja"/><text x="732.0" y="84.5" class="t t-b " text-anchor="middle">B</text>
+<circle cx="648.0" cy="164.0" r="15" class="caja"/><text x="648.0" y="168.5" class="t t-b " text-anchor="middle">R</text>
+<circle cx="444.0" cy="176.0" r="15" class="c-red"/><text x="444.0" y="180.5" class="t t-b " text-anchor="middle">C</text>
+<circle cx="540.0" cy="212.0" r="15" class="c-red"/><text x="540.0" y="216.5" class="t t-b " text-anchor="middle">V</text>
+<circle cx="468.0" cy="272.0" r="15" class="caja"/><text x="468.0" y="276.5" class="t t-b " text-anchor="middle">D</text>
+<circle cx="660.0" cy="272.0" r="15" class="caja"/><text x="660.0" y="276.5" class="t t-b " text-anchor="middle">E</text>
+<text x="405" y="300" class="t t-s">En el ciclo hay 2, 3 y 4 km.</text>
+<text x="405" y="318" class="t t-s t-b k-apl">La más pesada, C–V (4 km), no está en ningún árbol mínimo.</text>
+</svg></div><figcaption><b>Las dos propiedades en la ciudad.</b> A la izquierda, el corte que pone a Puerto, Centro y Mirador de un lado (zona azul) y a los otros cinco barrios del otro. Lo cruzan cinco avenidas, en ámbar: C–V de 4 km, C–D de 5, P–B de 6, M–V de 3 y M–R de 7. La más liviana, M–V, en verde, es la única de 3 km del corte, así que está en todo árbol mínimo. A la derecha, el ciclo Centro – Mirador – La Vega, con avenidas de 2, 3 y 4 km: la más pesada, C–V, punteada en rosa, no está en ningún árbol mínimo.</figcaption></figure><div class="prose"><p>Las dos propiedades son espejos: el corte dice qué arista <b>entra</b> con seguridad; el ciclo, cuál <b>sale</b>. Si todos los pesos fueran distintos, el árbol mínimo sería único (un buen ejercicio con el corte). En la ciudad hay empates, pero ninguno obliga a elegir: el árbol de 19 km es único, y el siguiente pesa 20.</p></div></section>
+<section><h2>El algoritmo de Kruskal</h2><div class="prose"><p>Joseph Kruskal publicó en 1956 la idea más directa: recorrer las aristas de la más liviana a la más pesada y quedarse con cada una que no cierre un ciclo con las ya elegidas.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def kruskal(V, aristas):</span>
+<span class="ln">    A = []                                       # el bosque que se va formando</span>
+<span class="ln">    for (u, v, w) in sorted(aristas, key=peso):  # de la más liviana a la más pesada</span>
+<span class="ln">        if u y v están en árboles distintos de A:</span>
+<span class="ln">            A.append((u, v, w))                  # la arista une dos árboles</span>
+<span class="ln">    return A</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Durante la ejecución, <span class="math">A</span> es un <b>bosque</b> (<i>forest</i>): varios árboles que se van uniendo, desde un árbol por barrio hasta uno solo.</p><p>En la ciudad entran las tres avenidas de 2 km y las tres de 3, y quedan dos árboles, <span class="math">\{C, M, P, V, D, E\}</span> y <span class="math">\{R, B\}</span>. C–V se rechaza, porque Centro y La Vega ya están unidos por Mirador; P–M también. V–R une los dos árboles y completa las 7 aristas: 19 km. Las cinco avenidas más largas ni se miran.</p></div><figure class="fig fig-flujo" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 386" style="min-width:640px" role="img" aria-label="Kruskal sobre la ciudad en tres momentos. Primero entran las tres avenidas de 2 km, C–M, V–D y R–B, y quedan cinco grupos. Después entran las tres de 3 km, C–P, M–V y D–E, y quedan dos grupos; C–V y P–M, de 4 km, se rechazan porque cerrarían un ciclo. Al final V–R, de 4 km, une los dos grupos: 7 aristas y 19 km. Abajo, las 14 avenidas en orden de largo: las nueve primeras se examinan, siete entran y dos se rechazan; las cinco últimas no hace falta mirarlas." xmlns="http://www.w3.org/2000/svg">
+<text x="18" y="24" class="t t-xs t-b t-m">1 · LAS AVENIDAS DE 2 KM</text>
+<path d="M42.5 112.1L32.7 72.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M54.5 117.0L96.7 90.6" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M55.5 126.7L95.7 141.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M47.9 133.5L57.7 172.9" class="ln ln-d" style="opacity:.4"/>
+<path d="M40.5 65.2L95.5 81.6" class="ln ln-d" style="opacity:.4"/>
+<path d="M41.0 62.0L216.6 62.0" class="ln ln-d" style="opacity:.4"/>
+<path d="M106.0 95.8L106.0 134.6" class="ln ln-d" style="opacity:.4"/>
+<path d="M97.5 152.6L68.9 176.6" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M116.1 141.1L164.3 119.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M71.4 183.6L171.0 183.6" class="ln ln-d" style="opacity:.4"/>
+<path d="M175.6 126.1L180.8 172.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M182.2 107.4L219.8 69.8" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M185.9 173.3L223.7 72.3" class="ln ln-d" style="opacity:.4"/>
+<path d="M116.1 89.3L164.3 110.7" class="ln ln-d" style="opacity:.4"/>
+<circle cx="30.0" cy="62.0" r="11" class="caja"/><text x="30.0" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">P</text>
+<circle cx="106.0" cy="84.8" r="11" class="c-red"/><text x="106.0" y="89.3" class="t t-b " text-anchor="middle" style="font-size:12px">M</text>
+<circle cx="227.6" cy="62.0" r="11" class="c-fis"/><text x="227.6" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">B</text>
+<circle cx="174.4" cy="115.2" r="11" class="c-fis"/><text x="174.4" y="119.7" class="t t-b " text-anchor="middle" style="font-size:12px">R</text>
+<circle cx="45.2" cy="122.8" r="11" class="c-red"/><text x="45.2" y="127.3" class="t t-b " text-anchor="middle" style="font-size:12px">C</text>
+<circle cx="106.0" cy="145.6" r="11" class="c-tra"/><text x="106.0" y="150.1" class="t t-b " text-anchor="middle" style="font-size:12px">V</text>
+<circle cx="60.4" cy="183.6" r="11" class="c-tra"/><text x="60.4" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">D</text>
+<circle cx="182.0" cy="183.6" r="11" class="caja"/><text x="182.0" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">E</text>
+<text x="18" y="205" class="t t-s t-b">5 grupos</text>
+<text x="268" y="24" class="t t-xs t-b t-m">2 · LAS DE 3 KM Y DOS DE 4</text>
+<path d="M292.5 112.1L282.7 72.7" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M304.5 117.0L346.7 90.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M305.5 126.7L345.7 141.7" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M297.9 133.5L307.7 172.9" class="ln ln-d" style="opacity:.4"/>
+<path d="M290.5 65.2L345.5 81.6" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M291.0 62.0L466.6 62.0" class="ln ln-d" style="opacity:.4"/>
+<path d="M356.0 95.8L356.0 134.6" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M347.5 152.6L318.9 176.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M366.1 141.1L414.3 119.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M321.4 183.6L421.0 183.6" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M425.6 126.1L430.8 172.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M432.2 107.4L469.8 69.8" class="ln s-enl" style="stroke-width:3"/>
+<path d="M435.9 173.3L473.7 72.3" class="ln ln-d" style="opacity:.4"/>
+<path d="M366.1 89.3L414.3 110.7" class="ln ln-d" style="opacity:.4"/>
+<circle cx="280.0" cy="62.0" r="11" class="c-red"/><text x="280.0" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">P</text>
+<circle cx="356.0" cy="84.8" r="11" class="c-red"/><text x="356.0" y="89.3" class="t t-b " text-anchor="middle" style="font-size:12px">M</text>
+<circle cx="477.6" cy="62.0" r="11" class="c-fis"/><text x="477.6" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">B</text>
+<circle cx="424.4" cy="115.2" r="11" class="c-fis"/><text x="424.4" y="119.7" class="t t-b " text-anchor="middle" style="font-size:12px">R</text>
+<circle cx="295.2" cy="122.8" r="11" class="c-red"/><text x="295.2" y="127.3" class="t t-b " text-anchor="middle" style="font-size:12px">C</text>
+<circle cx="356.0" cy="145.6" r="11" class="c-red"/><text x="356.0" y="150.1" class="t t-b " text-anchor="middle" style="font-size:12px">V</text>
+<circle cx="310.4" cy="183.6" r="11" class="c-red"/><text x="310.4" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">D</text>
+<circle cx="432.0" cy="183.6" r="11" class="c-red"/><text x="432.0" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">E</text>
+<text x="268" y="205" class="t t-s t-b">2 grupos; C–V y P–M, rechazadas</text>
+<text x="518" y="24" class="t t-xs t-b t-m">3 · V–R UNE LOS DOS</text>
+<path d="M542.5 112.1L532.7 72.7" class="ln s-enl" style="stroke-width:3"/>
+<path d="M554.5 117.0L596.7 90.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M555.5 126.7L595.7 141.7" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M547.9 133.5L557.7 172.9" class="ln ln-d" style="opacity:.4"/>
+<path d="M540.5 65.2L595.5 81.6" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M541.0 62.0L716.6 62.0" class="ln ln-d" style="opacity:.4"/>
+<path d="M606.0 95.8L606.0 134.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M597.5 152.6L568.9 176.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M616.1 141.1L664.3 119.7" class="ln s-enl" style="stroke-width:4.5"/>
+<path d="M571.4 183.6L671.0 183.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M675.6 126.1L680.8 172.7" class="ln ln-d" style="opacity:.4"/>
+<path d="M682.2 107.4L719.8 69.8" class="ln s-enl" style="stroke-width:3"/>
+<path d="M685.9 173.3L723.7 72.3" class="ln ln-d" style="opacity:.4"/>
+<path d="M616.1 89.3L664.3 110.7" class="ln ln-d" style="opacity:.4"/>
+<circle cx="530.0" cy="62.0" r="11" class="c-red"/><text x="530.0" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">P</text>
+<circle cx="606.0" cy="84.8" r="11" class="c-red"/><text x="606.0" y="89.3" class="t t-b " text-anchor="middle" style="font-size:12px">M</text>
+<circle cx="727.6" cy="62.0" r="11" class="c-red"/><text x="727.6" y="66.5" class="t t-b " text-anchor="middle" style="font-size:12px">B</text>
+<circle cx="674.4" cy="115.2" r="11" class="c-red"/><text x="674.4" y="119.7" class="t t-b " text-anchor="middle" style="font-size:12px">R</text>
+<circle cx="545.2" cy="122.8" r="11" class="c-red"/><text x="545.2" y="127.3" class="t t-b " text-anchor="middle" style="font-size:12px">C</text>
+<circle cx="606.0" cy="145.6" r="11" class="c-red"/><text x="606.0" y="150.1" class="t t-b " text-anchor="middle" style="font-size:12px">V</text>
+<circle cx="560.4" cy="183.6" r="11" class="c-red"/><text x="560.4" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">D</text>
+<circle cx="682.0" cy="183.6" r="11" class="c-red"/><text x="682.0" y="188.1" class="t t-b " text-anchor="middle" style="font-size:12px">E</text>
+<text x="518" y="205" class="t t-s t-b">1 grupo: 19 km</text>
+<text x="18" y="240" class="t t-xs t-b t-m">LAS 14 AVENIDAS EN ORDEN DE LARGO, COMO LAS RECORRE KRUSKAL</text>
+<rect x="18" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="28" y="272" class="t t-b t-mono">C–M 2</text>
+<text x="28" y="287" class="t t-s t-b k-enl">1. entra</text>
+<rect x="122" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="132" y="272" class="t t-b t-mono">V–D 2</text>
+<text x="132" y="287" class="t t-s t-b k-enl">2. entra</text>
+<rect x="226" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="236" y="272" class="t t-b t-mono">R–B 2</text>
+<text x="236" y="287" class="t t-s t-b k-enl">3. entra</text>
+<rect x="330" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="340" y="272" class="t t-b t-mono">C–P 3</text>
+<text x="340" y="287" class="t t-s t-b k-enl">4. entra</text>
+<rect x="434" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="444" y="272" class="t t-b t-mono">M–V 3</text>
+<text x="444" y="287" class="t t-s t-b k-enl">5. entra</text>
+<rect x="538" y="254" width="96" height="40" rx="7" class="c-enl"/>
+<text x="548" y="272" class="t t-b t-mono">D–E 3</text>
+<text x="548" y="287" class="t t-s t-b k-enl">6. entra</text>
+<rect x="642" y="254" width="96" height="40" rx="7" class="c-apl"/>
+<text x="652" y="272" class="t t-b t-mono">C–V 4</text>
+<text x="652" y="287" class="t t-s t-b k-apl">7. ciclo: no</text>
+<rect x="18" y="306" width="96" height="40" rx="7" class="c-apl"/>
+<text x="28" y="324" class="t t-b t-mono">P–M 4</text>
+<text x="28" y="339" class="t t-s t-b k-apl">8. ciclo: no</text>
+<rect x="122" y="306" width="96" height="40" rx="7" class="c-enl"/>
+<text x="132" y="324" class="t t-b t-mono">V–R 4</text>
+<text x="132" y="339" class="t t-s t-b k-enl">9. entra</text>
+<rect x="226" y="306" width="96" height="40" rx="7" class="caja" style="opacity:.5"/>
+<text x="236" y="324" class="t t-b t-mono">C–D 5</text>
+<text x="236" y="339" class="t t-s t-b t-m">10. no se mira</text>
+<rect x="330" y="306" width="96" height="40" rx="7" class="caja" style="opacity:.5"/>
+<text x="340" y="324" class="t t-b t-mono">R–E 5</text>
+<text x="340" y="339" class="t t-s t-b t-m">11. no se mira</text>
+<rect x="434" y="306" width="96" height="40" rx="7" class="caja" style="opacity:.5"/>
+<text x="444" y="324" class="t t-b t-mono">P–B 6</text>
+<text x="444" y="339" class="t t-s t-b t-m">12. no se mira</text>
+<rect x="538" y="306" width="96" height="40" rx="7" class="caja" style="opacity:.5"/>
+<text x="548" y="324" class="t t-b t-mono">E–B 6</text>
+<text x="548" y="339" class="t t-s t-b t-m">13. no se mira</text>
+<rect x="642" y="306" width="96" height="40" rx="7" class="caja" style="opacity:.5"/>
+<text x="652" y="324" class="t t-b t-mono">M–R 7</text>
+<text x="652" y="339" class="t t-s t-b t-m">14. no se mira</text>
+<text x="18" y="374" class="t t-s t-m">Con la séptima arista aceptada (V–R, la novena que se examina) el árbol está completo y Kruskal se detiene.</text>
+</svg></div><figcaption><b>Kruskal sobre la ciudad.</b> Arriba, tres momentos del bosque, con un color por árbol. ① Entran las tres avenidas de 2 km y quedan cinco árboles: {C, M}, {V, D}, {R, B} y los barrios solos P y E. ② Entran las tres de 3 km y quedan dos; C–V y P–M, de 4 km, se rechazan (punteadas en rosa) porque sus extremos ya están en el mismo árbol. ③ V–R une los dos árboles: 7 aristas y 19 km. Abajo, las 14 avenidas en el orden en que Kruskal las recorre: siete entran, dos se rechazan y las últimas cinco no se examinan.</figcaption></figure><div class="enunciado enunciado-teorema" id="c10-kruskal"><p class="enunciado-t"><b>Teorema 10.3</b> <span class="nombre">(corrección y costo de Kruskal)</span></p><p>Si <span class="math">G</span> es conexo, Kruskal devuelve un árbol generador mínimo. Con las aristas ordenadas por un algoritmo de comparación y una estructura de unión-búsqueda para la pregunta «¿están en árboles distintos?», tarda <span class="math">O(E \log V)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-kruskal">Teorema 10.3</a></summary><p><b>Corrección.</b> El invariante (<i>invariant</i>), lo que vale antes de cada vuelta, es: <i>antes de cada vuelta, <span class="math">A</span> está contenido en algún árbol generador mínimo</i>. Al inicio <span class="math">A = \varnothing</span> y vale. Supón que vale y que la vuelta acepta <span class="math">e = uv</span>, con <span class="math">u</span> y <span class="math">v</span> en árboles distintos de <span class="math">A</span>. Sea <span class="math">S</span> el conjunto de vértices del árbol de <span class="math">u</span>. El corte <span class="math">(S, V \setminus S)</span> respeta <span class="math">A</span>, porque cada arista de <span class="math">A</span> tiene sus dos extremos dentro de un mismo árbol, y <span class="math">e</span> lo cruza. Además <span class="math">e</span> es ligera: si una arista <span class="math">f</span> más liviana cruzara el corte, se habría examinado antes que <span class="math">e</span>; si entonces se aceptó, está en <span class="math">A</span> y no cruza el corte; si se rechazó, sus extremos ya estaban en un mismo árbol, y siguen estándolo ahora, así que tampoco cruza. Por la propiedad del corte, <span class="math">A \cup \{e\}</span> está contenido en un árbol mínimo. Las aristas rechazadas no cambian <span class="math">A</span>.</p><p>Al terminar, <span class="math">A</span> no tiene ciclos (nunca se agregó una arista entre dos vértices de un mismo árbol) y es conexo: si quedaran dos árboles, como <span class="math">G</span> es conexo alguna arista los uniría, y al examinarla se habría aceptado. Así que <span class="math">A</span> es un árbol generador contenido en un árbol mínimo, es decir, es un árbol mínimo.</p><p><b>Costo.</b> Ordenar las <span class="math">E</span> aristas cuesta <span class="math">O(E \log E)</span>, y como <span class="math">E \le V^2</span>, <span class="math">\log E \le 2 \log V</span>: es <span class="math">O(E \log V)</span>. Después hay a lo sumo <span class="math">2E</span> preguntas de «¿en qué árbol está?» y <span class="math">V - 1</span> uniones, que con la estructura de la próxima sección cuestan <span class="math">O(E\,\alpha(V))</span> en total, menos que el ordenamiento. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El cuello de botella de Kruskal es el ordenamiento: si los pesos son enteros pequeños y se ordenan por conteo (<i>counting sort</i>, capítulo 3), cuesta casi <span class="math">O(E)</span>. Lo que queda es contestar muchas veces, y rápido, si dos vértices ya están conectados.</p></div></section>
+<section><h2>Unión-búsqueda con unión por rango y compresión de caminos (la cota de la inversa de Ackermann está en Algoritmos avanzados)</h2><div class="prose"><p>La pregunta de Kruskal es un caso de un problema general: mantener <b>conjuntos disjuntos</b> (<i>disjoint sets</i>) que se van fusionando. La estructura de <b>unión-búsqueda</b> (<i>union-find</i>) ofrece tres operaciones:</p><ul><li><code>crear(x)</code>: un conjunto nuevo <span class="math">\{x\}</span>;</li><li><code>find(x)</code>: el <b>representante</b> del conjunto que contiene a <span class="math">x</span>, un elemento cualquiera del conjunto, el mismo para todos sus miembros, que sirve de nombre;</li><li><code>union(x, y)</code>: fusiona los conjuntos de <span class="math">x</span> y de <span class="math">y</span>.</li></ul><p>En Kruskal, los conjuntos son los árboles del bosque, y la pregunta «¿están en árboles distintos?» es <code>find(u) != find(v)</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una cadena de mando. Cada soldado conoce solo a su superior directo; para saber a qué ejército pertenece, pregunta hacia arriba hasta llegar a un general. Dos soldados están en el mismo ejército si llegan al mismo general, y para unir dos ejércitos basta que un general pase a obedecer al otro. El peligro es que la cadena se vuelva larguísima.</p></div><div class="prose"><p>La representación de Bernard Galler y Michael Fischer (1964) es un <b>bosque</b> en el que cada elemento apunta a su <b>padre</b>, y la raíz, que se apunta a sí misma, es el representante. <code>find(x)</code> sube hasta la raíz; <code>union(x, y)</code> cuelga una raíz de la otra. Sin más cuidado, las uniones pueden formar una fila, <span class="math">1 \to 2 \to \cdots \to n</span>, y entonces <span class="math">n</span> consultas desde el fondo cuestan <span class="math">\Theta(n^2)</span>. Hay dos remedios, y se usan juntos.</p><p><b>Unión por rango</b> (<i>union by rank</i>). Cada raíz guarda su <b>rango</b> (<i>rank</i>), que empieza en 0 y acota la altura de su árbol. Al unir, la raíz de menor rango cuelga de la de mayor; si empatan, una cuelga de la otra y la de arriba sube su rango en 1.</p></div><div class="enunciado enunciado-teorema" id="c10-rango"><p class="enunciado-t"><b>Teorema 10.4</b> <span class="nombre">(la unión por rango mantiene los árboles bajos)</span></p><p>Con unión por rango (y sin compresión), toda raíz de rango <span class="math">r</span> tiene al menos <span class="math">2^r</span> elementos en su árbol, y la altura del árbol es a lo sumo <span class="math">r</span>. En consecuencia, con <span class="math">n</span> elementos ningún árbol tiene altura mayor que <span class="math">\lfloor \log_2 n \rfloor</span>, y <code>find</code> cuesta <span class="math">O(\log n)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-rango">Teorema 10.4</a></summary><p>Por inducción en el número de uniones. Al inicio, cada raíz tiene rango 0, un elemento (<span class="math">2^0</span>) y altura 0. Supón que vale antes de unir las raíces <span class="math">a</span> y <span class="math">b</span>, de rangos <span class="math">r_a \ge r_b</span>, y que <span class="math">b</span> pasa a colgar de <span class="math">a</span>.</p><p><i>Si <span class="math">r_a &gt; r_b</span></i>, el rango de <span class="math">a</span> no cambia, su árbol solo gana elementos, y la altura nueva es a lo sumo <span class="math">\max(r_a, r_b + 1) = r_a</span>, porque los vértices del árbol de <span class="math">b</span> bajan un nivel.</p><p><i>Si <span class="math">r_a = r_b = r</span></i>, el rango de <span class="math">a</span> pasa a <span class="math">r + 1</span>. El árbol nuevo tiene al menos <span class="math">2^r + 2^r = 2^{r+1}</span> elementos, y su altura es a lo sumo <span class="math">\max(r, r + 1) = r + 1</span>.</p><p>En los dos casos la afirmación sigue valiendo, y las raíces que no participan no cambian. Como un árbol no puede tener más de <span class="math">n</span> elementos, <span class="math">2^r \le n</span>, así que <span class="math">r \le \log_2 n</span>, y la altura también. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p><b>Compresión de caminos</b> (<i>path compression</i>). Cuando <code>find(x)</code> llega a la raíz, ya conoce la respuesta para todo el camino; en una segunda pasada hace que todos apunten directo a la raíz. La compresión no cambia los rangos, que pasan a ser solo cotas de la altura.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def find(x):</span>
+<span class="ln">    raiz = x</span>
+<span class="ln">    while padre[raiz] != raiz:          # primera pasada: subir hasta la raíz</span>
+<span class="ln">        raiz = padre[raiz]</span>
+<span class="ln">    while padre[x] != raiz:             # segunda pasada: comprimir el camino</span>
+<span class="ln">        padre[x], x = raiz, padre[x]</span>
+<span class="ln">    return raiz</span>
+<span class="ln"></span>
+<span class="ln">def union(x, y):</span>
+<span class="ln">    a, b = find(x), find(y)</span>
+<span class="ln">    if a == b:</span>
+<span class="ln">        return False                    # ya estaban en el mismo conjunto</span>
+<span class="ln">    if rango[a] &lt; rango[b]:</span>
+<span class="ln">        a, b = b, a</span>
+<span class="ln">    padre[b] = a                        # la raíz de menor rango cuelga de la de mayor</span>
+<span class="ln">    if rango[a] == rango[b]:</span>
+<span class="ln">        rango[a] += 1</span>
+<span class="ln">    return True</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 376" style="min-width:640px" role="img" aria-label="El bosque de unión-búsqueda de Kruskal en la ciudad. Primero, después de unir M–V: C es raíz de rango 2 con P, M y V debajo; D cuelga de V; R es raíz de rango 1 con B debajo, y E está solo. Al llegar la arista D–E, find(D) sube D, V, C, dos punteros. Después, con compresión de caminos, D apunta directo a C, y E, de rango 0, cuelga de C, de rango 2, sin que la altura crezca. Abajo, las reglas de find y de union." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m104-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="m104-ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m">1 · DESPUÉS DE UNIR M–V</text>
+<path d="M51.3 138.7L97.3 92.7" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<path d="M110.0 134.0L110.0 98.0" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<path d="M168.7 138.7L122.7 92.7" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m104-ap)"/>
+<path d="M180.0 204.0L180.0 168.0" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m104-ap)"/>
+<path d="M270.0 134.0L270.0 98.0" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<circle cx="110" cy="80" r="16" class="c-red"/><text x="110" y="84.5" class="t t-b" text-anchor="middle">C</text>
+<text x="110" y="58" class="t t-s t-m" text-anchor="middle">rango 2</text>
+<circle cx="40" cy="150" r="16" class="caja"/><text x="40" y="154.5" class="t t-b" text-anchor="middle">P</text>
+<circle cx="110" cy="150" r="16" class="caja"/><text x="110" y="154.5" class="t t-b" text-anchor="middle">M</text>
+<circle cx="180" cy="150" r="16" class="c-apl"/><text x="180" y="154.5" class="t t-b" text-anchor="middle">V</text>
+<circle cx="180" cy="220" r="16" class="c-apl"/><text x="180" y="224.5" class="t t-b" text-anchor="middle">D</text>
+<circle cx="270" cy="80" r="16" class="c-red"/><text x="270" y="84.5" class="t t-b" text-anchor="middle">R</text>
+<text x="270" y="58" class="t t-s t-m" text-anchor="middle">rango 1</text>
+<circle cx="270" cy="150" r="16" class="caja"/><text x="270" y="154.5" class="t t-b" text-anchor="middle">B</text>
+<circle cx="330" cy="80" r="16" class="c-red"/><text x="330" y="84.5" class="t t-b" text-anchor="middle">E</text>
+<text x="330" y="58" class="t t-s t-m" text-anchor="middle">rango 0</text>
+<text x="20" y="262" class="t t-s">Llega D–E. find(D) sube</text>
+<text x="20" y="278" class="t t-s"><tspan class="t-b k-apl">D → V → C</tspan>: 2 punteros.</text>
+<text x="395" y="24" class="t t-xs t-b t-m">2 · COMPRESIÓN Y UNIÓN POR RANGO</text>
+<path d="M432.0 139.5L486.5 91.9" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<path d="M480.4 134.9L493.9 97.0" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<path d="M523.7 135.3L507.1 96.5" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<path d="M572.6 139.8L513.9 91.4" class="ln s-enl" style="stroke-width:2.6" marker-end="url(#m104-mu)"/>
+<path d="M625.7 142.8L516.1 88.0" class="ln s-enl" style="stroke-width:2.6" marker-end="url(#m104-mu)"/>
+<path d="M710.0 134.0L710.0 98.0" class="ln" style="stroke-width:1.6" marker-end="url(#m104-mu)"/>
+<circle cx="500" cy="80" r="16" class="c-red"/><text x="500" y="84.5" class="t t-b" text-anchor="middle">C</text>
+<text x="500" y="58" class="t t-s t-m" text-anchor="middle">rango 2</text>
+<circle cx="420" cy="150" r="16" class="caja"/><text x="420" y="154.5" class="t t-b" text-anchor="middle">P</text>
+<circle cx="475" cy="150" r="16" class="caja"/><text x="475" y="154.5" class="t t-b" text-anchor="middle">M</text>
+<circle cx="530" cy="150" r="16" class="caja"/><text x="530" y="154.5" class="t t-b" text-anchor="middle">V</text>
+<circle cx="585" cy="150" r="16" class="caja"/><text x="585" y="154.5" class="t t-b" text-anchor="middle">D</text>
+<circle cx="640" cy="150" r="16" class="caja"/><text x="640" y="154.5" class="t t-b" text-anchor="middle">E</text>
+<circle cx="710" cy="80" r="16" class="c-red"/><text x="710" y="84.5" class="t t-b" text-anchor="middle">R</text>
+<text x="710" y="58" class="t t-s t-m" text-anchor="middle">rango 1</text>
+<circle cx="710" cy="150" r="16" class="caja"/><text x="710" y="154.5" class="t t-b" text-anchor="middle">B</text>
+<text x="410" y="262" class="t t-s">D ya apunta directo a C. E (rango 0) cuelga</text>
+<text x="410" y="278" class="t t-s">de C (rango 2): la altura no crece.</text>
+<line x1="20" y1="300" x2="740" y2="300" class="ln" style="opacity:.4"/>
+<text x="20" y="324" class="t t-s"><tspan class="t-b">find(x):</tspan> sube por los punteros hasta la raíz, que es el nombre del grupo; con compresión, todo el camino queda apuntando a la raíz.</text>
+<text x="20" y="344" class="t t-s"><tspan class="t-b">union(x, y):</tspan> si las raíces son distintas, la de menor rango cuelga de la de mayor; si empatan, una cuelga y la otra sube de rango.</text>
+<text x="20" y="364" class="t t-s t-m">Al final de Kruskal (tras V–R): R, con rango 1, cuelga de C, y B sigue colgando de R. Altura del bosque: 2.</text>
+</svg></div><figcaption><b>El bosque de unión-búsqueda de Kruskal en la ciudad.</b> Cada flecha va de un barrio a su padre, y las raíces (en azul) llevan su rango. ① Después de aceptar M–V: Centro es la raíz de rango 2, con Puerto, Mirador y La Vega debajo, y El Prado cuelga de La Vega; San Rafael es raíz de rango 1, con Bellavista, y Los Cedros está solo. Llega D–E: <code>find(D)</code> sube por el camino rosa, D → V → C. ② La compresión deja a El Prado apuntando directo a Centro, y Los Cedros, de rango 0, cuelga de Centro, de rango 2, sin que la altura crezca. Abajo, las reglas de <code>find</code> y de <code>union</code>.</figcaption></figure><div class="prose"><p>Con las dos mejoras juntas, Robert Tarjan demostró en 1975 que <span class="math">m</span> operaciones sobre <span class="math">n</span> elementos cuestan <span class="math">O(m\,\alpha(n))</span>, donde <span class="math">\alpha</span> es la <b>inversa de la función de Ackermann</b> (<i>inverse Ackermann function</i>), que no pasa de 4 para ningún <span class="math">n</span> que quepa en el universo; Michael Fredman y Michael Saks (1989) probaron que no se puede hacer mejor. La demostración, con análisis amortizado (<i>amortized analysis</i>), está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Kruskal con unión-búsqueda: mira cada arista preguntar si sus extremos ya están conectados y cuáles se rechazan por cerrar un ciclo</h3></div><p class="hint">Pulsa «Siguiente arista» y mira los dos paneles a la vez: a la izquierda, la avenida que Kruskal examina; a la derecha, el bosque de unión-búsqueda, con el camino que recorre cada <code>find</code> resaltado y el rango sobre cada raíz. Lee abajo los punteros seguidos y la altura del bosque. Después apaga «Unión por rango», «Compresión de caminos» o las dos y repite: ¿cuánto crece la altura? La tabla final hace la misma cuenta con 2.000 elementos, al azar y en el peor caso.</p><style>
+[id="10-lab-2"] .c10l2-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="10-lab-2"] .c10l2-rot{font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="10-lab-2"] canvas{border:1px solid var(--line)}
+[id="10-lab-2"] .c10l2-n{font:500 .84rem var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;display:grid;gap:4px;overflow-wrap:anywhere}
+[id="10-lab-2"] .c10l2-n b{font-family:var(--f-display)}
+[id="10-lab-2"] table{border-collapse:collapse;font:500 .82rem var(--f-mono);width:100%}
+[id="10-lab-2"] td,[id="10-lab-2"] th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+[id="10-lab-2"] td:first-child,[id="10-lab-2"] th:first-child{text-align:left}
+</style>
+<div class="btns" role="group" aria-label="Mejoras de unión-búsqueda">
+  <button type="button" id="c10l2-rango" aria-pressed="true">Unión por rango</button>
+  <button type="button" id="c10l2-comp" aria-pressed="true">Compresión de caminos</button>
+</div>
+<div class="btns">
+  <button type="button" id="c10l2-paso" class="primary">Siguiente arista</button>
+  <button type="button" id="c10l2-fin">Hasta el final</button>
+  <button type="button" id="c10l2-cero">Reiniciar</button>
+</div>
+<div class="c10l2-dos">
+  <div><span class="c10l2-rot">Kruskal en la ciudad</span><canvas id="c10l2-a" role="img" aria-label="La ciudad con las aristas que Kruskal ya aceptó y la que pregunta ahora"></canvas></div>
+  <div><span class="c10l2-rot">El bosque de unión-búsqueda (cada flecha apunta al padre)</span><canvas id="c10l2-b" role="img" aria-label="El bosque de unión-búsqueda: cada barrio apunta a su padre, y la raíz representa a su grupo"></canvas></div>
+</div>
+<div class="c10l2-n" id="c10l2-e" aria-live="polite"></div>
+<div class="readout texto" id="c10l2-out" aria-live="polite"></div></div><div class="prose"><p>En la ciudad las mejoras apenas se notan: Kruskal sigue 7 punteros en total y el bosque termina con altura 2. Con una fila de 2.000 elementos, la tabla del laboratorio muestra la diferencia: millones de punteros sin mejoras, unos pocos miles con cualquiera de las dos.</p><p>La unión-búsqueda sirve para mucho más: detectar ciclos en un grafo que llega arista por arista, contar <b>componentes conexas</b> (<i>connected components</i>) sin recorrer el grafo, o juntar las cuentas de un mismo cliente cuando dos registros comparten un correo. En Python está en <code>networkx.utils.UnionFind</code> y, desde SciPy 1.6, en <code>DisjointSet</code> de <code>scipy.cluster.hierarchy</code>.</p></div></section>
+<section><h2>El algoritmo de Prim con un montículo</h2><div class="prose"><p>Kruskal hace crecer muchos árboles a la vez. El otro enfoque clásico hace crecer <b>uno solo</b>, desde un vértice, agregando en cada paso la arista más liviana que sale del árbol. Lo publicó Robert Prim en 1957, en Bell Labs; Vojtěch Jarník lo había descrito en 1930 y Edsger Dijkstra lo redescubrió en 1959.</p><p>Su corrección es la propiedad del corte con <span class="math">S</span> igual a los vértices que ya están en el árbol: ese corte respeta las aristas elegidas, y la más liviana que lo cruza es segura. Por inducción, tras <span class="math">V - 1</span> pasos el árbol es mínimo.</p><p>Las candidatas viven en un <b>montículo</b> (<i>heap</i>) de mínimos, el del capítulo 7, ordenado por peso. En la versión <b>perezosa</b> (<i>lazy</i>), cuando un vértice entra al árbol, sus aristas hacia afuera entran al montículo; al sacar la mínima, si sus dos extremos ya están en el árbol, se descarta.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def prim(G, s):</span>
+<span class="ln">    en_arbol = {s}</span>
+<span class="ln">    arbol = []</span>
+<span class="ln">    H = montículo con las aristas (w, s, v) que salen de s</span>
+<span class="ln">    while len(en_arbol) &lt; |V|:</span>
+<span class="ln">        (w, u, v) = extraer_min(H)       # la más liviana de las candidatas guardadas</span>
+<span class="ln">        if v in en_arbol:</span>
+<span class="ln">            continue                     # copia vieja: ya no cruza el corte</span>
+<span class="ln">        en_arbol.add(v)</span>
+<span class="ln">        arbol.append((u, v, w))</span>
+<span class="ln">        for (w2, v, x) in aristas de v:</span>
+<span class="ln">            if x not in en_arbol:</span>
+<span class="ln">                insertar(H, (w2, v, x))</span>
+<span class="ln">    return arbol</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En la ciudad, desde el depósito de Puerto, el montículo arranca con C–P (3), P–M (4) y P–B (6). Sale C–P y entra Centro, con sus aristas. Siguen C–M, M–V, V–D y D–E. Luego salen C–V y P–M, de 4 km, con sus dos extremos ya dentro: se descartan. V–R y R–B completan el árbol: nueve extracciones, siete aristas y los mismos 19 km de Kruskal.</p></div><figure class="fig fig-flujo" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 332" style="min-width:640px" role="img" aria-label="Prim sobre la ciudad, empezando en el depósito de Puerto. El árbol crece agregando siempre la avenida más corta que sale de él: primero C–P de 3 km, después C–M, M–V, V–D, D–E, V–R y R–B, numeradas del 1 al 7. A la derecha, las nueve extracciones del montículo: siete hacen entrar un barrio nuevo y dos, C–V y P–M, se descartan porque sus dos extremos ya estaban en el árbol. El total es 19 km." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m">PRIM DESDE EL DEPÓSITO DE PUERTO</text>
+<path d="M71.2 154.6L53.6 84.6" class="ln s-enl" style="stroke-width:4"/>
+<path d="M87.5 161.3L161.3 115.1" class="ln s-enl" style="stroke-width:4"/>
+<path d="M88.8 174.5L160.0 201.1" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M78.4 183.8L96.0 253.8" class="ln ln-d" style="opacity:.5"/>
+<path d="M64.4 74.3L159.6 102.9" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 4"/>
+<path d="M65.0 70.0L357.4 70.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M174.0 122.2L174.0 191.4" class="ln s-enl" style="stroke-width:4"/>
+<path d="M162.5 216.0L111.1 258.8" class="ln s-enl" style="stroke-width:4"/>
+<path d="M187.7 200.3L271.9 162.9" class="ln s-enl" style="stroke-width:4"/>
+<path d="M114.6 268.4L283.0 268.4" class="ln s-enl" style="stroke-width:4"/>
+<path d="M287.3 171.7L296.3 253.5" class="ln ln-d" style="opacity:.5"/>
+<path d="M296.2 146.2L361.8 80.6" class="ln s-enl" style="stroke-width:4"/>
+<path d="M303.3 254.4L367.1 84.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M187.7 113.3L271.9 150.7" class="ln ln-d" style="opacity:.5"/>
+<rect x="54.6" y="110.6" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="62.4" y="123.6" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="116.7" y="129.2" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="124.4" y="142.2" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="116.7" y="178.8" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="124.4" y="191.8" class="t t-s t-mono t-b k-apl" text-anchor="middle">4</text><rect x="79.4" y="209.8" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="87.2" y="222.8" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="104.2" y="79.6" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="112.0" y="92.6" class="t t-s t-mono t-b k-apl" text-anchor="middle">4</text><rect x="203.4" y="61.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="211.2" y="74.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="166.2" y="147.8" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="174.0" y="160.8" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="129.1" y="228.4" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="136.8" y="241.4" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="222.1" y="172.6" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="229.8" y="185.6" class="t t-s t-mono t-b k-enl" text-anchor="middle">4</text><rect x="191.1" y="259.4" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="198.8" y="272.4" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="284.1" y="203.6" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="291.8" y="216.6" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="321.2" y="104.4" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="329.0" y="117.4" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="327.4" y="160.2" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="335.2" y="173.2" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="222.1" y="123.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="229.8" y="136.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text>
+<circle cx="81.8" cy="114.7" r="9" class="c-enl"/><text x="81.8" y="118.7" class="t t-s t-b k-enl" text-anchor="middle">1</text>
+<circle cx="113.8" cy="121.2" r="9" class="c-enl"/><text x="113.8" y="125.2" class="t t-s t-b k-enl" text-anchor="middle">2</text>
+<circle cx="194.0" cy="156.8" r="9" class="c-enl"/><text x="194.0" y="160.8" class="t t-s t-b k-enl" text-anchor="middle">3</text>
+<circle cx="124.0" cy="222.0" r="9" class="c-enl"/><text x="124.0" y="226.0" class="t t-s t-b k-enl" text-anchor="middle">4</text>
+<circle cx="221.7" cy="163.3" r="9" class="c-enl"/><text x="221.7" y="167.3" class="t t-s t-b k-enl" text-anchor="middle">6</text>
+<circle cx="198.8" cy="248.4" r="9" class="c-enl"/><text x="198.8" y="252.4" class="t t-s t-b k-enl" text-anchor="middle">5</text>
+<circle cx="314.9" cy="99.3" r="9" class="c-enl"/><text x="314.9" y="103.3" class="t t-s t-b k-enl" text-anchor="middle">7</text>
+<circle cx="50.0" cy="70.0" r="15" class="c-red"/><text x="50.0" y="74.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="174.0" cy="107.2" r="15" class="c-red"/><text x="174.0" y="111.7" class="t t-b " text-anchor="middle">M</text>
+<circle cx="372.4" cy="70.0" r="15" class="c-red"/><text x="372.4" y="74.5" class="t t-b " text-anchor="middle">B</text>
+<circle cx="285.6" cy="156.8" r="15" class="c-red"/><text x="285.6" y="161.3" class="t t-b " text-anchor="middle">R</text>
+<circle cx="74.8" cy="169.2" r="15" class="c-red"/><text x="74.8" y="173.7" class="t t-b " text-anchor="middle">C</text>
+<circle cx="174.0" cy="206.4" r="15" class="c-red"/><text x="174.0" y="210.9" class="t t-b " text-anchor="middle">V</text>
+<circle cx="99.6" cy="268.4" r="15" class="c-red"/><text x="99.6" y="272.9" class="t t-b " text-anchor="middle">D</text>
+<circle cx="298.0" cy="268.4" r="15" class="c-red"/><text x="298.0" y="272.9" class="t t-b " text-anchor="middle">E</text>
+<text x="70.0" y="58.0" class="t t-s t-b k-red">empieza aquí</text>
+<text x="400" y="56" class="t t-s t-b t-m">extracción</text><text x="480" y="56" class="t t-s t-b t-m">arista que sale</text><text x="580" y="56" class="t t-s t-b t-m">qué pasa</text>
+<text x="430" y="80" class="t t-mono" text-anchor="middle">1</text><text x="480" y="80" class="t t-mono t-b">C–P 3</text><text x="580" y="80" class="t t-s k-enl">entra Centro</text>
+<text x="430" y="104" class="t t-mono" text-anchor="middle">2</text><text x="480" y="104" class="t t-mono t-b">C–M 2</text><text x="580" y="104" class="t t-s k-enl">entra Mirador</text>
+<text x="430" y="128" class="t t-mono" text-anchor="middle">3</text><text x="480" y="128" class="t t-mono t-b">M–V 3</text><text x="580" y="128" class="t t-s k-enl">entra La Vega</text>
+<text x="430" y="152" class="t t-mono" text-anchor="middle">4</text><text x="480" y="152" class="t t-mono t-b">V–D 2</text><text x="580" y="152" class="t t-s k-enl">entra El Prado</text>
+<text x="430" y="176" class="t t-mono" text-anchor="middle">5</text><text x="480" y="176" class="t t-mono t-b">D–E 3</text><text x="580" y="176" class="t t-s k-enl">entra Los Cedros</text>
+<text x="430" y="200" class="t t-mono" text-anchor="middle">6</text><text x="480" y="200" class="t t-mono t-b">C–V 4</text><text x="580" y="200" class="t t-s k-apl">descartada: ya están los dos</text>
+<text x="430" y="224" class="t t-mono" text-anchor="middle">7</text><text x="480" y="224" class="t t-mono t-b">P–M 4</text><text x="580" y="224" class="t t-s k-apl">descartada: ya están los dos</text>
+<text x="430" y="248" class="t t-mono" text-anchor="middle">8</text><text x="480" y="248" class="t t-mono t-b">V–R 4</text><text x="580" y="248" class="t t-s k-enl">entra San Rafael</text>
+<text x="430" y="272" class="t t-mono" text-anchor="middle">9</text><text x="480" y="272" class="t t-mono t-b">R–B 2</text><text x="580" y="272" class="t t-s k-enl">entra Bellavista</text>
+<text x="400" y="302" class="t t-s t-m">Total: 7 aristas, 19 km.</text>
+<text x="20" y="320" class="t t-s t-m">Círculos del 1 al 7: orden en que entra cada avenida. Punteadas rosas: salieron del montículo con sus dos extremos ya dentro.</text>
+</svg></div><figcaption><b>Prim desde el depósito de Puerto.</b> A la izquierda, el mapa con el árbol que crece: los números del 1 al 7 dicen en qué orden entra cada avenida, y las punteadas rosas, C–V y P–M, salieron del montículo cuando sus dos extremos ya estaban en el árbol. A la derecha, las nueve extracciones del montículo en orden, con lo que pasa en cada una: siete hacen entrar un barrio nuevo y dos se descartan. El total es el mismo de Kruskal, 19 km.</figcaption></figure><div class="enunciado enunciado-teorema" id="c10-prim"><p class="enunciado-t"><b>Teorema 10.5</b> <span class="nombre">(costo de Prim con un montículo binario)</span></p><p>La versión perezosa de Prim con un montículo binario tarda <span class="math">O(E \log V)</span> y usa <span class="math">O(E)</span> de memoria extra.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-prim">Teorema 10.5</a></summary><p>Cada arista <span class="math">uv</span> entra al montículo a lo sumo dos veces, una cuando entra <span class="math">u</span> y otra cuando entra <span class="math">v</span>, así que hay a lo sumo <span class="math">2E</span> inserciones y <span class="math">2E</span> extracciones, y el montículo nunca tiene más de <span class="math">2E</span> elementos. Cada operación cuesta <span class="math">O(\log E)</span> (capítulo 7), y <span class="math">\log E \le 2 \log V</span>. El resto del trabajo, revisar las aristas de cada vértice que entra, es <span class="math">O(V + E)</span>. En total, <span class="math">O(E \log V)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La versión <b>ansiosa</b> (<i>eager</i>) guarda un solo valor por vértice, la arista más liviana que lo une al árbol, y lo baja con disminuir llave; con montículos de Fibonacci (<i>Fibonacci heaps</i>; Fredman y Tarjan, 1984) cuesta <span class="math">O(E + V \log V)</span>. Y en un grafo completo, la versión original, con un arreglo de <span class="math">V</span> distancias que se recorre entero en cada paso, cuesta <span class="math">O(V^2)</span>: lineal en el tamaño del grafo.</p><p>Si Prim te recuerda a Dijkstra (capítulo 9), es porque tienen el mismo esqueleto. La única diferencia es la llave: Dijkstra ordena por la distancia total desde el origen, <span class="math">d(u) + w(uv)</span>; Prim, solo por el peso de la arista, <span class="math">w(uv)</span>. Por eso uno da el árbol de caminos mínimos de 27 km y el otro, el árbol mínimo de 19.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Kruskal y Prim en el mismo grafo: mira crecer un bosque y un árbol hasta dar el mismo costo</h3></div><p class="hint">Pulsa «Un paso de cada uno» o «Reproducir». A la izquierda, Kruskal recorre las avenidas en orden y colorea cada árbol de su bosque; a la derecha, Prim crece desde el barrio elegido, con sus candidatas del montículo en ámbar. Cambia el barrio de inicio de Prim: ¿cambia el orden?, ¿cambia el árbol? Después elige «Todas iguales» y «Al azar» y mira si los dos siguen eligiendo las mismas aristas.</p><style>
+[id="10-lab-1"] .c10l1-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="10-lab-1"] .c10l1-rot{font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="10-lab-1"] canvas{border:1px solid var(--line)}
+[id="10-lab-1"] .c10l1-n{font:500 .82rem var(--f-mono);background:var(--paper);border-radius:8px;padding:6px 10px;margin-top:6px;display:grid;gap:4px;overflow-wrap:anywhere}
+[id="10-lab-1"] .c10l1-n b{font-family:var(--f-display)}
+[id="10-lab-1"] .c10l1-cel{display:inline-block;padding:1px 4px;margin:1px;border-radius:4px;border:1px solid var(--line)}
+[id="10-lab-1"] .c10l1-cel.si{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="10-lab-1"] .c10l1-cel.no{color:var(--muted);text-decoration:line-through}
+[id="10-lab-1"] .c10l1-cel.ya{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="10-lab-1"] .c10l1-cel.mo{border-color:var(--c-fis);background:var(--c-fis-s)}
+</style>
+<div class="opciones">
+  <label>Pesos<select id="c10l1-p">
+    <option value="ciudad">Ciudad Ejemplo (km)</option>
+    <option value="azar">Al azar, de 1 a 9</option>
+    <option value="empate">Todas iguales (1 km)</option>
+  </select></label>
+  <label>Prim empieza en<select id="c10l1-s"></select></label>
+</div>
+<div class="btns">
+  <button type="button" id="c10l1-paso" class="primary">Un paso de cada uno</button>
+  <button type="button" id="c10l1-play" aria-pressed="false">Reproducir</button>
+  <button type="button" id="c10l1-fin">Hasta el final</button>
+  <button type="button" id="c10l1-cero">Reiniciar</button>
+  <button type="button" id="c10l1-az">Nuevos pesos al azar</button>
+</div>
+<div class="c10l1-dos">
+  <div><span class="c10l1-rot">Kruskal · un bosque que se une</span><canvas id="c10l1-a" role="img" aria-label="Kruskal sobre la ciudad: las aristas elegidas forman un bosque que termina en un árbol"></canvas><div class="c10l1-n" id="c10l1-na" aria-live="polite"></div></div>
+  <div><span class="c10l1-rot">Prim · un árbol que crece</span><canvas id="c10l1-b" role="img" aria-label="Prim sobre la ciudad: un solo árbol que crece desde un barrio"></canvas><div class="c10l1-n" id="c10l1-nb" aria-live="polite"></div></div>
+</div>
+<div class="legend"><span><i style="background:var(--c-enl)"></i>arista del árbol</span><span><i style="background:var(--c-apl)"></i>arista que se examina</span><span><i style="background:var(--c-fis-s);border:1.5px solid var(--c-fis)"></i>candidata de Prim (en el montículo)</span><span><i style="background:var(--c-red-s);border:1.5px solid var(--c-red)"></i>barrio ya en el árbol de Prim</span></div>
+<div class="readout texto" id="c10l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Kruskal con unión-búsqueda y Prim con <code>heapq</code>, sobre la ciudad</h3></div><p>Vas a programar los dos algoritmos con la biblioteca estándar, comprobar que dan las mismas 7 avenidas y comparar el árbol mínimo con el árbol de caminos mínimos desde Puerto. Entra a la carpeta del curso y activa el entorno (si no la tienes, créala como en el capítulo 1):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>agm.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Árbol generador mínimo de Ciudad Ejemplo con Kruskal (unión-búsqueda) y con Prim (heapq).</span>
+<span class="ln"></span>
+<span class="ln">El depósito de Puerto y siete bodegas de barrio de Tienda Ejemplo, y las 14 avenidas, en km.</span>
+<span class="ln">Uso: python agm.py</span>
+<span class="ln">"""</span>
+<span class="ln">import heapq</span>
+<span class="ln"></span>
+<span class="ln">AVENIDAS = [("C", "P", 3), ("C", "M", 2), ("C", "V", 4), ("C", "D", 5), ("P", "M", 4),</span>
+<span class="ln">            ("P", "B", 6), ("M", "V", 3), ("V", "D", 2), ("V", "R", 4), ("D", "E", 3),</span>
+<span class="ln">            ("R", "E", 5), ("R", "B", 2), ("E", "B", 6), ("M", "R", 7)]</span>
+<span class="ln">BARRIOS = "CPMVDREB"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class UnionBusqueda:</span>
+<span class="ln">    """Bosque de unión-búsqueda con unión por rango y compresión de caminos."""</span>
+<span class="ln">    def __init__(self, elementos):</span>
+<span class="ln">        self.padre = {x: x for x in elementos}</span>
+<span class="ln">        self.rango = {x: 0 for x in elementos}</span>
+<span class="ln">        self.punteros = 0                       # punteros que sigue find, en total</span>
+<span class="ln"></span>
+<span class="ln">    def find(self, x):</span>
+<span class="ln">        raiz = x</span>
+<span class="ln">        while self.padre[raiz] != raiz:</span>
+<span class="ln">            raiz = self.padre[raiz]</span>
+<span class="ln">            self.punteros += 1</span>
+<span class="ln">        while self.padre[x] != raiz:            # compresión: todo el camino apunta a la raíz</span>
+<span class="ln">            self.padre[x], x = raiz, self.padre[x]</span>
+<span class="ln">        return raiz</span>
+<span class="ln"></span>
+<span class="ln">    def union(self, x, y):</span>
+<span class="ln">        a, b = self.find(x), self.find(y)</span>
+<span class="ln">        if a == b:</span>
+<span class="ln">            return False                        # ya estaban conectados</span>
+<span class="ln">        if self.rango[a] &lt; self.rango[b]:</span>
+<span class="ln">            a, b = b, a</span>
+<span class="ln">        self.padre[b] = a                       # la raíz de menor rango cuelga de la de mayor</span>
+<span class="ln">        if self.rango[a] == self.rango[b]:</span>
+<span class="ln">            self.rango[a] += 1</span>
+<span class="ln">        return True</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def kruskal(barrios, avenidas):</span>
+<span class="ln">    uf, arbol = UnionBusqueda(barrios), []</span>
+<span class="ln">    for u, v, km in sorted(avenidas, key=lambda a: a[2]):</span>
+<span class="ln">        if uf.union(u, v):</span>
+<span class="ln">            arbol.append((u, v, km))</span>
+<span class="ln">            print(f"  Kruskal: {u}-{v} {km} km entra")</span>
+<span class="ln">            if len(arbol) == len(barrios) - 1:</span>
+<span class="ln">                break</span>
+<span class="ln">        else:</span>
+<span class="ln">            print(f"  Kruskal: {u}-{v} {km} km cerraria un ciclo")</span>
+<span class="ln">    return arbol, uf.punteros</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def prim(barrios, avenidas, inicio):</span>
+<span class="ln">    vecinos = {b: [] for b in barrios}</span>
+<span class="ln">    for u, v, km in avenidas:</span>
+<span class="ln">        vecinos[u].append((km, u, v))</span>
+<span class="ln">        vecinos[v].append((km, v, u))</span>
+<span class="ln">    dentro, arbol = {inicio}, []</span>
+<span class="ln">    monticulo = list(vecinos[inicio])</span>
+<span class="ln">    heapq.heapify(monticulo)</span>
+<span class="ln">    while len(dentro) &lt; len(barrios):</span>
+<span class="ln">        km, u, v = heapq.heappop(monticulo)     # la arista más corta que sale del árbol</span>
+<span class="ln">        if v in dentro:</span>
+<span class="ln">            continue                            # copia vieja: sus dos extremos ya están</span>
+<span class="ln">        dentro.add(v)</span>
+<span class="ln">        arbol.append((u, v, km))</span>
+<span class="ln">        for arista in vecinos[v]:</span>
+<span class="ln">            if arista[2] not in dentro:</span>
+<span class="ln">                heapq.heappush(monticulo, arista)</span>
+<span class="ln">    return arbol</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def distancias_en_arbol(arbol, origen):</span>
+<span class="ln">    vecinos = {}</span>
+<span class="ln">    for u, v, km in arbol:</span>
+<span class="ln">        vecinos.setdefault(u, []).append((v, km))</span>
+<span class="ln">        vecinos.setdefault(v, []).append((u, km))</span>
+<span class="ln">    dist, pila = {origen: 0}, [origen]</span>
+<span class="ln">    while pila:</span>
+<span class="ln">        u = pila.pop()</span>
+<span class="ln">        for v, km in vecinos[u]:</span>
+<span class="ln">            if v not in dist:</span>
+<span class="ln">                dist[v] = dist[u] + km</span>
+<span class="ln">                pila.append(v)</span>
+<span class="ln">    return dist</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    arbol_k, punteros = kruskal(BARRIOS, AVENIDAS)</span>
+<span class="ln">    print("Kruskal:", sum(a[2] for a in arbol_k), "km;", punteros, "punteros seguidos por find")</span>
+<span class="ln">    arbol_p = prim(BARRIOS, AVENIDAS, "P")</span>
+<span class="ln">    print("Prim desde Puerto:", [f"{u}-{v}" for u, v, _ in arbol_p], sum(a[2] for a in arbol_p), "km")</span>
+<span class="ln">    mismo = {frozenset(a[:2]) for a in arbol_k} == {frozenset(a[:2]) for a in arbol_p}</span>
+<span class="ln">    print("Las mismas aristas:", mismo)</span>
+<span class="ln"></span>
+<span class="ln">    caminos_minimos = [("P", "C", 3), ("P", "M", 4), ("P", "B", 6), ("C", "V", 4),</span>
+<span class="ln">                       ("C", "D", 5), ("B", "R", 2), ("D", "E", 3)]   # el árbol de Dijkstra del capítulo 9</span>
+<span class="ln">    for nombre, arbol in [("AGM", arbol_k), ("caminos minimos", caminos_minimos)]:</span>
+<span class="ln">        d = distancias_en_arbol(arbol, "P")</span>
+<span class="ln">        print(f"{nombre:&gt;15}: {sum(a[2] for a in arbol)} km de lanzaderas; desde Puerto:",</span>
+<span class="ln">              " ".join(f"{b}={d[b]}" for b in BARRIOS if b != "P"))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 103 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python agm.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 agm.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Cambia <code>"P"</code> por <code>"E"</code> en la llamada a <code>prim</code> y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> Kruskal rechaza C–V y P–M, acepta V–R y se detiene sin mirar las cinco más largas; <code>find</code> sigue 7 punteros en total. Prim desde Puerto agrega P–C, C–M, M–V, V–D, D–E, V–R y R–B: otro orden, las mismas aristas, 19 km. Desde Los Cedros cambia el orden y no el árbol. Las dos últimas líneas son la primera figura: 8 km menos de lanzaderas, pero Bellavista a 14 km del depósito en lugar de 6.</p></div></section>
+<section><h2>Borůvka, en una sección, y por qué se paraleliza bien</h2><div class="prose"><p>El algoritmo más antiguo es de Otakar Borůvka, que lo publicó en 1926 para diseñar la red eléctrica de Moravia, en la actual República Checa; Georges Sollin lo redescubrió en 1965. Funciona por <b>rondas</b>: en cada ronda, <b>cada</b> árbol del bosque elige, al mismo tiempo que los demás, la arista más liviana que sale de él, y todas las elegidas se agregan juntas, hasta que queda un solo árbol.</p><p>En la ciudad bastan dos rondas. En la primera, cada barrio elige su avenida más corta, y las cinco elegidas dejan tres árboles: <span class="math">\{C, M, P\}</span>, <span class="math">\{V, D, E\}</span> y <span class="math">\{R, B\}</span>. En la segunda, los dos primeros eligen M–V y el tercero, V–R. Queda un árbol, otra vez de 19 km.</p></div><figure class="fig fig-flujo" id="10-diagrama-6"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:620px" role="img" aria-label="Borůvka sobre la ciudad en dos rondas. En la primera, cada barrio elige su avenida más corta: Centro y Mirador eligen C–M, La Vega y El Prado eligen V–D, San Rafael y Bellavista eligen R–B, Puerto elige C–P y Los Cedros elige D–E; quedan tres grupos, en azul, morado y ámbar. En la segunda, cada grupo elige su salida más corta: los grupos azul y morado eligen M–V de 3 km y el ámbar elige V–R de 4 km. Queda un solo grupo y el mismo árbol de 19 km." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m106-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m">RONDA 1: CADA BARRIO ELIGE SU AVENIDA MÁS CORTA</text>
+<path d="M70.4 151.4L53.6 84.6" class="ln" style="opacity:0"/>
+<path d="M86.7 158.1L157.3 113.9" class="ln" style="opacity:0"/>
+<path d="M88.0 171.3L156.0 196.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M77.6 180.6L94.4 247.4" class="ln ln-d" style="opacity:.5"/>
+<path d="M64.4 74.3L155.6 101.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M65.0 70.0L347.0 70.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M170.0 121.0L170.0 187.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M158.5 211.6L109.5 252.4" class="ln" style="opacity:0"/>
+<path d="M183.7 195.9L264.3 160.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M113.0 262.0L275.0 262.0" class="ln" style="opacity:0"/>
+<path d="M279.7 168.9L288.3 247.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M288.6 143.4L351.4 80.6" class="ln" style="opacity:0"/>
+<path d="M295.3 248.0L356.7 84.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M183.7 112.1L264.3 147.9" class="ln ln-d" style="opacity:.5"/>
+<path d="M88.4 157.0L155.6 115.0" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)" marker-start="url(#m106-e)"/>
+<path d="M156.9 212.9L111.1 251.1" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)" marker-start="url(#m106-e)"/>
+<path d="M290.0 142.0L350.0 82.0" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)" marker-start="url(#m106-e)"/>
+<path d="M53.6 84.6L69.9 149.5" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)"/>
+<path d="M275.0 262.0L115.0 262.0" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)"/>
+<rect x="54.2" y="109.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="62.0" y="122.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="114.2" y="127.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="140.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="114.2" y="175.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="188.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="78.2" y="205.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="86.0" y="218.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="102.2" y="79.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="110.0" y="92.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="198.2" y="61.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="206.0" y="74.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="162.2" y="145.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="170.0" y="158.0" class="t t-s t-mono t-b t-m" text-anchor="middle">3</text><rect x="126.2" y="223.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="236.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="216.2" y="169.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="182.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="186.2" y="253.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="194.0" y="266.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="276.2" y="199.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="284.0" y="212.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="312.2" y="103.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="320.0" y="116.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="318.2" y="157.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="326.0" y="170.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="216.2" y="121.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="134.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text>
+<circle cx="50.0" cy="70.0" r="15" class="c-red"/><text x="50.0" y="74.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="170.0" cy="106.0" r="15" class="c-red"/><text x="170.0" y="110.5" class="t t-b " text-anchor="middle">M</text>
+<circle cx="362.0" cy="70.0" r="15" class="c-fis"/><text x="362.0" y="74.5" class="t t-b " text-anchor="middle">B</text>
+<circle cx="278.0" cy="154.0" r="15" class="c-fis"/><text x="278.0" y="158.5" class="t t-b " text-anchor="middle">R</text>
+<circle cx="74.0" cy="166.0" r="15" class="c-red"/><text x="74.0" y="170.5" class="t t-b " text-anchor="middle">C</text>
+<circle cx="170.0" cy="202.0" r="15" class="c-tra"/><text x="170.0" y="206.5" class="t t-b " text-anchor="middle">V</text>
+<circle cx="98.0" cy="262.0" r="15" class="c-tra"/><text x="98.0" y="266.5" class="t t-b " text-anchor="middle">D</text>
+<circle cx="290.0" cy="262.0" r="15" class="c-tra"/><text x="290.0" y="266.5" class="t t-b " text-anchor="middle">E</text>
+<text x="20" y="300" class="t t-s">8 grupos de un barrio → 3 grupos, con 5 avenidas.</text>
+<text x="20" y="318" class="t t-s t-m">Una flecha doble: los dos extremos eligieron la misma.</text>
+<text x="395" y="24" class="t t-xs t-b t-m">RONDA 2: CADA GRUPO ELIGE SU SALIDA MÁS CORTA</text>
+<path d="M440.4 151.4L423.6 84.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M456.7 158.1L527.3 113.9" class="ln s-enl" style="stroke-width:3"/>
+<path d="M458.0 171.3L526.0 196.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M447.6 180.6L464.4 247.4" class="ln ln-d" style="opacity:.5"/>
+<path d="M434.4 74.3L525.6 101.7" class="ln ln-d" style="opacity:.5"/>
+<path d="M435.0 70.0L717.0 70.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M540.0 121.0L540.0 187.0" class="ln" style="opacity:0"/>
+<path d="M528.5 211.6L479.5 252.4" class="ln s-enl" style="stroke-width:3"/>
+<path d="M553.7 195.9L634.3 160.1" class="ln" style="opacity:0"/>
+<path d="M483.0 262.0L645.0 262.0" class="ln s-enl" style="stroke-width:3"/>
+<path d="M649.7 168.9L658.3 247.1" class="ln ln-d" style="opacity:.5"/>
+<path d="M658.6 143.4L721.4 80.6" class="ln s-enl" style="stroke-width:3"/>
+<path d="M665.3 248.0L726.7 84.0" class="ln ln-d" style="opacity:.5"/>
+<path d="M553.7 112.1L634.3 147.9" class="ln ln-d" style="opacity:.5"/>
+<path d="M540.0 123.0L540.0 185.0" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)" marker-start="url(#m106-e)"/>
+<path d="M634.3 160.1L555.5 195.1" class="ln s-enl" style="stroke-width:3.5" marker-end="url(#m106-e)"/>
+<rect x="424.2" y="109.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="432.0" y="122.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="484.2" y="127.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="140.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="484.2" y="175.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="492.0" y="188.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="448.2" y="205.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="456.0" y="218.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="472.2" y="79.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="480.0" y="92.0" class="t t-s t-mono t-b t-m" text-anchor="middle">4</text><rect x="568.2" y="61.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="576.0" y="74.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="532.2" y="145.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="540.0" y="158.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="496.2" y="223.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="504.0" y="236.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="586.2" y="169.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="182.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">4</text><rect x="556.2" y="253.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="564.0" y="266.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">3</text><rect x="646.2" y="199.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="654.0" y="212.0" class="t t-s t-mono t-b t-m" text-anchor="middle">5</text><rect x="682.2" y="103.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="690.0" y="116.0" class="t t-s t-mono t-b k-enl" text-anchor="middle">2</text><rect x="688.2" y="157.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="696.0" y="170.0" class="t t-s t-mono t-b t-m" text-anchor="middle">6</text><rect x="586.2" y="121.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="134.0" class="t t-s t-mono t-b t-m" text-anchor="middle">7</text>
+<circle cx="420.0" cy="70.0" r="15" class="c-red"/><text x="420.0" y="74.5" class="t t-b " text-anchor="middle">P</text>
+<circle cx="540.0" cy="106.0" r="15" class="c-red"/><text x="540.0" y="110.5" class="t t-b " text-anchor="middle">M</text>
+<circle cx="732.0" cy="70.0" r="15" class="c-fis"/><text x="732.0" y="74.5" class="t t-b " text-anchor="middle">B</text>
+<circle cx="648.0" cy="154.0" r="15" class="c-fis"/><text x="648.0" y="158.5" class="t t-b " text-anchor="middle">R</text>
+<circle cx="444.0" cy="166.0" r="15" class="c-red"/><text x="444.0" y="170.5" class="t t-b " text-anchor="middle">C</text>
+<circle cx="540.0" cy="202.0" r="15" class="c-tra"/><text x="540.0" y="206.5" class="t t-b " text-anchor="middle">V</text>
+<circle cx="468.0" cy="262.0" r="15" class="c-tra"/><text x="468.0" y="266.5" class="t t-b " text-anchor="middle">D</text>
+<circle cx="660.0" cy="262.0" r="15" class="c-tra"/><text x="660.0" y="266.5" class="t t-b " text-anchor="middle">E</text>
+<text x="395" y="300" class="t t-s">Azul y morado eligen M–V (3); ámbar, V–R (4).</text>
+<text x="395" y="318" class="t t-s t-b k-enl">3 grupos → 1: el mismo árbol de 19 km.</text>
+</svg></div><figcaption><b>Borůvka sobre la ciudad, en dos rondas.</b> A la izquierda, la ronda 1: cada barrio lanza una flecha por su avenida más corta (las dobles son avenidas que eligieron sus dos extremos). Las cinco avenidas elegidas forman tres árboles, en azul, morado y ámbar. A la derecha, la ronda 2: cada árbol elige su salida más corta. El azul y el morado eligen la misma, M–V de 3 km, y el ámbar elige V–R de 4 km. Queda un solo árbol, el mismo de 19 km.</figcaption></figure><div class="prose"><p>Cada arista elegida es la más liviana del corte que separa su árbol del resto: es segura. Un cuidado: como todas se agregan a la vez, los empates pueden fabricar un ciclo (en un triángulo de aristas iguales, cada vértice podría elegir una distinta). Se evita desempatando siempre igual, por ejemplo por el número de la arista.</p></div><div class="enunciado enunciado-teorema" id="c10-boruvka"><p class="enunciado-t"><b>Teorema 10.6</b> <span class="nombre">(rondas de Borůvka)</span></p><p>Borůvka termina en a lo sumo <span class="math">\lfloor \log_2 V \rfloor</span> rondas, y cada ronda cuesta <span class="math">O(V + E)</span>. En total, <span class="math">O(E \log V)</span> en un grafo conexo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-boruvka">Teorema 10.6</a></summary><p>Sea <span class="math">k &gt; 1</span> el número de árboles al empezar una ronda. Cada árbol elige una arista hacia otro árbol, así que cada árbol nuevo contiene al menos dos de los viejos, y quedan a lo sumo <span class="math">\lfloor k/2 \rfloor</span>. Empezando con <span class="math">V</span> árboles de un vértice, después de <span class="math">i</span> rondas quedan a lo sumo <span class="math">V/2^i</span>, y el algoritmo termina cuando queda 1: a lo sumo <span class="math">\lfloor \log_2 V \rfloor</span> rondas. En cada ronda se recorre una vez cada arista para encontrar la mínima de cada árbol y se reetiquetan los vértices con su árbol nuevo (con un recorrido, o con unión-búsqueda): <span class="math">O(V + E)</span>. Como el grafo es conexo, <span class="math">V - 1 \le E</span>, y el total es <span class="math">O(E \log V)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Su ventaja aparece con muchos procesadores. Kruskal es secuencial: cada arista espera a que se decidan las más livianas. Prim también: el árbol crece de a un vértice. En Borůvka cada árbol busca su arista mínima <b>sin mirar a los demás</b>, así que mil procesadores atienden mil árboles a la vez, y solo hay <span class="math">\log_2 V</span> rondas, unas 30 para mil millones de vértices. Por eso es la base de los algoritmos de árbol mínimo para tarjetas gráficas y grafos repartidos entre muchas máquinas, y del algoritmo distribuido de Gallager, Humblet y Spira (1983). Y como cada ronda achica el grafo a la mitad, es pieza del algoritmo aleatorizado (<i>randomized</i>) de Karger, Klein y Tarjan (1995), de tiempo lineal esperado (en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>).</p></div></section>
+<section><h2>Agrupamiento con un árbol generador: cortar las aristas más largas</h2><div class="prose"><p>El área de reparto quiere dividir la ciudad en <b>zonas</b>, cada una con su equipo de motociclistas, lo más separadas posible entre sí. Es un problema de <b>agrupamiento</b> (<i>clustering</i>), y Kruskal lo resuelve si se <b>detiene antes</b>: cuando quedan <span class="math">k</span> árboles, esos son las zonas. Equivale a borrarle al árbol mínimo sus <span class="math">k - 1</span> aristas más largas. Es el <b>agrupamiento de enlace simple</b> (<i>single-linkage clustering</i>); su relación con el árbol mínimo la señalaron John Gower y Gavin Ross en 1969. Lo que optimiza es el <b>espaciado</b> (<i>spacing</i>): la menor distancia entre dos barrios de zonas distintas, aquí la avenida más corta que une dos zonas.</p></div><div class="enunciado enunciado-teorema" id="c10-espaciado"><p class="enunciado-t"><b>Teorema 10.7</b> <span class="nombre">(Kruskal detenido maximiza el espaciado)</span></p><p>Sea <span class="math">\mathcal{C}</span> la división en <span class="math">k</span> zonas que deja Kruskal al detenerse con <span class="math">k</span> árboles, y sea <span class="math">d^*</span> el peso de la próxima arista que habría aceptado. Entonces el espaciado de <span class="math">\mathcal{C}</span> es <span class="math">d^*</span>, y ninguna división en <span class="math">k</span> zonas tiene un espaciado mayor.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-espaciado">Teorema 10.7</a></summary><p>Primero, el espaciado de <span class="math">\mathcal{C}</span> es <span class="math">d^*</span>. Toda arista entre dos zonas de <span class="math">\mathcal{C}</span> pesa al menos <span class="math">d^*</span>: las más livianas que <span class="math">d^*</span> ya se examinaron, y si una de ellas uniera dos zonas se habría aceptado. Y la arista que Kruskal aceptaría a continuación une dos zonas y pesa exactamente <span class="math">d^*</span>.</p><p>Ahora sea <span class="math">\mathcal{C}'</span> otra división en <span class="math">k</span> zonas. Como las dos tienen <span class="math">k</span> zonas y son distintas, hay dos vértices <span class="math">p</span> y <span class="math">q</span> que están en la misma zona de <span class="math">\mathcal{C}</span> y en zonas distintas de <span class="math">\mathcal{C}'</span>. En la zona de <span class="math">\mathcal{C}</span> que los contiene, el bosque de Kruskal tiene un camino de <span class="math">p</span> a <span class="math">q</span>, y todas sus aristas pesan a lo sumo <span class="math">d^*</span>, porque se aceptaron antes que la arista de peso <span class="math">d^*</span>. Ese camino empieza en la zona de <span class="math">p</span> en <span class="math">\mathcal{C}'</span> y termina en otra, así que alguna de sus aristas une dos zonas distintas de <span class="math">\mathcal{C}'</span>. Entonces el espaciado de <span class="math">\mathcal{C}'</span> es a lo sumo el peso de esa arista, que es a lo sumo <span class="math">d^*</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>En la ciudad, con <span class="math">k = 2</span> se borra V–R, la arista más larga del árbol: quedan {San Rafael, Bellavista} y los otros seis barrios, con espaciado 4 km. Con <span class="math">k = 5</span> se borran también las tres de 3 km, con espaciado 3. Para <span class="math">k = 3</span> y <span class="math">k = 4</span> hay empates de 3 km, y la división no es única.</p></div><figure class="fig fig-esquema" id="10-diagrama-7"><div class="lienzo"><svg viewBox="0 0 800 372" style="min-width:640px" role="img" aria-label="El árbol generador mínimo de Ciudad Ejemplo, de 19 km, cortado en zonas. A la izquierda, con k igual a 2 se corta V–R, de 4 km: quedan las zonas {Puerto, Mirador, Centro, La Vega, El Prado, Los Cedros}; {Bellavista, San Rafael}, con espaciado 4 km. A la derecha, con k igual a 5 se cortan también C–P, M–V y D–E, de 3 km: quedan {Puerto}; {Mirador, Centro}; {Bellavista, San Rafael}; {La Vega, El Prado}; {Los Cedros}, con espaciado 3 km." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" class="t t-xs t-b t-m">k = 2: SE CORTAN 1 ARISTA DEL ÁRBOL</text>
+<text x="20" y="44" class="t t-s t-m">se corta V–R, la más larga (4 km)</text>
+<path d="M70.4 161.4L53.6 94.6" class="ln s-red" style="stroke-width:4"/>
+<rect x="54.2" y="119.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="62.0" y="132.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M86.7 168.1L157.3 123.9" class="ln s-red" style="stroke-width:4"/>
+<rect x="114.2" y="137.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="122.0" y="150.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M88.0 181.3L156.0 206.7" class="ln ln-d" style="opacity:.35"/>
+<path d="M77.6 190.6L94.4 257.4" class="ln ln-d" style="opacity:.35"/>
+<path d="M64.4 84.3L155.6 111.7" class="ln ln-d" style="opacity:.35"/>
+<path d="M65.0 80.0L347.0 80.0" class="ln ln-d" style="opacity:.35"/>
+<path d="M170.0 131.0L170.0 197.0" class="ln s-red" style="stroke-width:4"/>
+<rect x="162.2" y="155.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="170.0" y="168.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M158.5 221.6L109.5 262.4" class="ln s-red" style="stroke-width:4"/>
+<rect x="126.2" y="233.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="246.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M183.7 205.9L264.3 170.1" class="ln ln-d" style="stroke-width:2.4"/>
+<rect x="216.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="224.0" y="192.0" class="t t-s t-mono t-b" text-anchor="middle">4</text>
+<path d="M113.0 272.0L275.0 272.0" class="ln s-red" style="stroke-width:4"/>
+<rect x="186.2" y="263.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="194.0" y="276.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M279.7 178.9L288.3 257.1" class="ln ln-d" style="opacity:.35"/>
+<path d="M288.6 153.4L351.4 90.6" class="ln s-fis" style="stroke-width:4"/>
+<rect x="312.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="320.0" y="126.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M295.3 258.0L356.7 94.0" class="ln ln-d" style="opacity:.35"/>
+<path d="M183.7 122.1L264.3 157.9" class="ln ln-d" style="opacity:.35"/>
+<circle cx="50" cy="80" r="15" class="c-red"/><text x="50" y="84.5" class="t t-b" text-anchor="middle">P</text>
+<circle cx="170" cy="116" r="15" class="c-red"/><text x="170" y="120.5" class="t t-b" text-anchor="middle">M</text>
+<circle cx="362" cy="80" r="15" class="c-fis"/><text x="362" y="84.5" class="t t-b" text-anchor="middle">B</text>
+<circle cx="278" cy="164" r="15" class="c-fis"/><text x="278" y="168.5" class="t t-b" text-anchor="middle">R</text>
+<circle cx="74" cy="176" r="15" class="c-red"/><text x="74" y="180.5" class="t t-b" text-anchor="middle">C</text>
+<circle cx="170" cy="212" r="15" class="c-red"/><text x="170" y="216.5" class="t t-b" text-anchor="middle">V</text>
+<circle cx="98" cy="272" r="15" class="c-red"/><text x="98" y="276.5" class="t t-b" text-anchor="middle">D</text>
+<circle cx="290" cy="272" r="15" class="c-red"/><text x="290" y="276.5" class="t t-b" text-anchor="middle">E</text>
+<text x="20" y="314" class="t t-s t-b">2 zonas, espaciado 4 km</text>
+<text x="20" y="332" class="t t-s">la avenida más corta entre zonas: R–V, 4 km</text>
+<text x="420" y="24" class="t t-xs t-b t-m">k = 5: SE CORTAN 4 ARISTAS DEL ÁRBOL</text>
+<text x="420" y="44" class="t t-s t-m">V–R y las tres de 3 km: C–P, M–V y D–E</text>
+<path d="M470.4 161.4L453.6 94.6" class="ln ln-d" style="stroke-width:2.4"/>
+<rect x="454.2" y="119.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="462.0" y="132.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M486.7 168.1L557.3 123.9" class="ln s-fis" style="stroke-width:4"/>
+<rect x="514.2" y="137.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="522.0" y="150.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M488.0 181.3L556.0 206.7" class="ln ln-d" style="opacity:.35"/>
+<path d="M477.6 190.6L494.4 257.4" class="ln ln-d" style="opacity:.35"/>
+<path d="M464.4 84.3L555.6 111.7" class="ln ln-d" style="opacity:.35"/>
+<path d="M465.0 80.0L747.0 80.0" class="ln ln-d" style="opacity:.35"/>
+<path d="M570.0 131.0L570.0 197.0" class="ln ln-d" style="stroke-width:2.4"/>
+<rect x="562.2" y="155.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="570.0" y="168.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M558.5 221.6L509.5 262.4" class="ln s-tra" style="stroke-width:4"/>
+<rect x="526.2" y="233.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="534.0" y="246.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M583.7 205.9L664.3 170.1" class="ln ln-d" style="stroke-width:2.4"/>
+<rect x="616.2" y="179.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="624.0" y="192.0" class="t t-s t-mono t-b" text-anchor="middle">4</text>
+<path d="M513.0 272.0L675.0 272.0" class="ln ln-d" style="stroke-width:2.4"/>
+<rect x="586.2" y="263.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="594.0" y="276.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<path d="M679.7 178.9L688.3 257.1" class="ln ln-d" style="opacity:.35"/>
+<path d="M688.6 153.4L751.4 90.6" class="ln s-enl" style="stroke-width:4"/>
+<rect x="712.2" y="113.0" width="15.5" height="17" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="720.0" y="126.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M695.3 258.0L756.7 94.0" class="ln ln-d" style="opacity:.35"/>
+<path d="M583.7 122.1L664.3 157.9" class="ln ln-d" style="opacity:.35"/>
+<circle cx="450" cy="80" r="15" class="c-red"/><text x="450" y="84.5" class="t t-b" text-anchor="middle">P</text>
+<circle cx="570" cy="116" r="15" class="c-fis"/><text x="570" y="120.5" class="t t-b" text-anchor="middle">M</text>
+<circle cx="762" cy="80" r="15" class="c-enl"/><text x="762" y="84.5" class="t t-b" text-anchor="middle">B</text>
+<circle cx="678" cy="164" r="15" class="c-enl"/><text x="678" y="168.5" class="t t-b" text-anchor="middle">R</text>
+<circle cx="474" cy="176" r="15" class="c-fis"/><text x="474" y="180.5" class="t t-b" text-anchor="middle">C</text>
+<circle cx="570" cy="212" r="15" class="c-tra"/><text x="570" y="216.5" class="t t-b" text-anchor="middle">V</text>
+<circle cx="498" cy="272" r="15" class="c-tra"/><text x="498" y="276.5" class="t t-b" text-anchor="middle">D</text>
+<circle cx="690" cy="272" r="15" class="c-apl"/><text x="690" y="276.5" class="t t-b" text-anchor="middle">E</text>
+<text x="420" y="314" class="t t-s t-b">5 zonas, espaciado 3 km</text>
+<text x="420" y="332" class="t t-s">las más cortas entre zonas: las de 3 km</text>
+<path d="M20 356L56 356" class="ln ln-d" style="stroke-width:2.4"/><text x="62" y="360" class="t t-s">arista del árbol cortada</text>
+<path d="M230 356L266 356" class="ln ln-d" style="opacity:.35"/><text x="272" y="360" class="t t-s">avenida fuera del árbol</text>
+<text x="440" y="360" class="t t-s t-m">Cada color es una zona.</text>
+</svg></div><figcaption><b>Zonas de reparto con Kruskal detenido.</b> El árbol mínimo de 19 km sobre el mapa de la ciudad; cada color es una zona, y las aristas del árbol que se cortan van punteadas. A la izquierda, con k = 2 se corta V–R, la más larga: San Rafael y Bellavista forman una zona aparte, y la avenida más corta entre las dos zonas mide 4 km. A la derecha, con k = 5 se cortan también las tres de 3 km, C–P, M–V y D–E: quedan {Puerto}, {Centro, Mirador}, {La Vega, El Prado}, {Los Cedros} y {San Rafael, Bellavista}, con espaciado 3 km.</figcaption></figure><div class="prose"><p>El método tiene un defecto conocido, el <b>efecto cadena</b> (<i>chaining</i>): dos grupos unidos por una fila de puntos intermedios terminan en la misma zona, y un punto aislado puede quedarse con una zona para él solo. Otros criterios, como el enlace completo, el de Ward o el de <i>k</i>-medias (<i>k-means</i>), están en <a href="https://aaramirez.github.io/aprendizaje-estadistico/temario.html" target="_blank" rel="noopener">Aprendizaje estadístico</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Zonas de reparto con Kruskal detenido</h3></div><p>Vas a dividir en zonas, primero, los ocho barrios y, después, 300 direcciones de entrega inventadas alrededor de cuatro centros, y a dibujar el resultado. Usa la carpeta <code>algoritmos</code> con el entorno activado y el archivo <code>agm.py</code> de la práctica anterior. Si no instalaste matplotlib en el capítulo 1, instálalo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install numpy matplotlib</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>zonas.py</code>, en la misma carpeta que <code>agm.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Zonas de reparto: agrupar con Kruskal detenido antes de tiempo (agrupamiento de enlace simple).</span>
+<span class="ln"></span>
+<span class="ln">Primero los 8 barrios de Ciudad Ejemplo; después 300 direcciones de entrega inventadas.</span>
+<span class="ln">Uso: python zonas.py   (escribe zonas.png)</span>
+<span class="ln">"""</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln">import matplotlib</span>
+<span class="ln">matplotlib.use("Agg")</span>
+<span class="ln">import matplotlib.pyplot as plt</span>
+<span class="ln">from agm import AVENIDAS, BARRIOS, UnionBusqueda</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def zonas(puntos, aristas, k):</span>
+<span class="ln">    """Kruskal que se detiene cuando quedan k grupos. Devuelve los grupos, el espaciado y las aristas usadas."""</span>
+<span class="ln">    uf, grupos, usadas = UnionBusqueda(puntos), len(puntos), []</span>
+<span class="ln">    aristas = sorted(aristas, key=lambda a: a[2])</span>
+<span class="ln">    for u, v, d in aristas:</span>
+<span class="ln">        if grupos == k:</span>
+<span class="ln">            break</span>
+<span class="ln">        if uf.union(u, v):</span>
+<span class="ln">            grupos -= 1</span>
+<span class="ln">            usadas.append((u, v))</span>
+<span class="ln">    espaciado = min(d for u, v, d in aristas if uf.find(u) != uf.find(v))</span>
+<span class="ln">    por_raiz = {}</span>
+<span class="ln">    for p in puntos:</span>
+<span class="ln">        por_raiz.setdefault(uf.find(p), []).append(p)</span>
+<span class="ln">    return list(por_raiz.values()), espaciado, usadas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for k in (2, 5):</span>
+<span class="ln">    grupos, esp, _ = zonas(BARRIOS, AVENIDAS, k)</span>
+<span class="ln">    print(f"Ciudad en {k} zonas:", [''.join(sorted(g)) for g in grupos], f"espaciado {esp} km")</span>
+<span class="ln"></span>
+<span class="ln">rng = random.Random(10)</span>
+<span class="ln">centros = [(2, 2), (8, 3), (5, 8), (9, 9)]</span>
+<span class="ln">puntos = [(cx + rng.gauss(0, 0.9), cy + rng.gauss(0, 0.9)) for cx, cy in centros for _ in range(75)]</span>
+<span class="ln">ids = range(len(puntos))</span>
+<span class="ln">aristas = [(i, j, math.dist(puntos[i], puntos[j])) for i in ids for j in ids if i &lt; j]</span>
+<span class="ln">print(len(puntos), "direcciones y", len(aristas), "aristas posibles")</span>
+<span class="ln">for k in (2, 3, 4, 5):</span>
+<span class="ln">    grupos, esp, usadas = zonas(ids, aristas, k)</span>
+<span class="ln">    print(f"  {k} zonas: tamaños {sorted(len(g) for g in grupos)}, espaciado {esp:.2f} km")</span>
+<span class="ln"></span>
+<span class="ln">grupos, esp, usadas = zonas(ids, aristas, 4)</span>
+<span class="ln">for u, v in usadas:</span>
+<span class="ln">    plt.plot([puntos[u][0], puntos[v][0]], [puntos[u][1], puntos[v][1]], color="0.75", lw=0.8)</span>
+<span class="ln">for g in grupos:</span>
+<span class="ln">    plt.scatter([puntos[i][0] for i in g], [puntos[i][1] for i in g], s=12)</span>
+<span class="ln">plt.title(f"4 zonas de reparto: espaciado {esp:.2f} km")</span>
+<span class="ln">plt.axis("equal")</span>
+<span class="ln">plt.savefig("zonas.png", dpi=120)</span>
+<span class="ln">print("Dibujo guardado en zonas.png")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 53 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo y abre <code>zonas.png</code>:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python zonas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 zonas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la ciudad en 2 zonas separa a San Rafael y Bellavista (espaciado 4 km), y en 5 deja {C, M}, {V, D}, {R, B}, Puerto y Los Cedros (espaciado 3). Con las 300 direcciones, 2 y 3 zonas salen razonables, pero 4 zonas dan tamaños 1, 75, 75 y 149: una dirección aislada se queda con una zona y los dos grupos de arriba siguen unidos. Es el efecto cadena. El espaciado sí es el máximo posible, como promete el teorema; lo que falla es que el espaciado no era lo que convenía medir.</p></div><div class="caso"><b>Un caso real</b><p>En 2004, Pedro Felzenszwalb y Daniel Huttenlocher publicaron «Efficient Graph-Based Image Segmentation», un método para partir una foto en regiones que sigue siendo una referencia. Cada píxel es un vértice, cada par de píxeles vecinos es una arista, y su peso es cuánto difieren sus colores. El algoritmo es Kruskal con unión-búsqueda: recorre las aristas de la más liviana a la más pesada y une las regiones de sus extremos, salvo cuando la diferencia en el borde es grande comparada con la variación dentro de cada región. Con unos cuatro millones de aristas por foto de un megapíxel, el costo casi lineal de la unión-búsqueda es lo que lo hace práctico. Está en scikit-image, en <code>skimage.segmentation</code>, con el nombre <code>felzenszwalb</code>.</p></div><div class="ml"><b>En la práctica</b><p><b>Las lanzaderas de la tienda.</b> El área de reparto no programa su árbol mínimo: usa <code>minimum_spanning_tree</code> de networkx, que acepta <code>algorithm="kruskal"</code> (el de omisión), <code>"prim"</code> o <code>"boruvka"</code>, o <code>minimum_spanning_tree</code> de <code>scipy.sparse.csgraph</code>. Los 19 km también le sirven de cota: una ruta que salga del depósito de Puerto, pase por las siete bodegas de barrio y vuelva, sin su último tramo, las conecta todas, así que mide al menos 19 km (la mejor mide 26: es el agente viajero del capítulo 14). Y en sus redes Ethernet, el protocolo de árbol generador (<i>Spanning Tree Protocol</i>, STP) apaga enlaces redundantes para que las tramas (<i>frames</i>) no circulen en ciclos; ojo, que elige un árbol de caminos mínimos hacia un conmutador raíz (<i>root bridge</i>), no un árbol mínimo (en <a href="https://aaramirez.github.io/redes-de-computadoras/temario.html" target="_blank" rel="noopener">Redes de computadoras</a>).</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Conectar todos los vértices al menor costo total es encontrar un árbol generador mínimo, y lo justifica todo la <b>propiedad del corte</b>: si lo elegido es parte de un árbol óptimo, la arista más liviana de un corte que no lo atraviesa también lo es; su espejo, la propiedad del ciclo, dice que la más pesada de un ciclo sobra. Kruskal recorre las aristas en orden y descarta las que cierran ciclos, preguntándole a la <b>unión-búsqueda</b>, que con unión por rango y compresión de caminos contesta en tiempo casi constante; Prim hace crecer un solo árbol con un montículo, como Dijkstra con otra llave; Borůvka une todos los árboles a la vez en <span class="math">\log_2 V</span> rondas. Los tres cuestan <span class="math">O(E \log V)</span> y en Ciudad Ejemplo dan las mismas 7 avenidas: 19 km en lugar de 56. Detener Kruskal antes da las zonas más separadas posibles. Agregar siempre la arista más barata que cruza un corte nunca es un error: esa es la propiedad del corte.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la red de lanzaderas más barata no puede tener un ciclo?</summary><p>Porque los pesos son positivos: quitar una avenida del ciclo deja todo conectado y baja el costo.</p></details><details><summary>En el corte que pone a San Rafael y Bellavista de un lado y al resto del otro, ¿qué avenidas cruzan y cuál entra al árbol?</summary><p>Cruzan V–R (4), R–E (5), P–B (6), E–B (6) y M–R (7). La más liviana, V–R, es la única de 4 km, así que está en todo árbol mínimo.</p></details><details><summary>¿Por qué Kruskal se detiene sin examinar las cinco avenidas más largas?</summary><p>Porque con V–R ya tiene <span class="math">V - 1 = 7</span> aristas sin ciclos: un árbol generador. Cualquier arista más cerraría un ciclo.</p></details><details><summary>Con unión por rango, ¿cuántos elementos tiene como mínimo un árbol cuya raíz tiene rango 5? ¿Y qué altura máxima puede tener un bosque de 1.000 elementos?</summary><p>Al menos <span class="math">2^5 = 32</span> elementos. La altura es a lo sumo <span class="math">\lfloor \log_2 1000 \rfloor = 9</span>.</p></details><details><summary>¿En qué se diferencian Prim y Dijkstra, si los dos sacan candidatos de un montículo?</summary><p>En la llave: Dijkstra usa la distancia total desde el origen, <span class="math">d(u) + w(uv)</span>; Prim, solo <span class="math">w(uv)</span>. Desde Puerto, uno da 27 km de árbol y el otro 19.</p></details><details><summary>Para 2 zonas de reparto, ¿qué avenida se borra del árbol mínimo y cuánto vale el espaciado?</summary><p>V–R, la más larga del árbol. Quedan {San Rafael, Bellavista} y el resto, con espaciado 4 km.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un árbol de Steiner, en qué se diferencia de un árbol generador mínimo y por qué encontrarlo es NP-difícil?<small>Pista: busca «Steiner tree problem Steiner points NP-hard».</small></li><li>¿Por qué el árbol generador mínimo euclidiano de <span class="math">n</span> puntos del plano está contenido en su triangulación de Delaunay, y qué costo permite eso?<small>Pista: busca «Euclidean minimum spanning tree Delaunay triangulation O(n log n)».</small></li><li>¿Qué es un árbol generador de cuello de botella mínimo y por qué todo árbol generador mínimo lo es?<small>Pista: busca «minimum bottleneck spanning tree».</small></li><li>¿Cómo se usa la unión-búsqueda para estimar el umbral de percolación de una rejilla?<small>Pista: busca «percolation threshold union-find Monte Carlo» o el algoritmo de Hoshen y Kopelman.</small></li><li>¿Cómo se mantiene actualizado un árbol generador mínimo cuando las aristas aparecen, desaparecen o cambian de peso?<small>Pista: busca «dynamic minimum spanning tree Holm de Lichtenberg Thorup».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/07-mst.pdf" target="_blank" rel="noopener">Minimum Spanning Trees, de Jeff Erickson <small>el capítulo de su libro gratuito, con Borůvka, Jarník y Kruskal y la propiedad del corte, en inglés</small></a><a class="vid" href="https://algs4.cs.princeton.edu/43mst/" target="_blank" rel="noopener">Minimum Spanning Trees (Algorithms, 4.ª ed.) <small>Sedgewick y Wayne, con código de Prim perezoso y ansioso y de Kruskal, en inglés</small></a><a class="vid" href="https://algs4.cs.princeton.edu/15uf/" target="_blank" rel="noopener">Union-Find (Algorithms, 4.ª ed.) <small>las variantes de unión-búsqueda, de la ingenua a la de rango y compresión, con mediciones, en inglés</small></a><a class="vid" href="https://cs.brown.edu/people/pfelzens/segment/" target="_blank" rel="noopener">Efficient Graph-Based Image Segmentation <small>la página de Felzenszwalb con el artículo de 2004 y su código, en inglés</small></a><a class="vid" href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.tree.mst.minimum_spanning_tree.html" target="_blank" rel="noopener">El árbol generador mínimo en networkx <small>la documentación oficial, con Kruskal, Prim y Borůvka, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="10-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const g=GL.ciudad(),ids=g.nodos.map(n=>n.id);
+const orden=g.aristas.map((a,i)=>i).sort((x,y)=>g.aristas[x].w-g.aristas[y].w||x-y);
+let S;
+const on=id=>$(id).getAttribute('aria-pressed')==='true';
+function reiniciar(){const par={},rank={};ids.forEach(i=>{par[i]=i;rank[i]=0;});
+  S={par,rank,j:0,arbol:new Set(),rech:new Set(),arista:null,camU:[],camV:[],punteros:0,finds:0,fin:false,msg:'Cada barrio empieza solo: es la raíz de su propio árbol, con rango 0.'};pintar();}
+function find(x){const cam=[x];while(S.par[x]!==x){x=S.par[x];cam.push(x);S.punteros++;}S.finds++;
+  if(on('#c10l2-comp'))cam.forEach(y=>{S.par[y]=x;});return cam;}
+function paso(){
+  if(S.fin)return;
+  if(S.arbol.size===ids.length-1||S.j>=orden.length){S.fin=true;return;}
+  const i=orden[S.j++],a=g.aristas[i];S.arista=i;
+  S.camU=find(a.u);S.camV=find(a.v);const ru=S.camU[S.camU.length-1],rv=S.camV[S.camV.length-1];
+  const txt=c=>c.join(' → ')+' ('+(c.length-1)+' puntero'+(c.length===2?'':'s')+')';
+  let m='Arista '+a.u+'–'+a.v+' ('+a.w+' km). find('+a.u+'): '+txt(S.camU)+'. find('+a.v+'): '+txt(S.camV)+'. ';
+  if(ru===rv){S.rech.add(i);m+='Las dos raíces son '+ru+': ya están conectados. Se rechaza.';}
+  else{let r1=ru,r2=rv;
+    if(on('#c10l2-rango')){if(S.rank[r1]<S.rank[r2]){r1=rv;r2=ru;}S.par[r2]=r1;if(S.rank[r1]===S.rank[r2]){S.rank[r1]++;m+='Raíces distintas con el mismo rango: '+r2+' cuelga de '+r1+', que sube a rango '+S.rank[r1]+'.';}else m+='Raíces distintas: la de menor rango ('+r2+') cuelga de la de mayor ('+r1+').';}
+    else{S.par[ru]=rv;m+='Raíces distintas: sin rango, '+ru+' cuelga de '+rv+' sin mirar tamaños.';}
+    S.arbol.add(i);}
+  if(S.arbol.size===ids.length-1){S.fin=true;m+=' Árbol completo: '+[...S.arbol].reduce((s,k)=>s+g.aristas[k].w,0)+' km.';}
+  S.msg=m;
+}
+function altura(){let h=0;ids.forEach(x=>{let d=0;while(S.par[x]!==x){x=S.par[x];d++;}h=Math.max(h,d);});return h;}
+function dibA(ctx,w,h){if(!S)return;GL.dibujar(ctx,w,h,g,{nodo:id=>(S.camU.includes(id)||S.camV.includes(id))&&S.arista!==null&&(id===g.aristas[S.arista].u||id===g.aristas[S.arista].v)?{borde:'--c-apl',grosor:3.4}:{},
+  arista:i=>S.arista===i?{color:'--c-apl',ancho:3.5}:S.arbol.has(i)?{color:'--c-enl',ancho:3.4}:S.rech.has(i)?{guion:[4,4]}:{}});}
+function dibB(ctx,w,h){if(!S)return;
+  ctx.clearRect(0,0,w,h);
+  const hijos={};ids.forEach(i=>hijos[i]=[]);ids.forEach(i=>{if(S.par[i]!==i)hijos[S.par[i]].push(i);});
+  const raices=ids.filter(i=>S.par[i]===i);
+  const anch={};const ancho=x=>anch[x]=Math.max(1,hijos[x].reduce((s,c)=>s+ancho(c),0));
+  raices.forEach(ancho);const tot=raices.reduce((s,r)=>s+anch[r],0);
+  const R=Math.max(13,Math.min(18,w/(tot*2.6))),niv=Math.max(46,Math.min(70,(h-2*R-30)/Math.max(1,altura()+0.5)));
+  const pos={};let x0=0;const u=w/tot;
+  function ubica(x,izq,prof){const cx=izq+anch[x]*u/2;pos[x]=[cx,R+16+prof*niv];let k=izq;hijos[x].forEach(c=>{ubica(c,k,prof+1);k+=anch[c]*u;});}
+  raices.forEach(r=>{ubica(r,x0,0);x0+=anch[r]*u;});
+  const cam=new Set([...S.camU,...S.camV]);
+  ctx.lineWidth=1.8;
+  ids.forEach(i=>{if(S.par[i]===i)return;const [x1,y1]=pos[i],[x2,y2]=pos[S.par[i]];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const ex=x2-ux*R,ey=y2-uy*R;ctx.strokeStyle=GL.tok('--muted');ctx.beginPath();ctx.moveTo(x1+ux*R,y1+uy*R);ctx.lineTo(ex-ux*3,ey-uy*3);ctx.stroke();
+    ctx.fillStyle=GL.tok('--muted');ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-ux*9-uy*5,ey-uy*9+ux*5);ctx.lineTo(ex-ux*9+uy*5,ey-uy*9-ux*5);ctx.closePath();ctx.fill();});
+  ids.forEach(i=>{const [x,y]=pos[i];ctx.beginPath();ctx.arc(x,y,R,0,7);
+    const esR=S.par[i]===i;ctx.fillStyle=GL.tok(esR?'--c-red-s':'--card');ctx.fill();ctx.lineWidth=cam.has(i)?3.4:1.8;ctx.strokeStyle=GL.tok(cam.has(i)?'--c-apl':esR?'--c-red':'--muted');ctx.stroke();
+    ctx.fillStyle=GL.tok('--ink');ctx.font='700 13px '+GL.tok('--f-display');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i,x,y+0.5);
+    if(esR&&on('#c10l2-rango')){ctx.font='600 11px '+GL.tok('--f-mono');ctx.fillStyle=GL.tok('--muted');ctx.fillText((u>=62?'rango ':'r')+S.rank[i],x,y-R-8);}});
+}
+const ra=Lab.canvasWidget($('#c10l2-a'),w=>w<420?0.8:0.68,dibA),rb=Lab.canvasWidget($('#c10l2-b'),w=>w<420?0.8:0.68,dibB);
+/* Experimento grande: cuántos punteros sigue find en total, con y sin cada mejora. */
+function experimento(n,aristas,rango,comp){const par=new Int32Array(n),rk=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;let p=0;
+  const fd=x=>{let r=x;while(par[r]!==r){r=par[r];p++;}if(comp){while(par[x]!==r){const s=par[x];par[x]=r;x=s;}}return r;};
+  aristas.forEach(([a,b])=>{const ra=fd(a),rb=fd(b);if(ra===rb)return;if(rango){if(rk[ra]<rk[rb])par[ra]=rb;else{par[rb]=ra;if(rk[ra]===rk[rb])rk[ra]++;}}else par[ra]=rb;});return p;}
+const N=2000;let sem=11;const rnd=()=>{sem=(sem*48271)%2147483647;return sem/2147483647;};
+const azar=[];for(let k=0;k<10000;k++)azar.push([Math.floor(rnd()*N),Math.floor(rnd()*N)]);
+const camino=[];for(let k=0;k+1<N;k++)camino.push([k,k+1]);for(let k=1;k<N;k++)camino.push([0,k]);
+const tabla='<table><thead><tr><th>Variante</th><th>al azar</th><th>camino (peor caso)</th></tr></thead><tbody>'+
+  [[false,false,'sin mejoras'],[true,false,'solo rango'],[false,true,'solo compresión'],[true,true,'las dos']].map(([r,c,n])=>'<tr><td>'+n+'</td><td>'+GL.nf(experimento(N,azar,r,c))+'</td><td>'+GL.nf(experimento(N,camino,r,c))+'</td></tr>').join('')+'</tbody></table>';
+function pintar(){
+  ra();rb();
+  $('#c10l2-e').innerHTML='<div><b>Contador:</b> '+S.finds+' llamadas a find · '+S.punteros+' punteros seguidos · altura del bosque: '+altura()+'</div><div>'+S.msg+'</div>';
+  $('#c10l2-out').innerHTML='<div>Lo mismo a gran escala: punteros que sigue find en total con '+GL.nf(N)+' vértices. «Al azar»: 10.000 aristas entre vértices al azar. «Camino»: primero las uniones 0–1, 1–2, …, que sin rango forman una fila de '+GL.nf(N)+', y después la arista 0–k para cada vértice k, que obliga a buscar la raíz del 0 cada vez.</div>'+tabla;
+}
+function toggle(id){const b=$(id);b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));reiniciar();}
+$('#c10l2-rango').onclick=()=>toggle('#c10l2-rango');$('#c10l2-comp').onclick=()=>toggle('#c10l2-comp');
+$('#c10l2-paso').onclick=()=>{paso();pintar();};
+$('#c10l2-fin').onclick=()=>{let n=0;while(!S.fin&&n++<99)paso();pintar();};
+$('#c10l2-cero').onclick=reiniciar;
+reiniciar();
+})();
+</script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="10-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const g=GL.ciudad(),orig=g.aristas.map(a=>a.w),ids=g.nodos.map(n=>n.id);
+$('#c10l1-s').innerHTML=ids.map(i=>'<option value="'+i+'">'+GL.NOMBRES[i]+' ('+i+')</option>').join('');$('#c10l1-s').value='P';
+let K,P,timer=null,semilla=7;
+function azar(){semilla=(semilla*48271)%2147483647;return semilla/2147483647;}
+const COMP=['--c-red','--c-tra','--c-fis','--d-casa','--c-apl','--d-sis','--d-inet','--c-enl'];
+function reiniciar(){
+  const orden=g.aristas.map((a,i)=>i).sort((x,y)=>g.aristas[x].w-g.aristas[y].w||x-y);
+  const par={};ids.forEach(i=>par[i]=i);
+  K={orden,j:0,par,arbol:new Set(),est:{},arista:null,km:0,ops:0,fin:false,msg:'Ordena las 14 aristas de menor a mayor y las recorre en ese orden.'};
+  const s=$('#c10l1-s').value,H=GL.Monticulo((a,b)=>a.w-b.w||a.i-b.i);
+  P={s,en:new Set([s]),H,arbol:new Set(),arista:null,km:0,ops:0,fin:false,desc:new Set(),msg:'Empieza con '+GL.NOMBRES[s]+' solo; sus aristas entran al montículo.'};
+  GL.vecinos(g)[s].forEach(({v,w,i})=>H.push({w,i,v}));
+  pintar();
+}
+function raizK(x){while(K.par[x]!==x)x=K.par[x];return x;}
+function pasoK(){
+  if(K.fin)return;K.arista=null;
+  if(K.arbol.size===ids.length-1||K.j>=K.orden.length){K.fin=true;K.msg='Ya hay '+K.arbol.size+' aristas: es un árbol generador.';return;}
+  const i=K.orden[K.j++],a=g.aristas[i];K.arista=i;K.ops++;
+  const ru=raizK(a.u),rv=raizK(a.v);
+  if(ru===rv){K.est[i]='no';K.msg=a.u+'–'+a.v+' ('+a.w+'): sus extremos ya están en el mismo grupo. Cerraría un ciclo: se rechaza.';}
+  else{K.par[rv]=ru;K.arbol.add(i);K.est[i]='si';K.km+=a.w;K.msg=a.u+'–'+a.v+' ('+a.w+'): une dos grupos distintos. Entra.';}
+  if(K.arbol.size===ids.length-1){K.fin=true;K.msg+=' Ya hay 7 aristas: terminado.';}
+}
+function pasoP(){
+  if(P.fin)return;P.arista=null;
+  if(P.en.size===ids.length||!P.H.tam){P.fin=true;return;}
+  const e=P.H.pop(),a=g.aristas[e.i];P.arista=e.i;P.ops++;
+  if(P.en.has(e.v)){P.desc.add(e.i);P.msg=a.u+'–'+a.v+' ('+a.w+'): los dos extremos ya están en el árbol. Se descarta.';return;}
+  P.en.add(e.v);P.arbol.add(e.i);P.km+=a.w;
+  GL.vecinos(g)[e.v].forEach(({v,w,i})=>{if(!P.en.has(v))P.H.push({w,i,v});});
+  P.msg=a.u+'–'+a.v+' ('+a.w+'): la más corta que sale del árbol. '+GL.NOMBRES[e.v]+' entra.';
+  if(P.en.size===ids.length){P.fin=true;P.msg+=' Ya están los 8 barrios: terminado.';}
+}
+function dibK(ctx,w,h){if(!K)return;
+  const col={};ids.forEach(i=>col[i]=raizK(i));const raices=[...new Set(ids.map(i=>col[i]))];
+  GL.dibujar(ctx,w,h,g,{nodo:id=>{const k=COMP[raices.indexOf(col[id])%COMP.length];const solo=ids.filter(x=>col[x]===col[id]).length===1;
+      return solo?{}:{relleno:k+'-s',borde:k,grosor:2.4};},
+    arista:i=>K.arista===i?{color:'--c-apl',ancho:3.5}:K.arbol.has(i)?{color:'--c-enl',ancho:3.4}:K.est[i]==='no'?{guion:[4,4]}:{}});}
+function dibP(ctx,w,h){if(!P)return;
+  const cand=new Set(P.H.datos().map(e=>e.i));
+  GL.dibujar(ctx,w,h,g,{nodo:id=>P.en.has(id)?{relleno:'--c-red-s',borde:'--c-red',grosor:2.4}:{},
+    arista:i=>P.arista===i?{color:'--c-apl',ancho:3.5}:P.arbol.has(i)?{color:'--c-enl',ancho:3.4}:cand.has(i)&&!P.desc.has(i)?{color:'--c-fis',ancho:2.2}:P.desc.has(i)?{guion:[4,4]}:{}});}
+const ra=Lab.canvasWidget($('#c10l1-a'),w=>w<420?0.8:0.68,dibK),rb=Lab.canvasWidget($('#c10l1-b'),w=>w<420?0.8:0.68,dibP);
+function pintar(){
+  ra();rb();
+  $('#c10l1-na').innerHTML='<div><b>Aristas en orden:</b> '+K.orden.map(i=>{const a=g.aristas[i];const c=K.arista===i?'ya':K.est[i]||'';return '<span class="c10l1-cel '+c+'">'+a.u+a.v+' '+a.w+'</span>';}).join('')+'</div>'+
+    '<div><b>Contador:</b> '+K.ops+' aristas examinadas · árbol: '+K.arbol.size+' aristas, '+K.km+' km</div><div>'+K.msg+'</div>';
+  $('#c10l1-nb').innerHTML='<div><b>Montículo:</b> '+(P.H.ordenados().map(e=>{const a=g.aristas[e.i];return '<span class="c10l1-cel mo">'+a.u+a.v+' '+a.w+'</span>';}).join('')||'<span style="color:var(--muted)">vacío</span>')+'</div>'+
+    '<div><b>Contador:</b> '+P.ops+' extracciones · '+P.H.comps+' comparaciones · árbol: '+P.arbol.size+' aristas, '+P.km+' km</div><div>'+P.msg+'</div>';
+  let t='';
+  if(K.fin&&P.fin){
+    const igual=[...K.arbol].every(i=>P.arbol.has(i));
+    t='<span class="ok">Los dos terminaron con '+K.km+' km.</span> '+(igual?'Y eligieron exactamente las mismas 7 aristas: '+(($('#c10l1-p').value==='ciudad')?'en la ciudad el árbol mínimo es único: de sus 1.122 árboles generadores, solo uno mide 19 km.':'con estos pesos el árbol mínimo es el mismo para los dos.'):'Pero eligieron aristas distintas: con empates hay varios árboles mínimos, todos del mismo costo.');
+  }else t='Kruskal mira las aristas de todo el mapa en orden de largo y une grupos; Prim solo mira las que salen de su árbol. Los dos aplican la propiedad del corte.';
+  $('#c10l1-out').innerHTML='<div>'+t+'</div>';
+}
+function paso(){pasoK();pasoP();pintar();if(K.fin&&P.fin)parar();}
+function parar(){clearInterval(timer);timer=null;$('#c10l1-play').setAttribute('aria-pressed','false');$('#c10l1-play').textContent='Reproducir';}
+$('#c10l1-paso').onclick=()=>{parar();paso();};
+$('#c10l1-fin').onclick=()=>{parar();let n=0;while(!(K.fin&&P.fin)&&n++<99){pasoK();pasoP();}pintar();};
+$('#c10l1-cero').onclick=()=>{parar();reiniciar();};
+$('#c10l1-play').onclick=()=>{if(timer){parar();return;}if(K.fin&&P.fin)reiniciar();$('#c10l1-play').setAttribute('aria-pressed','true');$('#c10l1-play').textContent='Pausa';timer=setInterval(paso,750);};
+$('#c10l1-p').onchange=e=>{const v=e.target.value;g.aristas.forEach((a,i)=>a.w=v==='ciudad'?orig[i]:v==='empate'?1:1+Math.floor(azar()*9));parar();reiniciar();};
+$('#c10l1-s').onchange=()=>{parar();reiniciar();};
+$('#c10l1-az').onclick=()=>{$('#c10l1-p').value='azar';$('#c10l1-p').onchange({target:$('#c10l1-p')});};
+reiniciar();
+})();
+</script>
+</body>
+</html>

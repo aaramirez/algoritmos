@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montículos · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="monticulos">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 14</span><h1>Montículos y colas de prioridad</h1><p class="lede">El área de reparto de la tienda no despacha los pedidos en el orden en que llegaron, sino primero el que está más cerca de vencer su plazo. Para eso no hace falta tener todo ordenado: basta con saber siempre cuál es el más urgente. Este capítulo guarda esa idea en un arreglo, demuestra que insertar y extraer cuestan O(log n) y que construir el montículo entero cuesta solo O(n), y la usa para ordenar, para encontrar los más vendidos y para seguir la mediana en línea.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>La cola de prioridad: siempre atender primero al más urgente</h2><div class="prose"><p>Cada pedido pagado de Tienda Ejemplo entra a la cola del área de reparto con un plazo: la hora prometida al cliente. Uno de Quito con entrega al día siguiente puede entrar después de uno de Lima con entrega en tres días, y aun así debe salir antes. Cuando un preparador queda libre, la pregunta es siempre la misma: <b>¿cuál es el pedido que vence primero?</b></p></div><div class="analogia"><b>Imagínalo así</b><p>En la sala de emergencias de un hospital, los pacientes no se atienden por orden de llegada. Una enfermera clasifica a cada uno por gravedad al entrar y, cuando un médico se desocupa, llama al más grave de los que esperan. Nadie ordena la sala completa: solo importa quién va primero ahora. Si entra alguien más grave, pasa adelante.</p></div><div class="prose"><p>Esa es una <b>cola de prioridad</b> (<i>priority queue</i>): un tipo abstracto de datos que guarda elementos con una <b>prioridad</b> (<i>priority</i>), un número comparable, y ofrece estas operaciones:</p><ul><li><code>insertar(x)</code>: agrega un elemento con su prioridad.</li><li><code>minimo()</code>: devuelve el de menor prioridad sin sacarlo. Aquí, «menor» es «más urgente»: menos minutos para el plazo.</li><li><code>extraer_minimo()</code>: lo devuelve y lo saca.</li><li><code>disminuir_llave(x, k)</code>: le baja la prioridad a un elemento que ya está adentro, porque se volvió más urgente.</li></ul><p>Es una <b>cola de prioridad mínima</b> (<i>min-priority queue</i>). La versión máxima, con <code>extraer_maximo</code>, es simétrica: se invierten las comparaciones. La cola común del capítulo 4 es el caso en que la prioridad es la hora de llegada.</p><p>Hay varias formas de cumplir ese contrato, y cada una abarata una operación distinta:</p></div><figure class="fig fig-comparacion" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 870 332" style="min-width:720px" role="img" aria-label="Tabla de costos en el peor caso de cuatro implementaciones de la cola de prioridad con n elementos. Lista sin ordenar: insertar O(1), mínimo O(n), extraer el mínimo O(n), disminuir llave O(1), construir O(n). Lista ordenada: insertar O(n), mínimo O(1), extraer O(1), disminuir llave O(n), construir O(n log n). Árbol balanceado: todo O(log n) y construir O(n log n). Montículo binario, resaltado: insertar O(log n), mínimo O(1), extraer O(log n), disminuir llave O(log n) y construir O(n).">
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">COSTO EN EL PEOR CASO CON n ELEMENTOS</text>
+<text x="292.0" y="64.0" class="t t-s t-b t-mono" text-anchor="middle">insertar</text>
+<text x="416.0" y="64.0" class="t t-s t-b t-mono" text-anchor="middle">minimo</text>
+<text x="540.0" y="64.0" class="t t-s t-b t-mono" text-anchor="middle">extraer_minimo</text>
+<text x="664.0" y="64.0" class="t t-s t-b t-mono" text-anchor="middle">disminuir_llave</text>
+<text x="788.0" y="64.0" class="t t-s t-b t-mono" text-anchor="middle">construir con n</text>
+<text x="216.0" y="102.0" class="t" text-anchor="end">Lista sin ordenar</text>
+<rect x="234" y="80" width="116" height="34" rx="5" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="292.0" y="102.0" class="t t-mono" text-anchor="middle">O(1)</text>
+<rect x="358" y="80" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="416.0" y="102.0" class="t t-mono" text-anchor="middle">O(n)</text>
+<rect x="482" y="80" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="540.0" y="102.0" class="t t-mono" text-anchor="middle">O(n)</text>
+<rect x="606" y="80" width="116" height="34" rx="5" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="664.0" y="102.0" class="t t-mono" text-anchor="middle">O(1)</text>
+<rect x="730" y="80" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="788.0" y="102.0" class="t t-mono" text-anchor="middle">O(n)</text>
+<text x="216.0" y="148.0" class="t" text-anchor="end">Lista ordenada</text>
+<rect x="234" y="126" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="292.0" y="148.0" class="t t-mono" text-anchor="middle">O(n)</text>
+<rect x="358" y="126" width="116" height="34" rx="5" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="416.0" y="148.0" class="t t-mono" text-anchor="middle">O(1)</text>
+<rect x="482" y="126" width="116" height="34" rx="5" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="540.0" y="148.0" class="t t-mono" text-anchor="middle">O(1)</text>
+<rect x="606" y="126" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="664.0" y="148.0" class="t t-mono" text-anchor="middle">O(n)</text>
+<rect x="730" y="126" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="788.0" y="148.0" class="t t-mono" text-anchor="middle">O(n log n)</text>
+<text x="216.0" y="194.0" class="t" text-anchor="end">Árbol balanceado (cap. 6)</text>
+<rect x="234" y="172" width="116" height="34" rx="5" class="caja"/>
+<text x="292.0" y="194.0" class="t t-mono" text-anchor="middle">O(log n)</text>
+<rect x="358" y="172" width="116" height="34" rx="5" class="caja"/>
+<text x="416.0" y="194.0" class="t t-mono" text-anchor="middle">O(log n)</text>
+<rect x="482" y="172" width="116" height="34" rx="5" class="caja"/>
+<text x="540.0" y="194.0" class="t t-mono" text-anchor="middle">O(log n)</text>
+<rect x="606" y="172" width="116" height="34" rx="5" class="caja"/>
+<text x="664.0" y="194.0" class="t t-mono" text-anchor="middle">O(log n)</text>
+<rect x="730" y="172" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="788.0" y="194.0" class="t t-mono" text-anchor="middle">O(n log n)</text>
+<rect x="14" y="212" width="842" height="46" rx="8" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>
+<text x="216.0" y="240.0" class="t t-b" text-anchor="end">Montículo binario</text>
+<rect x="234" y="218" width="116" height="34" rx="5" class="caja"/>
+<text x="292.0" y="240.0" class="t t-mono t-b" text-anchor="middle">O(log n)</text>
+<rect x="358" y="218" width="116" height="34" rx="5" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="416.0" y="240.0" class="t t-mono t-b" text-anchor="middle">O(1)</text>
+<rect x="482" y="218" width="116" height="34" rx="5" class="caja"/>
+<text x="540.0" y="240.0" class="t t-mono t-b" text-anchor="middle">O(log n)</text>
+<rect x="606" y="218" width="116" height="34" rx="5" class="caja"/>
+<text x="664.0" y="240.0" class="t t-mono t-b" text-anchor="middle">O(log n)</text>
+<rect x="730" y="218" width="116" height="34" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="788.0" y="240.0" class="t t-mono t-b" text-anchor="middle">O(n)</text>
+<rect x="230" y="277" width="14" height="14" rx="3" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="250.0" y="288.0" class="t t-s" text-anchor="start">constante</text>
+<rect x="340" y="277" width="14" height="14" rx="3" class="caja"/>
+<text x="360.0" y="288.0" class="t t-s" text-anchor="start">logarítmico</text>
+<rect x="460" y="277" width="14" height="14" rx="3" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="480.0" y="288.0" class="t t-s" text-anchor="start">lineal o más</text>
+<text x="20.0" y="316.0" class="t t-s t-m" text-anchor="start">disminuir_llave supone que ya se sabe dónde está el elemento. El montículo binario no gana ninguna columna sola, pero no pierde en ninguna.</text>
+</svg></div><figcaption><b>Cuatro implementaciones de la cola de prioridad.</b> Cada fila es una estructura y cada columna una operación, con su costo en el peor caso para n elementos. La lista sin ordenar inserta al final en O(1), pero para extraer el mínimo tiene que recorrerla entera. La lista ordenada extrae en O(1), pero cada inserción mueve hasta n elementos. El árbol balanceado del capítulo 6 hace todo en O(log n). El montículo binario (resaltado) también, con el mínimo a la vista en O(1), guardado en un arreglo sin punteros y construido de una vez en O(n).</figcaption></figure><div class="prose"><p>Si el árbol balanceado ya da <span class="math">O(\log n)</span> para todo, ¿para qué otra estructura? Porque el montículo hace <b>menos trabajo</b>: no mantiene el orden completo, solo el suficiente para saber quién está arriba. Eso le da un arreglo sin punteros, constantes más chicas y algo que el árbol no puede: armarse en tiempo lineal.</p></div></section>
+<section><h2>El montículo binario guardado en un arreglo</h2><div class="prose"><p>Un <b>montículo binario</b> (<i>binary heap</i>) es un árbol binario con dos propiedades: una de forma y una de orden.</p></div><div class="enunciado enunciado-definicion" id="c7-monticulo"><p class="enunciado-t"><b>Definición 7.1</b> <span class="nombre">(montículo binario mínimo)</span></p><p>Un <b>árbol binario completo</b> (<i>complete binary tree</i>) es un árbol binario cuyos niveles están todos llenos, salvo quizá el último, que se llena de izquierda a derecha. Un <b>montículo binario mínimo</b> (<i>binary min-heap</i>) es un árbol binario completo cuyos nodos guardan llaves y cumplen la <b>propiedad de montículo</b> (<i>heap property</i>): para todo nodo <span class="math">v</span> distinto de la raíz,</p><div class="math-display">\text{llave}(\text{padre}(v)) \le \text{llave}(v).</div></div><div class="prose"><p>La propiedad de orden es local: cada padre es menor o igual que sus hijos, y nada más. Entre hermanos no hay ningún orden, y un nodo del nivel 3 puede ser menor que uno del nivel 1 de otra rama. Un montículo <b>no está ordenado</b>. Pero de esa regla local sale una consecuencia global.</p></div><div class="enunciado enunciado-proposicion" id="c7-raiz"><p class="enunciado-t"><b>Proposición 7.2</b> <span class="nombre">(el mínimo está en la raíz)</span></p><p>En un montículo mínimo no vacío, la raíz guarda la llave mínima.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-raiz">Proposición 7.2</a></summary><p>Sea <span class="math">v</span> un nodo cualquiera y <span class="math">r = v_0, v_1, \dots, v_k = v</span> el camino desde la raíz. La propiedad de montículo da <span class="math">\text{llave}(v_{i-1}) \le \text{llave}(v_i)</span> para cada <span class="math">i</span>, y encadenando las desigualdades, <span class="math">\text{llave}(r) \le \text{llave}(v)</span>. Como <span class="math">v</span> era cualquiera, la raíz es un mínimo.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La forma completa tiene otra ventaja: el árbol se puede guardar <b>en un arreglo, sin punteros</b>. Se numeran los nodos por niveles, de izquierda a derecha, empezando en 0: la raíz es la posición 0, sus hijos la 1 y la 2, los nietos de la 3 a la 6, y así. Con esa numeración, las relaciones de familia son cuentas:</p><div class="math-display">\text{izq}(i) = 2i + 1, \qquad \text{der}(i) = 2i + 2, \qquad \text{padre}(i) = \left\lfloor \frac{i - 1}{2} \right\rfloor.</div><p>El nivel <span class="math">d</span> ocupa las posiciones de <span class="math">2^d - 1</span> a <span class="math">2^{d+1} - 2</span>. Como el árbol es completo, no hay huecos: un montículo de <span class="math">n</span> elementos ocupa exactamente las posiciones <span class="math">0</span> a <span class="math">n - 1</span>. Algunos libros, como el de Cormen y coautores, cuentan desde 1, y entonces los hijos de <span class="math">i</span> son <span class="math">2i</span> y <span class="math">2i + 1</span>; <code>heapq</code> de Python cuenta desde 0, como aquí.</p></div><figure class="fig fig-esquema" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 490" style="min-width:700px" role="img" aria-label="Un montículo mínimo de diez pedidos, con los minutos que faltan para su plazo, dibujado como árbol y como arreglo. Árbol: raíz 7; hijos 9 y 15; nietos 12, 22, 60 y 48; en el último nivel 41 y 35 bajo el 12 y 30 bajo el 22. Arreglo: 7, 9, 15, 12, 22, 60, 48, 41, 35, 30 en las posiciones 0 a 9, coloreadas por nivel. Flechas: los hijos de la posición 1 están en 3 y 4, y el padre de la posición 9 está en la 4.">
+<defs><marker id="c07-d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c07-d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">EL ÁRBOL: CADA PADRE ES MENOR O IGUAL QUE SUS HIJOS</text>
+<line x1="430.0" y1="64.0" x2="280.0" y2="122.0" class="ln"/>
+<line x1="430.0" y1="64.0" x2="580.0" y2="122.0" class="ln"/>
+<line x1="280.0" y1="122.0" x2="205.0" y2="180.0" class="ln"/>
+<line x1="280.0" y1="122.0" x2="355.0" y2="180.0" class="ln"/>
+<line x1="580.0" y1="122.0" x2="505.0" y2="180.0" class="ln"/>
+<line x1="580.0" y1="122.0" x2="655.0" y2="180.0" class="ln"/>
+<line x1="205.0" y1="180.0" x2="167.5" y2="238.0" class="ln"/>
+<line x1="205.0" y1="180.0" x2="242.5" y2="238.0" class="ln"/>
+<line x1="355.0" y1="180.0" x2="317.5" y2="238.0" class="ln"/>
+<circle cx="430.0" cy="64.0" r="17" class="c-apl"/><text x="430.0" y="68.0" class="t t-b t-mono" text-anchor="middle">7</text>
+<text x="454.0" y="68.0" class="t t-xs t-m t-mono" text-anchor="start">0</text>
+<circle cx="280.0" cy="122.0" r="17" class="c-tra"/><text x="280.0" y="126.0" class="t t-b t-mono" text-anchor="middle">9</text>
+<text x="304.0" y="126.0" class="t t-xs t-m t-mono" text-anchor="start">1</text>
+<circle cx="580.0" cy="122.0" r="17" class="c-tra"/><text x="580.0" y="126.0" class="t t-b t-mono" text-anchor="middle">15</text>
+<text x="604.0" y="126.0" class="t t-xs t-m t-mono" text-anchor="start">2</text>
+<circle cx="205.0" cy="180.0" r="17" class="c-red"/><text x="205.0" y="184.0" class="t t-b t-mono" text-anchor="middle">12</text>
+<text x="229.0" y="184.0" class="t t-xs t-m t-mono" text-anchor="start">3</text>
+<circle cx="355.0" cy="180.0" r="17" class="c-red"/><text x="355.0" y="184.0" class="t t-b t-mono" text-anchor="middle">22</text>
+<text x="379.0" y="184.0" class="t t-xs t-m t-mono" text-anchor="start">4</text>
+<circle cx="505.0" cy="180.0" r="17" class="c-red"/><text x="505.0" y="184.0" class="t t-b t-mono" text-anchor="middle">60</text>
+<text x="529.0" y="184.0" class="t t-xs t-m t-mono" text-anchor="start">5</text>
+<circle cx="655.0" cy="180.0" r="17" class="c-red"/><text x="655.0" y="184.0" class="t t-b t-mono" text-anchor="middle">48</text>
+<text x="679.0" y="184.0" class="t t-xs t-m t-mono" text-anchor="start">6</text>
+<circle cx="167.5" cy="238.0" r="17" class="c-enl"/><text x="167.5" y="242.0" class="t t-b t-mono" text-anchor="middle">41</text>
+<text x="191.5" y="242.0" class="t t-xs t-m t-mono" text-anchor="start">7</text>
+<circle cx="242.5" cy="238.0" r="17" class="c-enl"/><text x="242.5" y="242.0" class="t t-b t-mono" text-anchor="middle">35</text>
+<text x="266.5" y="242.0" class="t t-xs t-m t-mono" text-anchor="start">8</text>
+<circle cx="317.5" cy="238.0" r="17" class="c-enl"/><text x="317.5" y="242.0" class="t t-b t-mono" text-anchor="middle">30</text>
+<text x="341.5" y="242.0" class="t t-xs t-m t-mono" text-anchor="start">9</text>
+<text x="20.0" y="68.0" class="t t-s t-b k-apl" text-anchor="start">nivel 0</text>
+<text x="20.0" y="126.0" class="t t-s t-b k-tra" text-anchor="start">nivel 1</text>
+<text x="20.0" y="184.0" class="t t-s t-b k-red" text-anchor="start">nivel 2</text>
+<text x="20.0" y="242.0" class="t t-s t-b k-enl" text-anchor="start">nivel 3</text>
+<text x="20.0" y="280.0" class="t t-xs t-b t-m" text-anchor="start">EL ARREGLO EN MEMORIA: POSICIONES 0 A 9</text>
+<rect x="130" y="330" width="60" height="34" class="c-apl"/>
+<text x="160.0" y="352.0" class="t t-b t-mono" text-anchor="middle">7</text>
+<text x="160.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">0</text>
+<rect x="190" y="330" width="60" height="34" class="c-tra"/>
+<text x="220.0" y="352.0" class="t t-b t-mono" text-anchor="middle">9</text>
+<text x="220.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">1</text>
+<rect x="250" y="330" width="60" height="34" class="c-tra"/>
+<text x="280.0" y="352.0" class="t t-b t-mono" text-anchor="middle">15</text>
+<text x="280.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">2</text>
+<rect x="310" y="330" width="60" height="34" class="c-red"/>
+<text x="340.0" y="352.0" class="t t-b t-mono" text-anchor="middle">12</text>
+<text x="340.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">3</text>
+<rect x="370" y="330" width="60" height="34" class="c-red"/>
+<text x="400.0" y="352.0" class="t t-b t-mono" text-anchor="middle">22</text>
+<text x="400.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">4</text>
+<rect x="430" y="330" width="60" height="34" class="c-red"/>
+<text x="460.0" y="352.0" class="t t-b t-mono" text-anchor="middle">60</text>
+<text x="460.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">5</text>
+<rect x="490" y="330" width="60" height="34" class="c-red"/>
+<text x="520.0" y="352.0" class="t t-b t-mono" text-anchor="middle">48</text>
+<text x="520.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">6</text>
+<rect x="550" y="330" width="60" height="34" class="c-enl"/>
+<text x="580.0" y="352.0" class="t t-b t-mono" text-anchor="middle">41</text>
+<text x="580.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">7</text>
+<rect x="610" y="330" width="60" height="34" class="c-enl"/>
+<text x="640.0" y="352.0" class="t t-b t-mono" text-anchor="middle">35</text>
+<text x="640.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">8</text>
+<rect x="670" y="330" width="60" height="34" class="c-enl"/>
+<text x="700.0" y="352.0" class="t t-b t-mono" text-anchor="middle">30</text>
+<text x="700.0" y="382.0" class="t t-s t-m t-mono" text-anchor="middle">9</text>
+<path d="M216.0 328C216.0 308 340.0 308 340.0 326" style="fill:none;stroke:var(--accent);stroke-width:1.8" marker-end="url(#c07-d2-a)"/>
+<path d="M224.0 328C224.0 286 400.0 286 400.0 326" style="fill:none;stroke:var(--accent);stroke-width:1.8" marker-end="url(#c07-d2-a)"/>
+<text x="434.0" y="300.0" class="t t-s t-b" text-anchor="start" style="fill:var(--accent)">hijos de 1: izq(1) = 2·1 + 1 = 3 y der(1) = 2·1 + 2 = 4</text>
+<path d="M700.0 390C700.0 422 400.0 422 400.0 392" style="fill:none;stroke:var(--warm);stroke-width:1.8" marker-end="url(#c07-d2-w)"/>
+<text x="550.0" y="430.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">padre(9) = ⌊(9 − 1)/2⌋ = 4</text>
+<rect x="130" y="459" width="14" height="14" rx="3" class="c-apl"/>
+<text x="150.0" y="470.0" class="t t-s" text-anchor="start">nivel 0: posición 0</text>
+<rect x="290" y="459" width="14" height="14" rx="3" class="c-tra"/>
+<text x="310.0" y="470.0" class="t t-s" text-anchor="start">nivel 1: 1 a 2</text>
+<rect x="450" y="459" width="14" height="14" rx="3" class="c-red"/>
+<text x="470.0" y="470.0" class="t t-s" text-anchor="start">nivel 2: 3 a 6</text>
+<rect x="610" y="459" width="14" height="14" rx="3" class="c-enl"/>
+<text x="630.0" y="470.0" class="t t-s" text-anchor="start">nivel 3: 7 a 14</text>
+</svg></div><figcaption><b>El mismo montículo, como árbol y como arreglo.</b> Arriba, diez pedidos con los minutos que faltan para su plazo, dibujados como árbol: cada padre es menor o igual que sus hijos, y el 7 de la raíz es el más urgente. Abajo, el arreglo que de verdad está en memoria, con la posición de cada nodo. Las flechas muestran las cuentas: los hijos de la posición 1 están en 2·1 + 1 = 3 y 2·1 + 2 = 4, y el padre de la 9 está en ⌊(9 − 1)/2⌋ = 4. Los colores marcan los niveles: el nivel d ocupa las posiciones 2^d − 1 a 2^(d+1) − 2.</figcaption></figure><div class="enunciado enunciado-proposicion" id="c7-altura"><p class="enunciado-t"><b>Proposición 7.3</b> <span class="nombre">(altura del montículo)</span></p><p>Un montículo de <span class="math">n \ge 1</span> elementos tiene altura <span class="math">h = \lfloor \log_2 n \rfloor</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-altura">Proposición 7.3</a></summary><p>Un árbol binario completo de altura <span class="math">h</span> tiene los niveles <span class="math">0</span> a <span class="math">h - 1</span> llenos, con <span class="math">1 + 2 + \dots + 2^{h-1} = 2^h - 1</span> nodos, y entre <span class="math">1</span> y <span class="math">2^h</span> nodos en el nivel <span class="math">h</span>. Entonces <span class="math">2^h \le n \le 2^{h+1} - 1 &lt; 2^{h+1}</span>, es decir, <span class="math">h \le \log_2 n &lt; h + 1</span>, y por lo tanto <span class="math">h = \lfloor \log_2 n \rfloor</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con 100.000 pedidos, la altura es 16. Esa cifra es el costo de las operaciones que vienen.</p></div></section>
+<section><h2>Subir y hundir: insertar y extraer en O(log n)</h2><div class="prose"><p>Las dos operaciones del montículo siguen el mismo plan: primero se arregla la <b>forma</b>, tocando solo el final del arreglo, y después se repara el <b>orden</b>, que se rompió en un solo lugar.</p><p><b>Insertar.</b> El elemento nuevo va al final del arreglo, la primera hoja libre del árbol. La forma sigue siendo completa, pero el nuevo puede ser menor que su padre. Se lo <b>sube</b> (<i>sift up</i>): mientras sea menor que su padre, se intercambian.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def subir(a, i):</span>
+<span class="ln">    while i &gt; 0:</span>
+<span class="ln">        p = (i - 1) // 2</span>
+<span class="ln">        if a[p] &lt;= a[i]:</span>
+<span class="ln">            break</span>
+<span class="ln">        a[i], a[p] = a[p], a[i]</span>
+<span class="ln">        i = p</span>
+<span class="ln"></span>
+<span class="ln">def insertar(a, x):</span>
+<span class="ln">    a.append(x)</span>
+<span class="ln">    subir(a, len(a) - 1)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Extraer el mínimo.</b> El mínimo está en la raíz. Para sacarlo sin dejar un hueco, se pone en su lugar el <b>último</b> elemento del arreglo, que se puede quitar sin romper la forma. Ahora la raíz puede ser mayor que sus hijos, y se la <b>hunde</b> (<i>sift down</i>): mientras sea mayor que el menor de sus hijos, se intercambia con ese hijo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def hundir(a, i, n):</span>
+<span class="ln">    while True:</span>
+<span class="ln">        izq, der, m = 2 * i + 1, 2 * i + 2, i</span>
+<span class="ln">        if izq &lt; n and a[izq] &lt; a[m]:</span>
+<span class="ln">            m = izq</span>
+<span class="ln">        if der &lt; n and a[der] &lt; a[m]:</span>
+<span class="ln">            m = der</span>
+<span class="ln">        if m == i:</span>
+<span class="ln">            return</span>
+<span class="ln">        a[i], a[m] = a[m], a[i]</span>
+<span class="ln">        i = m</span>
+<span class="ln"></span>
+<span class="ln">def extraer_minimo(a):</span>
+<span class="ln">    minimo, ultimo = a[0], a.pop()</span>
+<span class="ln">    if a:</span>
+<span class="ln">        a[0] = ultimo</span>
+<span class="ln">        hundir(a, 0, len(a))</span>
+<span class="ln">    return minimo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>¿Por qué con el <b>menor</b> de los hijos? Porque el que sube va a quedar como padre de su hermano. Si subiera el mayor, quedaría encima de uno menor que él y la propiedad se rompería ahí mismo.</p></div><figure class="fig fig-flujo" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 766" style="min-width:700px" role="img" aria-label="Extraer el mínimo del montículo 7, 9, 15, 12, 22, 60, 48, 41, 35, 30, en cuatro cuadros. Uno: sale el 7 de la raíz. Dos: el último elemento, 30, pasa a la posición 0. Tres: el 30 se compara con sus hijos 9 y 15 y se intercambia con el 9. Cuatro: se compara con 12 y 22, se intercambia con el 12 y en la posición 3 sus hijos 41 y 35 son mayores, así que se detiene. El arreglo final es 9, 12, 15, 30, 22, 60, 48, 41, 35. En total, dos niveles, seis comparaciones y dos intercambios.">
+<defs><marker id="c07-d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="12" y="12" width="420" height="340" rx="10" style="fill:none;stroke:var(--line)"/>
+<circle cx="36" cy="36" r="11" class="c-red"/>
+<text x="36.0" y="40.0" class="t t-s t-b k-red" text-anchor="middle">1</text>
+<text x="54.0" y="40.0" class="t t-xs t-b k-red" text-anchor="start">SALE EL 7</text>
+<line x1="222.0" y1="70.0" x2="127.0" y2="114.0" class="ln"/>
+<line x1="222.0" y1="70.0" x2="317.0" y2="114.0" class="ln"/>
+<line x1="127.0" y1="114.0" x2="79.5" y2="158.0" class="ln"/>
+<line x1="127.0" y1="114.0" x2="174.5" y2="158.0" class="ln"/>
+<line x1="317.0" y1="114.0" x2="269.5" y2="158.0" class="ln"/>
+<line x1="317.0" y1="114.0" x2="364.5" y2="158.0" class="ln"/>
+<line x1="79.5" y1="158.0" x2="55.8" y2="202.0" class="ln"/>
+<line x1="79.5" y1="158.0" x2="103.2" y2="202.0" class="ln"/>
+<line x1="174.5" y1="158.0" x2="150.8" y2="202.0" class="ln"/>
+<circle cx="222.0" cy="70.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="222.0" y="74.0" class="t t-b t-mono t-s" text-anchor="middle">7</text>
+<circle cx="127.0" cy="114.0" r="15" class="caja"/><text x="127.0" y="118.0" class="t t-b t-mono t-s" text-anchor="middle">9</text>
+<circle cx="317.0" cy="114.0" r="15" class="caja"/><text x="317.0" y="118.0" class="t t-b t-mono t-s" text-anchor="middle">15</text>
+<circle cx="79.5" cy="158.0" r="15" class="caja"/><text x="79.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">12</text>
+<circle cx="174.5" cy="158.0" r="15" class="caja"/><text x="174.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">22</text>
+<circle cx="269.5" cy="158.0" r="15" class="caja"/><text x="269.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">60</text>
+<circle cx="364.5" cy="158.0" r="15" class="caja"/><text x="364.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">48</text>
+<circle cx="55.8" cy="202.0" r="15" class="caja"/><text x="55.8" y="206.0" class="t t-b t-mono t-s" text-anchor="middle">41</text>
+<circle cx="103.2" cy="202.0" r="15" class="caja"/><text x="103.2" y="206.0" class="t t-b t-mono t-s" text-anchor="middle">35</text>
+<circle cx="150.8" cy="202.0" r="15" class="caja"/><text x="150.8" y="206.0" class="t t-b t-mono t-s" text-anchor="middle">30</text>
+<text x="222.0" y="244.0" class="t t-s" text-anchor="middle">La raíz es el mínimo: se saca el 7.</text>
+<rect x="52.0" y="274" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="69.0" y="291.0" class="t t-s t-mono t-b" text-anchor="middle">7</text>
+<text x="69.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="86.0" y="274" width="34" height="26" class="caja"/>
+<text x="103.0" y="291.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<text x="103.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="120.0" y="274" width="34" height="26" class="caja"/>
+<text x="137.0" y="291.0" class="t t-s t-mono" text-anchor="middle">15</text>
+<text x="137.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="154.0" y="274" width="34" height="26" class="caja"/>
+<text x="171.0" y="291.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<text x="171.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="188.0" y="274" width="34" height="26" class="caja"/>
+<text x="205.0" y="291.0" class="t t-s t-mono" text-anchor="middle">22</text>
+<text x="205.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="222.0" y="274" width="34" height="26" class="caja"/>
+<text x="239.0" y="291.0" class="t t-s t-mono" text-anchor="middle">60</text>
+<text x="239.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="256.0" y="274" width="34" height="26" class="caja"/>
+<text x="273.0" y="291.0" class="t t-s t-mono" text-anchor="middle">48</text>
+<text x="273.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="290.0" y="274" width="34" height="26" class="caja"/>
+<text x="307.0" y="291.0" class="t t-s t-mono" text-anchor="middle">41</text>
+<text x="307.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="324.0" y="274" width="34" height="26" class="caja"/>
+<text x="341.0" y="291.0" class="t t-s t-mono" text-anchor="middle">35</text>
+<text x="341.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="358.0" y="274" width="34" height="26" class="caja"/>
+<text x="375.0" y="291.0" class="t t-s t-mono" text-anchor="middle">30</text>
+<text x="375.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<text x="222.0" y="338.0" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">0 comparaciones</text>
+<line x1="433" y1="182.0" x2="447" y2="182.0" style="stroke:var(--warm);stroke-width:2" marker-end="url(#c07-d3-w)"/>
+<rect x="448" y="12" width="420" height="340" rx="10" style="fill:none;stroke:var(--line)"/>
+<circle cx="472" cy="36" r="11" class="c-red"/>
+<text x="472.0" y="40.0" class="t t-s t-b k-red" text-anchor="middle">2</text>
+<text x="490.0" y="40.0" class="t t-xs t-b k-red" text-anchor="start">EL 30 PASA A LA RAÍZ</text>
+<line x1="658.0" y1="70.0" x2="563.0" y2="114.0" class="ln"/>
+<line x1="658.0" y1="70.0" x2="753.0" y2="114.0" class="ln"/>
+<line x1="563.0" y1="114.0" x2="515.5" y2="158.0" class="ln"/>
+<line x1="563.0" y1="114.0" x2="610.5" y2="158.0" class="ln"/>
+<line x1="753.0" y1="114.0" x2="705.5" y2="158.0" class="ln"/>
+<line x1="753.0" y1="114.0" x2="800.5" y2="158.0" class="ln"/>
+<line x1="515.5" y1="158.0" x2="491.8" y2="202.0" class="ln"/>
+<line x1="515.5" y1="158.0" x2="539.2" y2="202.0" class="ln"/>
+<circle cx="658.0" cy="70.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="658.0" y="74.0" class="t t-b t-mono t-s" text-anchor="middle">30</text>
+<circle cx="563.0" cy="114.0" r="15" class="caja"/><text x="563.0" y="118.0" class="t t-b t-mono t-s" text-anchor="middle">9</text>
+<circle cx="753.0" cy="114.0" r="15" class="caja"/><text x="753.0" y="118.0" class="t t-b t-mono t-s" text-anchor="middle">15</text>
+<circle cx="515.5" cy="158.0" r="15" class="caja"/><text x="515.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">12</text>
+<circle cx="610.5" cy="158.0" r="15" class="caja"/><text x="610.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">22</text>
+<circle cx="705.5" cy="158.0" r="15" class="caja"/><text x="705.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">60</text>
+<circle cx="800.5" cy="158.0" r="15" class="caja"/><text x="800.5" y="162.0" class="t t-b t-mono t-s" text-anchor="middle">48</text>
+<circle cx="491.8" cy="202.0" r="15" class="caja"/><text x="491.8" y="206.0" class="t t-b t-mono t-s" text-anchor="middle">41</text>
+<circle cx="539.2" cy="202.0" r="15" class="caja"/><text x="539.2" y="206.0" class="t t-b t-mono t-s" text-anchor="middle">35</text>
+<text x="658.0" y="244.0" class="t t-s" text-anchor="middle">El último pasa a la posición 0: la forma</text>
+<text x="658.0" y="260.0" class="t t-s" text-anchor="middle">sigue completa, pero el orden se rompió arriba.</text>
+<rect x="488.0" y="274" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="505.0" y="291.0" class="t t-s t-mono t-b" text-anchor="middle">30</text>
+<text x="505.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="522.0" y="274" width="34" height="26" class="caja"/>
+<text x="539.0" y="291.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<text x="539.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="556.0" y="274" width="34" height="26" class="caja"/>
+<text x="573.0" y="291.0" class="t t-s t-mono" text-anchor="middle">15</text>
+<text x="573.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="590.0" y="274" width="34" height="26" class="caja"/>
+<text x="607.0" y="291.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<text x="607.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="624.0" y="274" width="34" height="26" class="caja"/>
+<text x="641.0" y="291.0" class="t t-s t-mono" text-anchor="middle">22</text>
+<text x="641.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="658.0" y="274" width="34" height="26" class="caja"/>
+<text x="675.0" y="291.0" class="t t-s t-mono" text-anchor="middle">60</text>
+<text x="675.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="692.0" y="274" width="34" height="26" class="caja"/>
+<text x="709.0" y="291.0" class="t t-s t-mono" text-anchor="middle">48</text>
+<text x="709.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="726.0" y="274" width="34" height="26" class="caja"/>
+<text x="743.0" y="291.0" class="t t-s t-mono" text-anchor="middle">41</text>
+<text x="743.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="760.0" y="274" width="34" height="26" class="caja"/>
+<text x="777.0" y="291.0" class="t t-s t-mono" text-anchor="middle">35</text>
+<text x="777.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="794.0" y="274" width="34" height="26" class="ln-d" style="fill:none;stroke:var(--line)"/>
+<text x="811.0" y="314.0" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<text x="658.0" y="338.0" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">a[9] → a[0]</text>
+<rect x="12" y="368" width="420" height="340" rx="10" style="fill:none;stroke:var(--line)"/>
+<circle cx="36" cy="392" r="11" class="c-red"/>
+<text x="36.0" y="396.0" class="t t-s t-b k-red" text-anchor="middle">3</text>
+<text x="54.0" y="396.0" class="t t-xs t-b k-red" text-anchor="start">EL 30 BAJA JUNTO AL 9</text>
+<line x1="222.0" y1="426.0" x2="127.0" y2="470.0" class="ln"/>
+<line x1="222.0" y1="426.0" x2="317.0" y2="470.0" class="ln"/>
+<line x1="127.0" y1="470.0" x2="79.5" y2="514.0" class="ln"/>
+<line x1="127.0" y1="470.0" x2="174.5" y2="514.0" class="ln"/>
+<line x1="317.0" y1="470.0" x2="269.5" y2="514.0" class="ln"/>
+<line x1="317.0" y1="470.0" x2="364.5" y2="514.0" class="ln"/>
+<line x1="79.5" y1="514.0" x2="55.8" y2="558.0" class="ln"/>
+<line x1="79.5" y1="514.0" x2="103.2" y2="558.0" class="ln"/>
+<circle cx="222.0" cy="426.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="222.0" y="430.0" class="t t-b t-mono t-s" text-anchor="middle">9</text>
+<circle cx="127.0" cy="470.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="127.0" y="474.0" class="t t-b t-mono t-s" text-anchor="middle">30</text>
+<circle cx="317.0" cy="470.0" r="15" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="317.0" y="474.0" class="t t-b t-mono t-s" text-anchor="middle">15</text>
+<circle cx="79.5" cy="514.0" r="15" class="caja"/><text x="79.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">12</text>
+<circle cx="174.5" cy="514.0" r="15" class="caja"/><text x="174.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">22</text>
+<circle cx="269.5" cy="514.0" r="15" class="caja"/><text x="269.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">60</text>
+<circle cx="364.5" cy="514.0" r="15" class="caja"/><text x="364.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">48</text>
+<circle cx="55.8" cy="558.0" r="15" class="caja"/><text x="55.8" y="562.0" class="t t-b t-mono t-s" text-anchor="middle">41</text>
+<circle cx="103.2" cy="558.0" r="15" class="caja"/><text x="103.2" y="562.0" class="t t-b t-mono t-s" text-anchor="middle">35</text>
+<text x="222.0" y="600.0" class="t t-s" text-anchor="middle">Hijos 9 y 15 (2 comparaciones):</text>
+<text x="222.0" y="616.0" class="t t-s" text-anchor="middle">el menor es 9, y se intercambian.</text>
+<rect x="52.0" y="630" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="69.0" y="647.0" class="t t-s t-mono t-b" text-anchor="middle">9</text>
+<text x="69.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="86.0" y="630" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="103.0" y="647.0" class="t t-s t-mono t-b" text-anchor="middle">30</text>
+<text x="103.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="120.0" y="630" width="34" height="26" class="caja"/>
+<text x="137.0" y="647.0" class="t t-s t-mono" text-anchor="middle">15</text>
+<text x="137.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="154.0" y="630" width="34" height="26" class="caja"/>
+<text x="171.0" y="647.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<text x="171.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="188.0" y="630" width="34" height="26" class="caja"/>
+<text x="205.0" y="647.0" class="t t-s t-mono" text-anchor="middle">22</text>
+<text x="205.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="222.0" y="630" width="34" height="26" class="caja"/>
+<text x="239.0" y="647.0" class="t t-s t-mono" text-anchor="middle">60</text>
+<text x="239.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="256.0" y="630" width="34" height="26" class="caja"/>
+<text x="273.0" y="647.0" class="t t-s t-mono" text-anchor="middle">48</text>
+<text x="273.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="290.0" y="630" width="34" height="26" class="caja"/>
+<text x="307.0" y="647.0" class="t t-s t-mono" text-anchor="middle">41</text>
+<text x="307.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="324.0" y="630" width="34" height="26" class="caja"/>
+<text x="341.0" y="647.0" class="t t-s t-mono" text-anchor="middle">35</text>
+<text x="341.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="358.0" y="630" width="34" height="26" class="ln-d" style="fill:none;stroke:var(--line)"/>
+<text x="375.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<text x="222.0" y="694.0" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">a[0] ↔ a[1]</text>
+<line x1="433" y1="538.0" x2="447" y2="538.0" style="stroke:var(--warm);stroke-width:2" marker-end="url(#c07-d3-w)"/>
+<rect x="448" y="368" width="420" height="340" rx="10" style="fill:none;stroke:var(--line)"/>
+<circle cx="472" cy="392" r="11" class="c-red"/>
+<text x="472.0" y="396.0" class="t t-s t-b k-red" text-anchor="middle">4</text>
+<text x="490.0" y="396.0" class="t t-xs t-b k-red" text-anchor="start">EL 30 BAJA JUNTO AL 12</text>
+<line x1="658.0" y1="426.0" x2="563.0" y2="470.0" class="ln"/>
+<line x1="658.0" y1="426.0" x2="753.0" y2="470.0" class="ln"/>
+<line x1="563.0" y1="470.0" x2="515.5" y2="514.0" class="ln"/>
+<line x1="563.0" y1="470.0" x2="610.5" y2="514.0" class="ln"/>
+<line x1="753.0" y1="470.0" x2="705.5" y2="514.0" class="ln"/>
+<line x1="753.0" y1="470.0" x2="800.5" y2="514.0" class="ln"/>
+<line x1="515.5" y1="514.0" x2="491.8" y2="558.0" class="ln"/>
+<line x1="515.5" y1="514.0" x2="539.2" y2="558.0" class="ln"/>
+<circle cx="658.0" cy="426.0" r="15" class="caja"/><text x="658.0" y="430.0" class="t t-b t-mono t-s" text-anchor="middle">9</text>
+<circle cx="563.0" cy="470.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="563.0" y="474.0" class="t t-b t-mono t-s" text-anchor="middle">12</text>
+<circle cx="753.0" cy="470.0" r="15" class="caja"/><text x="753.0" y="474.0" class="t t-b t-mono t-s" text-anchor="middle">15</text>
+<circle cx="515.5" cy="514.0" r="15" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/><text x="515.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">30</text>
+<circle cx="610.5" cy="514.0" r="15" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="610.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">22</text>
+<circle cx="705.5" cy="514.0" r="15" class="caja"/><text x="705.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">60</text>
+<circle cx="800.5" cy="514.0" r="15" class="caja"/><text x="800.5" y="518.0" class="t t-b t-mono t-s" text-anchor="middle">48</text>
+<circle cx="491.8" cy="558.0" r="15" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="491.8" y="562.0" class="t t-b t-mono t-s" text-anchor="middle">41</text>
+<circle cx="539.2" cy="558.0" r="15" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="539.2" y="562.0" class="t t-b t-mono t-s" text-anchor="middle">35</text>
+<text x="658.0" y="600.0" class="t t-s" text-anchor="middle">Hijos 12 y 22: baja junto al 12 (2 más).</text>
+<text x="658.0" y="616.0" class="t t-s" text-anchor="middle">Hijos 41 y 35, mayores (2 más): se detiene.</text>
+<rect x="488.0" y="630" width="34" height="26" class="caja"/>
+<text x="505.0" y="647.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<text x="505.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="522.0" y="630" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="539.0" y="647.0" class="t t-s t-mono t-b" text-anchor="middle">12</text>
+<text x="539.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="556.0" y="630" width="34" height="26" class="caja"/>
+<text x="573.0" y="647.0" class="t t-s t-mono" text-anchor="middle">15</text>
+<text x="573.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="590.0" y="630" width="34" height="26" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="607.0" y="647.0" class="t t-s t-mono t-b" text-anchor="middle">30</text>
+<text x="607.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="624.0" y="630" width="34" height="26" class="caja"/>
+<text x="641.0" y="647.0" class="t t-s t-mono" text-anchor="middle">22</text>
+<text x="641.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="658.0" y="630" width="34" height="26" class="caja"/>
+<text x="675.0" y="647.0" class="t t-s t-mono" text-anchor="middle">60</text>
+<text x="675.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="692.0" y="630" width="34" height="26" class="caja"/>
+<text x="709.0" y="647.0" class="t t-s t-mono" text-anchor="middle">48</text>
+<text x="709.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="726.0" y="630" width="34" height="26" class="caja"/>
+<text x="743.0" y="647.0" class="t t-s t-mono" text-anchor="middle">41</text>
+<text x="743.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="760.0" y="630" width="34" height="26" class="caja"/>
+<text x="777.0" y="647.0" class="t t-s t-mono" text-anchor="middle">35</text>
+<text x="777.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="794.0" y="630" width="34" height="26" class="ln-d" style="fill:none;stroke:var(--line)"/>
+<text x="811.0" y="670.0" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<text x="658.0" y="694.0" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">a[1] ↔ a[3]</text>
+<text x="440.0" y="732.0" class="t t-b" text-anchor="middle">Dos niveles bajados · 6 comparaciones · 2 intercambios</text>
+<text x="440.0" y="752.0" class="t t-s t-m" text-anchor="middle">Naranja: lo que se movió. Azul: los hijos que se compararon y no se movieron.</text>
+</svg></div><figcaption><b>Extraer el mínimo, paso a paso.</b> Cuatro cuadros, de izquierda a derecha y de arriba abajo, con el montículo del diagrama anterior. ① Se saca el 7 de la raíz. ② El último elemento del arreglo, el 30, pasa a la raíz: la forma queda completa, pero el orden se rompió arriba. ③ El 30 se compara con sus dos hijos, 9 y 15, y baja intercambiándose con el menor, el 9. ④ Se compara con sus hijos nuevos, 12 y 22, y baja junto al 12; en la posición 3 sus hijos son 41 y 35, los dos mayores, y se detiene. Al pie de cada cuadro, el arreglo con los elementos que se movieron. Dos niveles bajados, seis comparaciones, dos intercambios.</figcaption></figure><div class="prose"><h3>Por qué funcionan</h3><p>La sutileza es que, al intercambiar, el elemento que se mueve queda junto a un vecino nuevo que no se comparó, y hay que demostrar que no rompe nada. La herramienta es un <b>invariante de ciclo</b> (<i>loop invariant</i>), como en el capítulo 1.</p></div><div class="enunciado enunciado-lema" id="c7-subir"><p class="enunciado-t"><b>Lema 7.4</b> <span class="nombre">(corrección de subir)</span></p><p>Si antes de <code>subir(a, i)</code> el arreglo cumple la propiedad de montículo en todos los pares padre-hijo salvo quizá en el par <span class="math">(\text{padre}(i), i)</span>, y además el padre de <span class="math">i</span> es menor o igual que los hijos de <span class="math">i</span> (vale si <span class="math">i</span> es una hoja o si su llave solo bajó), al terminar la cumple en todos.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-subir">Lema 7.4</a></summary><p>Se demuestra que al empezar cada vuelta del ciclo vale este invariante:</p><blockquote><p>(I1) la propiedad se cumple en todos los pares salvo quizá en <span class="math">(\text{padre}(i), i)</span>, y (I2) si <span class="math">i</span> tiene padre e hijos, el padre de <span class="math">i</span> es menor o igual que cada hijo de <span class="math">i</span>.</p></blockquote><p><b>Inicio.</b> (I1) y (I2) son la hipótesis. En la inserción, <span class="math">i</span> es una hoja recién agregada, sin hijos, y (I2) vale porque no hay nada que comparar.</p><p><b>Mantenimiento.</b> Sea <span class="math">p = \text{padre}(i)</span> y supón que <span class="math">a[i] &lt; a[p]</span>, así que se intercambian. Llama <span class="math">x</span> al valor que subió (el viejo <span class="math">a[i]</span>) e <span class="math">y</span> al que bajó (el viejo <span class="math">a[p]</span>), con <span class="math">x &lt; y</span>. Se revisan los pares que cambiaron:</p><ul><li>Entre <span class="math">p</span> y la posición <span class="math">i</span>: ahora <span class="math">a[p] = x &lt; y = a[i]</span>. Se cumple.</li><li>Entre <span class="math">p</span> y su otro hijo <span class="math">s</span>, si existe: antes del intercambio el único par roto era <span class="math">(p, i)</span>, así que <span class="math">y \le a[s]</span>, y entonces <span class="math">x &lt; y \le a[s]</span>. Se cumple.</li><li>Entre la posición <span class="math">i</span> y sus hijos: ahora <span class="math">a[i] = y</span>, y por (I2) el padre de <span class="math">i</span>, que era <span class="math">y</span>, ya era menor o igual que esos hijos. Se cumple.</li><li>Entre <span class="math">\text{padre}(p)</span> y <span class="math">p</span>: puede romperse, porque <span class="math">x</span> es más chico que <span class="math">y</span>. Es justo el par que (I1) permite romper en la vuelta siguiente, con <span class="math">i \leftarrow p</span>.</li></ul><p>Falta (I2) para la nueva posición <span class="math">p</span>: sus hijos guardan <span class="math">y</span> y <span class="math">a[s]</span>, y antes del intercambio el par <span class="math">(\text{padre}(p), p)</span> estaba sano, así que <span class="math">a[\text{padre}(p)] \le y \le a[s]</span>.</p><p><b>Terminación.</b> El ciclo para cuando <span class="math">i = 0</span>, y entonces no hay par <span class="math">(\text{padre}(i), i)</span>, o cuando <span class="math">a[\text{padre}(i)] \le a[i]</span>, y ese par también se cumple. En los dos casos, por (I1), se cumplen todos.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La corrección de <code>hundir</code> es el espejo: el invariante dice que solo el par entre <span class="math">i</span> y sus hijos puede estar roto, y que el padre de <span class="math">i</span> es menor o igual que los hijos de <span class="math">i</span>. El paso clave es el que se discutió arriba: al subir el menor de los hijos, queda menor o igual que su hermano. La demostración completa es el primer ejercicio de «Pruébate».</p></div><div class="enunciado enunciado-teorema" id="c7-costo"><p class="enunciado-t"><b>Teorema 7.5</b> <span class="nombre">(costo de insertar y extraer)</span></p><p>Sea <span class="math">n</span> el tamaño del montículo después de insertar o antes de extraer. <code>insertar</code> hace a lo sumo <span class="math">\lfloor \log_2 n \rfloor</span> comparaciones y <code>extraer_minimo</code> a lo sumo <span class="math">2 \lfloor \log_2 n \rfloor</span>. Las dos son <span class="math">O(\log n)</span> en el peor caso, y <code>minimo</code> es <span class="math">O(1)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-costo">Teorema 7.5</a></summary><p>Cada vuelta de <code>subir</code> hace una comparación y, si no para, sube <span class="math">i</span> un nivel. Desde una hoja a profundidad <span class="math">\le h</span> hasta la raíz hay a lo sumo <span class="math">h</span> niveles, con <span class="math">h = \lfloor \log_2 n \rfloor</span> por la <a class="ref" href="#c7-altura">Proposición 7.3</a>. Cada vuelta de <code>hundir</code> hace dos comparaciones (una con cada hijo) y, si no para, baja <span class="math">i</span> un nivel, a lo sumo <span class="math">h</span> veces. El resto del trabajo (agregar o quitar el último, mover la raíz) es constante. <code>minimo</code> solo lee <span class="math">a[0]</span>, que es el mínimo por la <a class="ref" href="#c7-raiz">Proposición 7.2</a>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Hay una asimetría que la cota no muestra. Con plazos al azar, el nuevo casi siempre sube uno o dos niveles: en promedio, insertar cuesta una cantidad constante de comparaciones. Al extraer, en cambio, el que va a la raíz es una hoja, de los más grandes, y casi siempre baja hasta el fondo. La práctica de esta sección lo mide.</p><p><code>disminuir_llave</code> es <code>subir</code> aplicado a la posición del elemento que cambió, así que también cuesta <span class="math">O(\log n)</span>. Pero exige saber <b>dónde</b> está ese elemento en el arreglo, y eso obliga a llevar un diccionario de elemento a posición que se actualiza en cada intercambio. El algoritmo de Dijkstra del capítulo 9 la necesita; muchas implementaciones la evitan insertando el elemento otra vez con su prioridad nueva e ignorando la copia vieja cuando sale: es el <b>borrado perezoso</b> (<i>lazy deletion</i>).</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Montículo doble vista: mira el árbol y el arreglo a la vez mientras insertas y extraes</h3></div><p class="hint">Diez pedidos ya esperan, con los minutos que faltan para su plazo. Inserta uno de 9 minutos y avanza con «Siguiente paso»: cada comparación se pinta de azul en las dos vistas, y cada intercambio de naranja. Después extrae el más urgente y mira el último elemento viajar a la raíz y hundirse. Compara los contadores con la altura: ¿alguna inserción hizo más comparaciones que ⌊log₂ n⌋? ¿Alguna extracción más que el doble?</p><style>
+[id="07-lab-1"] .c7a-arbol{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="07-lab-1"] .c7a-arbol svg{display:block;width:100%;min-width:540px;height:auto}
+[id="07-lab-1"] .c7a-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="07-lab-1"] .c7a-arr{display:flex;flex-wrap:wrap;gap:4px}
+[id="07-lab-1"] .c7a-cel{width:38px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);text-align:center;padding:2px 0 3px;transition:background .25s,border-color .25s}
+[id="07-lab-1"] .c7a-cel b{display:block;font:600 .95rem var(--f-mono);color:var(--ink)}
+[id="07-lab-1"] .c7a-cel small{display:block;font:500 .68rem var(--f-mono);color:var(--muted)}
+[id="07-lab-1"] .c7a-cel.cmp{border-color:var(--accent);background:var(--accent-soft)}
+[id="07-lab-1"] .c7a-cel.swp{border-color:var(--warm);background:var(--warm-soft)}
+[id="07-lab-1"] .c7a-cel.fin{border-color:var(--good);background:var(--good-soft)}
+[id="07-lab-1"] .c7a-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="07-lab-1"] .c7a-fila input{width:5.5em;font:500 .9rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink)}
+[id="07-lab-1"] .c7a-cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+[id="07-lab-1"] .c7a-cont div{background:var(--paper);border-radius:8px;padding:6px 10px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .c7a-cont b{display:block;font:600 1.15rem var(--f-mono);color:var(--ink)}
+</style>
+<div class="c7a-fila">
+  <label for="c7a-val" style="font:600 .86rem var(--f-display)">Minutos para el plazo</label>
+  <input id="c7a-val" type="number" min="1" max="99" value="9">
+  <button class="primary" id="c7a-ins">Insertar</button>
+  <button id="c7a-azar">Insertar al azar</button>
+  <button id="c7a-ext">Extraer el más urgente</button>
+</div>
+<div class="c7a-fila">
+  <button id="c7a-paso">Siguiente paso ▸</button>
+  <button id="c7a-todo">Terminar la operación</button>
+  <button id="c7a-auto" aria-pressed="false">Paso a paso: sí</button>
+  <button id="c7a-reset">Volver al inicio</button>
+</div>
+<div>
+  <span class="c7a-rot">Vista de árbol (cada nodo, con su posición i en el arreglo)</span>
+  <div class="c7a-arbol"><svg id="c7a-svg" viewBox="0 0 640 260" role="img" aria-label="El montículo dibujado como árbol binario completo"></svg></div>
+</div>
+<div>
+  <span class="c7a-rot">Vista de arreglo (lo que de verdad hay en memoria)</span>
+  <div class="c7a-arr" id="c7a-arr"></div>
+</div>
+<div class="c7a-cont" aria-live="polite">
+  <div>Elementos n<b id="c7a-n">0</b></div>
+  <div>Altura ⌊log₂ n⌋<b id="c7a-h">0</b></div>
+  <div>Comparaciones (operación)<b id="c7a-c">0</b></div>
+  <div>Intercambios (operación)<b id="c7a-s">0</b></div>
+  <div>Comparaciones en total<b id="c7a-ct">0</b></div>
+</div>
+<div class="readout texto" id="c7a-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un montículo a mano, con contador de comparaciones</h3></div><p>Vas a programar el montículo, meterle 100.000 plazos al azar, sacarlos todos y comprobar que salen en orden y que ninguna operación pasa de su cota. Solo usa la biblioteca estándar. Entra a la carpeta del curso y activa el entorno (si no la tienes, créala como en el capítulo 1):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>monticulo.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un montículo mínimo hecho a mano, con contadores, comparado con heapq."""</span>
+<span class="ln">import heapq</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Monticulo:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.a = []</span>
+<span class="ln">        self.comparaciones = 0</span>
+<span class="ln"></span>
+<span class="ln">    def menor(self, i, j):</span>
+<span class="ln">        self.comparaciones += 1</span>
+<span class="ln">        return self.a[i] &lt; self.a[j]</span>
+<span class="ln"></span>
+<span class="ln">    def insertar(self, x):</span>
+<span class="ln">        a = self.a</span>
+<span class="ln">        a.append(x)</span>
+<span class="ln">        i = len(a) - 1</span>
+<span class="ln">        while i &gt; 0:                      # subir</span>
+<span class="ln">            p = (i - 1) // 2</span>
+<span class="ln">            if not self.menor(i, p):</span>
+<span class="ln">                break</span>
+<span class="ln">            a[i], a[p] = a[p], a[i]</span>
+<span class="ln">            i = p</span>
+<span class="ln"></span>
+<span class="ln">    def extraer(self):</span>
+<span class="ln">        a = self.a</span>
+<span class="ln">        minimo, ultimo = a[0], a.pop()</span>
+<span class="ln">        if a:</span>
+<span class="ln">            a[0] = ultimo</span>
+<span class="ln">            i, n = 0, len(a)</span>
+<span class="ln">            while True:                   # hundir</span>
+<span class="ln">                izq, der, m = 2 * i + 1, 2 * i + 2, i</span>
+<span class="ln">                if izq &lt; n and self.menor(izq, m):</span>
+<span class="ln">                    m = izq</span>
+<span class="ln">                if der &lt; n and self.menor(der, m):</span>
+<span class="ln">                    m = der</span>
+<span class="ln">                if m == i:</span>
+<span class="ln">                    break</span>
+<span class="ln">                a[i], a[m] = a[m], a[i]</span>
+<span class="ln">                i = m</span>
+<span class="ln">        return minimo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">random.seed(2026)</span>
+<span class="ln">plazos = [random.randint(1, 10_000) for _ in range(100_000)]   # minutos para el plazo de cada pedido</span>
+<span class="ln"></span>
+<span class="ln">h = Monticulo()</span>
+<span class="ln">peor_insertar = 0</span>
+<span class="ln">for x in plazos:</span>
+<span class="ln">    antes = h.comparaciones</span>
+<span class="ln">    h.insertar(x)</span>
+<span class="ln">    peor_insertar = max(peor_insertar, h.comparaciones - antes)</span>
+<span class="ln">al_insertar = h.comparaciones</span>
+<span class="ln"></span>
+<span class="ln">n = len(h.a)</span>
+<span class="ln">peor_extraer, salida = 0, []</span>
+<span class="ln">while h.a:</span>
+<span class="ln">    antes = h.comparaciones</span>
+<span class="ln">    salida.append(h.extraer())</span>
+<span class="ln">    peor_extraer = max(peor_extraer, h.comparaciones - antes)</span>
+<span class="ln"></span>
+<span class="ln">copia = plazos[:]</span>
+<span class="ln">heapq.heapify(copia)</span>
+<span class="ln">de_heapq = [heapq.heappop(copia) for _ in range(len(copia))]</span>
+<span class="ln"></span>
+<span class="ln">altura = math.floor(math.log2(n))</span>
+<span class="ln">print(f"n = {n}   altura = floor(log2 n) = {altura}")</span>
+<span class="ln">print(f"Insertar: {al_insertar / n:.2f} comparaciones en promedio, {peor_insertar} en el peor caso (cota: {altura})")</span>
+<span class="ln">print(f"Extraer:  {(h.comparaciones - al_insertar) / n:.2f} comparaciones en promedio, {peor_extraer} en el peor caso (cota: {2 * altura})")</span>
+<span class="ln">print("Sale en orden:", salida == sorted(plazos), "| igual que heapq:", salida == de_heapq)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 72 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python monticulo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 monticulo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Compara el promedio de cada operación con su peor caso y con la cota del teorema.</span></li></ol><p><b>Qué observar:</b> la altura es 16. Ninguna inserción pasa de 16 comparaciones y ninguna extracción de 32, como dice el teorema. Pero los promedios cuentan otra historia: insertar cuesta unas 2,3 comparaciones y extraer unas 28, muy cerca de las 32 del peor caso, por la asimetría de arriba. Los plazos salen en orden y en el mismo orden que con <code>heapq</code>: acabas de ordenar 100.000 números con un montículo, que es la idea de heapsort.</p></div></section>
+<section><h2>Construir un montículo en tiempo lineal: la demostración</h2><div class="prose"><p>Al abrir el día, el área de reparto carga en el montículo los pedidos pendientes de la noche. Insertarlos uno por uno cuesta <span class="math">O(n \log n)</span>, y en el peor caso lo cuesta de verdad: si los pedidos llegan del plazo más lejano al más cercano, cada uno es menor que todos los anteriores y sube hasta la raíz, así que el <span class="math">i</span>-ésimo hace <span class="math">\lfloor \log_2 i \rfloor</span> intercambios. La mitad de ellos, los que tienen <span class="math">i \ge n/2</span>, suben al menos <span class="math">\log_2 n - 1</span> niveles, y el total es al menos <span class="math">\tfrac{n}{2}(\log_2 n - 1) = \Omega(n \log n)</span>.</p><p>En 1964, Robert Floyd publicó una forma mejor. Se ponen todos en el arreglo tal como vienen y se <b>hunden</b> los nodos internos, del último al primero:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def construir(a):</span>
+<span class="ln">    n = len(a)</span>
+<span class="ln">    for i in range(n // 2 - 1, -1, -1):</span>
+<span class="ln">        hundir(a, i, n)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las posiciones <span class="math">\lfloor n/2 \rfloor</span> a <span class="math">n - 1</span> son hojas (su hijo izquierdo, <span class="math">2i + 1</span>, ya se pasa de <span class="math">n - 1</span>), y una hoja sola ya es un montículo. El ciclo empieza por el último nodo interno y va hacia la raíz.</p></div><div class="analogia"><b>Imagínalo así</b><p>Ordenar un campeonato de fútbol por eliminatorias es más barato que meter a los equipos uno por uno en una tabla de posiciones. En las eliminatorias, la mayoría de los equipos juega uno o dos partidos y queda fuera; solo unos pocos juegan muchos. Construir el montículo de abajo hacia arriba se parece: la mayoría de los nodos está cerca del fondo y se hunde poco, y solo los pocos de arriba pueden viajar lejos.</p></div><div class="enunciado enunciado-teorema" id="c7-construir"><p class="enunciado-t"><b>Teorema 7.6</b> <span class="nombre">(construir en tiempo lineal)</span></p><p><code>construir</code> convierte cualquier arreglo de <span class="math">n</span> elementos en un montículo con menos de <span class="math">2n</span> intercambios y menos de <span class="math">4n</span> comparaciones. Su tiempo es <span class="math">\Theta(n)</span>.</p></div><div class="prose"><p>La demostración tiene dos partes: que el resultado es un montículo y que el trabajo es lineal.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-construir">Teorema 7.6</a></summary><p><b>Corrección.</b> El invariante es: <i>al empezar la vuelta con índice <span class="math">i</span>, cada nodo <span class="math">j &gt; i</span> es la raíz de un subárbol que cumple la propiedad de montículo.</i></p><ul><li><i>Inicio:</i> <span class="math">i = \lfloor n/2 \rfloor - 1</span> y todo <span class="math">j &gt; i</span> es una hoja, un montículo de un elemento.</li><li><i>Mantenimiento:</i> los hijos de <span class="math">i</span>, <span class="math">2i + 1</span> y <span class="math">2i + 2</span>, son mayores que <span class="math">i</span>, así que por el invariante son raíces de montículos. Dentro del subárbol de <span class="math">i</span>, el único par que puede estar roto es el de <span class="math">i</span> con sus hijos, que es la situación en que <code>hundir</code> funciona (la versión espejo del <a class="ref" href="#c7-subir">Lema 7.4</a>, sin padre que vigilar porque <span class="math">i</span> es la raíz de su subárbol). Al terminar, el subárbol de <span class="math">i</span> es un montículo, y los nodos <span class="math">j &gt; i</span> que no están en él no se tocaron.</li><li><i>Terminación:</i> el ciclo termina con <span class="math">i = -1</span>, y entonces el nodo 0, la raíz, encabeza un montículo: el arreglo entero lo es.</li></ul><p><b>Costo.</b> Hundir un nodo de altura <span class="math">k</span> (la longitud del camino más largo hacia una hoja debajo de él) hace a lo sumo <span class="math">k</span> intercambios y <span class="math">2k</span> comparaciones. Sea <span class="math">h = \lfloor \log_2 n \rfloor</span> la altura del montículo. Un nodo de profundidad <span class="math">d</span> tiene altura a lo sumo <span class="math">h - d</span>, y en la profundidad <span class="math">d</span> hay a lo sumo <span class="math">2^d</span> nodos. Los de profundidad <span class="math">h</span> son hojas y no cuestan nada. Entonces el total de intercambios es</p><div class="math-display" id="eq:c7-suma">S \;\le\; \sum_{d=0}^{h-1} 2^d (h - d) \;=\; \sum_{k=1}^{h} k\, 2^{h-k} \;=\; 2^h \sum_{k=1}^{h} \frac{k}{2^k} \;&lt;\; 2^h \sum_{k=1}^{\infty} \frac{k}{2^k} \;=\; 2 \cdot 2^h \;\le\; 2n,\tag{7.1}</div><p>donde se cambió <span class="math">k = h - d</span>, se usó la serie <span class="math">\sum_{k \ge 1} k x^k = x/(1-x)^2</span> en <span class="math">x = 1/2</span>, que vale 2, y que <span class="math">2^h \le n</span> por la <a class="ref" href="#c7-altura">Proposición 7.3</a>. Las comparaciones son a lo sumo el doble, <span class="math">4n</span>. Como además el ciclo visita <span class="math">\lfloor n/2 \rfloor</span> nodos, el tiempo es <span class="math">\Theta(n)</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La suma <a class="ref" href="#eq:c7-suma">(7.1)</a> es la razón de fondo: la mitad de los nodos son hojas y no se mueven, un cuarto tiene altura 1, un octavo altura 2: muchos nodos baratos y pocos caros. Insertar uno por uno hace lo contrario: los que suben más lejos son los de abajo, donde está la mitad del árbol.</p><p>La cota se afina: la suma de las alturas de los nodos es exactamente <span class="math">n - \nu(n)</span>, con <span class="math">\nu(n)</span> la cantidad de unos de <span class="math">n</span> en binario. Con <span class="math">n = 31 = 11111_2</span> da 26, los intercambios del peor caso de la figura que sigue.</p></div><figure class="fig fig-comparacion" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 386" style="min-width:700px" role="img" aria-label="Intercambios por nivel al armar un montículo de 31 nodos con los plazos de mayor a menor. De abajo hacia arriba: nivel 0, un nodo, 4; nivel 1, dos nodos, 6; nivel 2, cuatro nodos, 8; nivel 3, ocho nodos, 8; nivel 4, dieciséis hojas, 0; total 26. Uno por uno: nivel 0, 0; nivel 1, 2; nivel 2, 8; nivel 3, 24; nivel 4, 64; total 98.">
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">31 PLAZOS DE MAYOR A MENOR: INTERCAMBIOS POR NIVEL</text>
+<text x="210.0" y="56.0" class="t t-xs t-b k-enl" text-anchor="start">DE ABAJO HACIA ARRIBA (construir)</text>
+<text x="500.0" y="56.0" class="t t-xs t-b k-red" text-anchor="start">UNO POR UNO (insertar)</text>
+<text x="196.0" y="95.0" class="t t-s" text-anchor="end">nivel 0 · 1 nodo</text>
+<rect x="210" y="80" width="13" height="22" rx="3" class="c-enl"/>
+<text x="230.8" y="95.0" class="t t-mono t-b" text-anchor="start">4</text>
+<text x="245.8" y="95.0" class="t t-s t-m" text-anchor="start">1 × hasta 4</text>
+<text x="508.0" y="95.0" class="t t-mono t-b" text-anchor="start">0</text>
+<text x="523.0" y="95.0" class="t t-s t-m" text-anchor="start">1 × 0 niveles</text>
+<text x="196.0" y="141.0" class="t t-s" text-anchor="end">nivel 1 · 2 nodos</text>
+<rect x="210" y="126" width="19" height="22" rx="3" class="c-enl"/>
+<text x="237.2" y="141.0" class="t t-mono t-b" text-anchor="start">6</text>
+<text x="252.2" y="141.0" class="t t-s t-m" text-anchor="start">2 × hasta 3</text>
+<rect x="500" y="126" width="6" height="22" rx="3" class="c-red"/>
+<text x="514.4" y="141.0" class="t t-mono t-b" text-anchor="start">2</text>
+<text x="529.4" y="141.0" class="t t-s t-m" text-anchor="start">2 × 1 nivel</text>
+<text x="196.0" y="187.0" class="t t-s" text-anchor="end">nivel 2 · 4 nodos</text>
+<rect x="210" y="172" width="26" height="22" rx="3" class="c-enl"/>
+<text x="243.6" y="187.0" class="t t-mono t-b" text-anchor="start">8</text>
+<text x="258.6" y="187.0" class="t t-s t-m" text-anchor="start">4 × hasta 2</text>
+<rect x="500" y="172" width="26" height="22" rx="3" class="c-red"/>
+<text x="533.6" y="187.0" class="t t-mono t-b" text-anchor="start">8</text>
+<text x="548.6" y="187.0" class="t t-s t-m" text-anchor="start">4 × 2 niveles</text>
+<text x="196.0" y="233.0" class="t t-s" text-anchor="end">nivel 3 · 8 nodos</text>
+<rect x="210" y="218" width="26" height="22" rx="3" class="c-enl"/>
+<text x="243.6" y="233.0" class="t t-mono t-b" text-anchor="start">8</text>
+<text x="258.6" y="233.0" class="t t-s t-m" text-anchor="start">8 × hasta 1</text>
+<rect x="500" y="218" width="77" height="22" rx="3" class="c-red"/>
+<text x="584.8" y="233.0" class="t t-mono t-b" text-anchor="start">24</text>
+<text x="608.8" y="233.0" class="t t-s t-m" text-anchor="start">8 × 3 niveles</text>
+<text x="196.0" y="279.0" class="t t-s" text-anchor="end">nivel 4 · 16 nodos</text>
+<text x="218.0" y="279.0" class="t t-mono t-b" text-anchor="start">0</text>
+<text x="233.0" y="279.0" class="t t-s t-m" text-anchor="start">hojas: no se mueven</text>
+<rect x="500" y="264" width="205" height="22" rx="3" class="c-red"/>
+<text x="712.8" y="279.0" class="t t-mono t-b" text-anchor="start">64</text>
+<text x="736.8" y="279.0" class="t t-s t-m" text-anchor="start">16 × 4 niveles</text>
+<line x1="20" y1="304" x2="840" y2="304" class="ln"/>
+<text x="196.0" y="324.0" class="t t-b" text-anchor="end">total</text>
+<text x="210.0" y="324.0" class="t t-b k-enl" text-anchor="start">26 intercambios  (&lt; 2n = 62)</text>
+<text x="500.0" y="324.0" class="t t-b k-red" text-anchor="start">98 intercambios</text>
+<text x="20.0" y="354.0" class="t t-s t-m" text-anchor="start">Escala común: cada intercambio mide lo mismo en las dos columnas.</text>
+<text x="20.0" y="370.0" class="t t-s t-m" text-anchor="start">Abajo está la mitad de los nodos: de abajo hacia arriba no se mueven; uno por uno, suben 4 niveles cada uno.</text>
+</svg></div><figcaption><b>Dónde se gasta el trabajo, nivel por nivel.</b> Un montículo de 31 nodos (cinco niveles) construido con los plazos de mayor a menor, el peor caso de los dos métodos. Cada fila es un nivel, con cuántos nodos tiene. A la izquierda, de abajo hacia arriba: los 16 nodos del fondo no se mueven y los de arriba bajan hasta 4 niveles, pero son pocos; total 26 intercambios. A la derecha, uno por uno: los 16 del fondo suben 4 niveles cada uno; total 98 intercambios. Las barras son el trabajo de cada nivel.</figcaption></figure><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Construir de abajo hacia arriba frente a insertar uno por uno: cuenta los intercambios</h3></div><p class="hint">Con los datos «de mayor a menor» y n = 15, avanza paso a paso el método de abajo hacia arriba: los nodos verdes ya son montículos, y el azul se está hundiendo. Después cambia al método «uno por uno» y repite. Los contadores muestran siempre el total de los dos. Mueve n hasta 31 y mira el gráfico de abajo: ¿qué curva se despega de la recta 2n? Cambia los datos a «al azar» y a «de menor a mayor»: ¿cuál de los dos métodos cambia más?</p><style>
+[id="07-lab-2"] .c7b-arbol{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="07-lab-2"] .c7b-arbol svg{display:block;width:100%;min-width:540px;height:auto}
+[id="07-lab-2"] .c7b-graf svg{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="07-lab-2"] .c7b-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="07-lab-2"] select{font:500 .86rem var(--f-display);padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink)}
+[id="07-lab-2"] .c7b-cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+[id="07-lab-2"] .c7b-cont div{background:var(--paper);border-radius:8px;padding:6px 10px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="07-lab-2"] .c7b-cont b{display:block;font:600 1.15rem var(--f-mono)}
+[id="07-lab-2"] .c7b-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="07-lab-2"] .c7b-ley i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+</style>
+<div class="opciones">
+  <label>Orden de los datos
+    <select id="c7b-orden"><option value="azar">Al azar</option><option value="dec" selected>De mayor a menor (el peor caso)</option><option value="cre">De menor a mayor</option></select></label>
+  <label>Método que se dibuja
+    <select id="c7b-metodo"><option value="abajo">De abajo hacia arriba (Floyd)</option><option value="uno">Insertar uno por uno</option></select></label>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c7b-n">Elementos n</label><input type="range" id="c7b-n" min="7" max="31" step="1" value="15"><output id="c7b-n-o">15</output></div>
+</div>
+<div class="btns">
+  <button class="primary" id="c7b-paso">Siguiente paso ▸</button>
+  <button id="c7b-todo">Terminar</button>
+  <button id="c7b-reset">Empezar de nuevo</button>
+</div>
+<div>
+  <span class="c7b-rot" id="c7b-tit">El arreglo como árbol</span>
+  <div class="c7b-arbol"><svg id="c7b-svg" viewBox="0 0 640 300" role="img" aria-label="El arreglo dibujado como árbol mientras se construye el montículo"></svg></div>
+</div>
+<div class="c7b-cont" aria-live="polite">
+  <div>Intercambios, de abajo hacia arriba<b id="c7b-ia" style="color:var(--good)">0</b></div>
+  <div>Intercambios, uno por uno<b id="c7b-iu" style="color:var(--warm)">0</b></div>
+  <div>Cota 2n (de abajo hacia arriba)<b id="c7b-cota">0</b></div>
+  <div>n · log₂ n<b id="c7b-nlog">0</b></div>
+</div>
+<div class="readout texto" id="c7b-out" aria-live="polite"></div>
+<div class="c7b-graf">
+  <span class="c7b-rot">Intercambios en total, para n de 1 a 1.023 (con el mismo orden de datos)</span>
+  <svg id="c7b-g" viewBox="0 0 640 260" role="img" aria-label="Intercambios de los dos métodos según n: la curva de abajo hacia arriba crece en línea recta y la de uno por uno como n log n"></svg>
+  <div class="c7b-ley"><span><i style="background:var(--good)"></i>De abajo hacia arriba</span><span><i style="background:var(--warm)"></i>Uno por uno</span><span><i style="background:var(--muted)"></i>Recta 2n</span></div>
+</div></div><div class="prose"><p>En Python, <code>heapq.heapify(lista)</code> hace exactamente esta construcción, en el lugar y en tiempo lineal. Si tienes todos los datos de antemano, <code>heapify</code> le gana a insertar uno por uno con <code>heappush</code>.</p></div></section>
+<section><h2>Heapsort</h2><div class="prose"><p>Un montículo entrega los elementos de menor a mayor, uno por extracción. Eso ya es un algoritmo de ordenamiento, y lo usó la práctica anterior. <b>Heapsort</b> lo hace sin memoria extra: J. W. J. Williams lo publicó en 1964 en <i>Communications of the ACM</i>, la revista de la asociación profesional ACM (<i>Association for Computing Machinery</i>), y ese mismo año Floyd le agregó la construcción lineal.</p><p>La idea es usar un montículo <b>máximo</b> dentro del mismo arreglo. Primero se construye. Después se repite: el máximo está en la posición 0; se intercambia con el último elemento del montículo, que pasa a ser el primero de la zona ordenada; el montículo se achica en uno, y se hunde la nueva raíz.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def heapsort(a):</span>
+<span class="ln">    n = len(a)</span>
+<span class="ln">    for i in range(n // 2 - 1, -1, -1):     # construir un montículo MÁXIMO</span>
+<span class="ln">        hundir_max(a, i, n)</span>
+<span class="ln">    for fin in range(n - 1, 0, -1):</span>
+<span class="ln">        a[0], a[fin] = a[fin], a[0]          # el máximo pasa a su lugar definitivo</span>
+<span class="ln">        hundir_max(a, 0, fin)                # el montículo ocupa a[0:fin]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Aquí <code>hundir_max</code> es <code>hundir</code> con las comparaciones al revés: baja mientras sea <b>menor</b> que el <b>mayor</b> de sus hijos.</p></div><figure class="fig fig-esquema" id="07-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 408" style="min-width:720px" role="img" aria-label="Heapsort sobre los plazos 22, 60, 9, 41, 7, 48 y 15. A la izquierda, el montículo máximo que deja la construcción: 60 en la raíz, 41 y 48 debajo, y 22, 7, 9 y 15 en el último nivel. A la derecha, el arreglo en cada vuelta: el máximo se intercambia con el último del montículo, la zona ordenada de la derecha crece en uno y se hunde la nueva raíz. Las zonas ordenadas sucesivas terminan en 60; 48, 60; 41, 48, 60; hasta el arreglo ordenado 7, 9, 15, 22, 41, 48, 60.">
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">EL MONTÍCULO MÁXIMO</text>
+<text x="330.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">EL ARREGLO EN CADA VUELTA</text>
+<line x1="155.0" y1="74.0" x2="87.5" y2="138.0" class="ln"/>
+<line x1="155.0" y1="74.0" x2="222.5" y2="138.0" class="ln"/>
+<line x1="87.5" y1="138.0" x2="53.8" y2="202.0" class="ln"/>
+<line x1="87.5" y1="138.0" x2="121.2" y2="202.0" class="ln"/>
+<line x1="222.5" y1="138.0" x2="188.8" y2="202.0" class="ln"/>
+<line x1="222.5" y1="138.0" x2="256.2" y2="202.0" class="ln"/>
+<circle cx="155.0" cy="74.0" r="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="155.0" y="78.0" class="t t-b t-mono" text-anchor="middle">60</text>
+<text x="177.0" y="78.0" class="t t-xs t-m t-mono" text-anchor="start">0</text>
+<circle cx="87.5" cy="138.0" r="16" class="caja"/><text x="87.5" y="142.0" class="t t-b t-mono" text-anchor="middle">41</text>
+<text x="109.5" y="142.0" class="t t-xs t-m t-mono" text-anchor="start">1</text>
+<circle cx="222.5" cy="138.0" r="16" class="caja"/><text x="222.5" y="142.0" class="t t-b t-mono" text-anchor="middle">48</text>
+<text x="244.5" y="142.0" class="t t-xs t-m t-mono" text-anchor="start">2</text>
+<circle cx="53.8" cy="202.0" r="16" class="caja"/><text x="53.8" y="206.0" class="t t-b t-mono" text-anchor="middle">22</text>
+<text x="75.8" y="206.0" class="t t-xs t-m t-mono" text-anchor="start">3</text>
+<circle cx="121.2" cy="202.0" r="16" class="caja"/><text x="121.2" y="206.0" class="t t-b t-mono" text-anchor="middle">7</text>
+<text x="143.2" y="206.0" class="t t-xs t-m t-mono" text-anchor="start">4</text>
+<circle cx="188.8" cy="202.0" r="16" class="caja"/><text x="188.8" y="206.0" class="t t-b t-mono" text-anchor="middle">9</text>
+<text x="210.8" y="206.0" class="t t-xs t-m t-mono" text-anchor="start">5</text>
+<circle cx="256.2" cy="202.0" r="16" class="caja"/><text x="256.2" y="206.0" class="t t-b t-mono" text-anchor="middle">15</text>
+<text x="278.2" y="206.0" class="t t-xs t-m t-mono" text-anchor="start">6</text>
+<text x="155.0" y="236.0" class="t t-s" text-anchor="middle">Tras construir, el máximo (60)</text>
+<text x="155.0" y="252.0" class="t t-s" text-anchor="middle">está en la raíz, posición 0.</text>
+<text x="431.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<text x="473.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<text x="515.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<text x="557.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<text x="599.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<text x="641.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<text x="683.0" y="48.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<text x="398.0" y="76.0" class="t t-s t-mono" text-anchor="end">inicial</text>
+<rect x="411" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="431.0" y="76.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="453" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="473.0" y="76.0" class="t t-mono" text-anchor="middle">60</text>
+<rect x="495" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="515.0" y="76.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="537" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="557.0" y="76.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="579" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="599.0" y="76.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="621" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="641.0" y="76.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="663" y="56" width="40" height="30" rx="4" class="caja"/>
+<text x="683.0" y="76.0" class="t t-mono" text-anchor="middle">15</text>
+<text x="718.0" y="76.0" class="t t-s" text-anchor="start">tal como llegan</text>
+<text x="398.0" y="116.0" class="t t-s t-mono" text-anchor="end">construir</text>
+<rect x="411" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="116.0" class="t t-mono" text-anchor="middle">60</text>
+<rect x="453" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="116.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="495" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="515.0" y="116.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="537" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="557.0" y="116.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="579" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="599.0" y="116.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="621" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="641.0" y="116.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="663" y="96" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="683.0" y="116.0" class="t t-mono" text-anchor="middle">15</text>
+<text x="718.0" y="116.0" class="t t-s" text-anchor="start">montículo máximo</text>
+<text x="398.0" y="156.0" class="t t-s t-mono" text-anchor="end">fin = 6</text>
+<rect x="411" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="156.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="453" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="156.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="495" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="515.0" y="156.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="537" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="557.0" y="156.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="579" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="599.0" y="156.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="621" y="136" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="641.0" y="156.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="663" y="136" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="683.0" y="156.0" class="t t-mono t-b" text-anchor="middle">60</text>
+<line x1="662" y1="132" x2="662" y2="170" style="stroke:var(--warm);stroke-width:2"/>
+<text x="718.0" y="156.0" class="t t-s" text-anchor="start">60 ↔ 15; se hunde el 15</text>
+<text x="398.0" y="196.0" class="t t-s t-mono" text-anchor="end">fin = 5</text>
+<rect x="411" y="176" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="196.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="453" y="176" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="196.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="495" y="176" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="515.0" y="196.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="537" y="176" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="557.0" y="196.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="579" y="176" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="599.0" y="196.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="621" y="176" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="641.0" y="196.0" class="t t-mono t-b" text-anchor="middle">48</text>
+<rect x="663" y="176" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="683.0" y="196.0" class="t t-mono" text-anchor="middle">60</text>
+<line x1="620" y1="172" x2="620" y2="210" style="stroke:var(--warm);stroke-width:2"/>
+<text x="718.0" y="196.0" class="t t-s" text-anchor="start">48 ↔ 9; se hunde el 9</text>
+<text x="398.0" y="236.0" class="t t-s t-mono" text-anchor="end">fin = 4</text>
+<rect x="411" y="216" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="236.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="453" y="216" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="236.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="495" y="216" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="515.0" y="236.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="537" y="216" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="557.0" y="236.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="579" y="216" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="599.0" y="236.0" class="t t-mono t-b" text-anchor="middle">41</text>
+<rect x="621" y="216" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="641.0" y="236.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="663" y="216" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="683.0" y="236.0" class="t t-mono" text-anchor="middle">60</text>
+<line x1="578" y1="212" x2="578" y2="250" style="stroke:var(--warm);stroke-width:2"/>
+<text x="718.0" y="236.0" class="t t-s" text-anchor="start">41 ↔ 7; se hunde el 7</text>
+<text x="398.0" y="276.0" class="t t-s t-mono" text-anchor="end">fin = 3</text>
+<rect x="411" y="256" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="276.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="453" y="256" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="276.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="495" y="256" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="515.0" y="276.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="537" y="256" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="557.0" y="276.0" class="t t-mono t-b" text-anchor="middle">22</text>
+<rect x="579" y="256" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="599.0" y="276.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="621" y="256" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="641.0" y="276.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="663" y="256" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="683.0" y="276.0" class="t t-mono" text-anchor="middle">60</text>
+<line x1="536" y1="252" x2="536" y2="290" style="stroke:var(--warm);stroke-width:2"/>
+<text x="718.0" y="276.0" class="t t-s" text-anchor="start">22 ↔ 7; se hunde el 7</text>
+<text x="398.0" y="316.0" class="t t-s t-mono" text-anchor="end">fin = 2</text>
+<rect x="411" y="296" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="431.0" y="316.0" class="t t-mono" text-anchor="middle">9</text>
+<rect x="453" y="296" width="40" height="30" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6"/>
+<text x="473.0" y="316.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="495" y="296" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="515.0" y="316.0" class="t t-mono t-b" text-anchor="middle">15</text>
+<rect x="537" y="296" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="557.0" y="316.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="579" y="296" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="599.0" y="316.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="621" y="296" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="641.0" y="316.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="663" y="296" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="683.0" y="316.0" class="t t-mono" text-anchor="middle">60</text>
+<line x1="494" y1="292" x2="494" y2="330" style="stroke:var(--warm);stroke-width:2"/>
+<text x="718.0" y="316.0" class="t t-s" text-anchor="start">15 ↔ 7; se hunde el 7</text>
+<text x="398.0" y="356.0" class="t t-s t-mono" text-anchor="end">fin = 1</text>
+<rect x="411" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="431.0" y="356.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="453" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2.6"/>
+<text x="473.0" y="356.0" class="t t-mono t-b" text-anchor="middle">9</text>
+<rect x="495" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="515.0" y="356.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="537" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="557.0" y="356.0" class="t t-mono" text-anchor="middle">22</text>
+<rect x="579" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="599.0" y="356.0" class="t t-mono" text-anchor="middle">41</text>
+<rect x="621" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="641.0" y="356.0" class="t t-mono" text-anchor="middle">48</text>
+<rect x="663" y="336" width="40" height="30" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="683.0" y="356.0" class="t t-mono" text-anchor="middle">60</text>
+<text x="718.0" y="356.0" class="t t-s" text-anchor="start">9 ↔ 7: listo</text>
+<rect x="410" y="381" width="14" height="14" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="430.0" y="392.0" class="t t-s" text-anchor="start">montículo a[0:fin]</text>
+<rect x="570" y="381" width="14" height="14" rx="3" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="590.0" y="392.0" class="t t-s" text-anchor="start">zona ordenada (crece por la derecha)</text>
+</svg></div><figcaption><b>Heapsort con la zona ordenada.</b> Siete plazos: 22, 60, 9, 41, 7, 48 y 15. A la izquierda, el montículo máximo que deja la construcción, con el 60 en la raíz. A la derecha, una fila por vuelta: el máximo se cambia con el último del montículo (azul), entra a la zona ordenada (verde) y la raya naranja se corre un lugar; después se hunde la raíz nueva. Tras seis vueltas el arreglo está ordenado, sin memoria extra.</figcaption></figure><div class="enunciado enunciado-teorema" id="c7-heapsort"><p class="enunciado-t"><b>Teorema 7.7</b> <span class="nombre">(heapsort)</span></p><p>Heapsort ordena un arreglo de <span class="math">n</span> elementos en el lugar, con <span class="math">O(1)</span> memoria extra y <span class="math">O(n \log n)</span> comparaciones en el peor caso.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-heapsort">Teorema 7.7</a></summary><p>Invariante del segundo ciclo, al empezar la vuelta con <code>fin</code>: <i><span class="math">a[0..\text{fin}]</span> es un montículo máximo, y <span class="math">a[\text{fin}+1..n-1]</span> contiene los <span class="math">n - 1 - \text{fin}</span> elementos más grandes, en orden creciente.</i> Al inicio, con <span class="math">\text{fin} = n - 1</span>, la zona ordenada está vacía y el montículo es el arreglo entero, por el <a class="ref" href="#c7-construir">Teorema 7.6</a>. En cada vuelta, <span class="math">a[0]</span> es el máximo del montículo y, por el invariante, es menor o igual que todo lo de la zona ordenada; al ponerlo en la posición <code>fin</code>, la zona ordenada crece en uno y sigue en orden. La raíz nueva puede romper el orden solo con sus hijos, y <code>hundir_max</code> lo repara. Al terminar, con <span class="math">\text{fin} = 0</span>, todo salvo <span class="math">a[0]</span> está en la zona ordenada, y <span class="math">a[0]</span> es el menor: el arreglo está ordenado.</p><p>El costo es la construcción, <span class="math">O(n)</span>, más <span class="math">n - 1</span> hundimientos de a lo sumo <span class="math">2 \lfloor \log_2 n \rfloor</span> comparaciones cada uno: <span class="math">O(n \log n)</span>. Solo se usan unas pocas variables, sin importar <span class="math">n</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Heapsort junta las garantías de los ordenamientos del capítulo 3: <span class="math">O(n \log n)</span> en el peor caso, como mergesort, y en el lugar, como quicksort. Aun así, rara vez es el más rápido. Salta de <span class="math">i</span> a <span class="math">2i + 1</span>, lejos en la memoria, y desaprovecha la caché. Además no es <b>estable</b> (<i>stable</i>): dos pedidos con el mismo plazo pueden salir en el orden contrario al que tenían. Por eso su lugar en la práctica es el de <b>red de seguridad</b>: el <b>introsort</b> (<i>introspective sort</i>) que David Musser propuso en 1997, y que usan muchas bibliotecas de C++ para <code>std::sort</code>, empieza con quicksort y cambia a heapsort si la recursión se hunde demasiado, para no caer nunca en el peor caso cuadrático.</p></div></section>
+<section><h2>Los k productos más vendidos y la mediana en línea con dos montículos</h2><div class="prose"><h3>Los k mejores</h3><p>La portada de la tienda muestra los 10 productos más vendidos de la semana entre los 200 del catálogo, y el equipo de datos revisa cada fin de año los 10 pedidos más grandes entre cerca de cien mil. Es el mismo problema: elegir los <span class="math">k</span> mayores de <span class="math">N</span> valores. Hay tres formas:</p><ol class="steps"><li><span><b>Ordenar todo</b> y quedarse con los <span class="math">k</span> primeros: <span class="math">O(N \log N)</span>.</span></li><li><span><b>Construir un montículo máximo</b> con todo y extraer <span class="math">k</span> veces: <span class="math">O(N + k \log N)</span>.</span></li><li><span><b>Recorrer los datos con un montículo mínimo de tamaño <span class="math">k</span></b>: se guardan los <span class="math">k</span> mejores vistos hasta ahora; cada valor nuevo se compara con el <b>peor</b> de ellos, que está en la raíz, y si lo supera lo reemplaza. Cuesta <span class="math">O(N \log k)</span> y solo <span class="math">O(k)</span> de memoria.</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import heapq</span>
+<span class="ln"></span>
+<span class="ln">def k_mejores(pares, k):</span>
+<span class="ln">    h = []                                   # montículo MÍNIMO con los k mejores vistos</span>
+<span class="ln">    for valor, nombre in pares:</span>
+<span class="ln">        if len(h) &lt; k:</span>
+<span class="ln">            heapq.heappush(h, (valor, nombre))</span>
+<span class="ln">        elif valor &gt; h[0][0]:                # supera al peor de los k</span>
+<span class="ln">            heapq.heapreplace(h, (valor, nombre))</span>
+<span class="ln">    return sorted(h, reverse=True)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="enunciado enunciado-proposicion" id="c7-kmejores"><p class="enunciado-t"><b>Proposición 7.8</b> <span class="nombre">(los k mejores en un recorrido)</span></p><p>Después de procesar los primeros <span class="math">t</span> valores, el montículo contiene los <span class="math">\min(t, k)</span> mayores entre esos <span class="math">t</span>. En particular, al final contiene los <span class="math">k</span> mayores de todos.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-kmejores">Proposición 7.8</a></summary><p>Por inducción en <span class="math">t</span>. Con <span class="math">t \le k</span> se guardan todos. Sea <span class="math">t &gt; k</span> y supón que el montículo tiene los <span class="math">k</span> mayores de los primeros <span class="math">t - 1</span>, con el menor de ellos, <span class="math">m</span>, en la raíz. Si el valor <span class="math">t</span> no supera a <span class="math">m</span>, los <span class="math">k</span> mayores de los primeros <span class="math">t</span> siguen siendo los mismos. Si lo supera, el nuevo conjunto de los <span class="math">k</span> mayores es el viejo sin <span class="math">m</span> y con el valor <span class="math">t</span>, que es lo que hace <code>heapreplace</code>. (Con empates, cualquier elección entre empatados sirve.)</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La tercera forma gana cuando <span class="math">k</span> es mucho menor que <span class="math">N</span>: con <span class="math">k = 10</span>, son unas 3 comparaciones por valor que entra, y la mayoría ni entra, porque no supera a la raíz. Y gana cuando los datos <b>no caben en memoria</b> o llegan como un flujo, porque solo guarda <span class="math">k</span> cosas. Es lo que hace <code>heapq.nlargest(k, datos)</code> de Python.</p><h3>La mediana en línea</h3><p>El equipo de datos sigue el <b>monto mediano</b> de los pedidos del día: la mitad vale menos y la otra mitad más. Resiste mejor que el promedio a un pedido enorme. Pero los pedidos llegan uno por uno, y ordenar todo cada vez costaría <span class="math">O(n \log n)</span> por pedido.</p><p>La solución usa <b>dos montículos</b>: uno <b>máximo</b>, <code>bajos</code>, con la mitad menor de los montos, y uno <b>mínimo</b>, <code>altos</code>, con la mitad mayor. Se mantienen dos invariantes:</p><ul><li>(M1) todo monto de <code>bajos</code> es menor o igual que todo monto de <code>altos</code>;</li><li>(M2) <code>bajos</code> tiene la misma cantidad de elementos que <code>altos</code>, o uno más.</li></ul><p>Con eso, la mediana está a la vista: si los tamaños son iguales, es el promedio de las dos raíces; si no, es la raíz de <code>bajos</code>. Para agregar un monto <span class="math">x</span>: si <span class="math">x</span> es menor o igual que la raíz de <code>bajos</code>, va a <code>bajos</code>; si no, a <code>altos</code>. Eso preserva (M1). Después, si (M2) se rompió, se pasa la raíz del montículo que sobra al otro, lo que tampoco rompe (M1), porque la raíz de <code>bajos</code> es su máximo y la de <code>altos</code> su mínimo. Cada monto cuesta <span class="math">O(\log n)</span> y la mediana se lee en <span class="math">O(1)</span>.</p></div><figure class="fig fig-esquema" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 870 450" style="min-width:720px" role="img" aria-label="La mediana de siete montos de pedido con dos montículos. Izquierda, el montículo máximo bajos con 67,90 en la raíz y 48,90, 13,90 y 22,90 debajo. Derecha, el montículo mínimo altos con 79,90 en la raíz y 173,70 y 90,80 debajo. Como bajos tiene uno más, la mediana es su raíz, 67,90. Abajo, la mediana después de cada pedido: 173,70; 132,25; 90,80; 69,85; 67,90; 58,40 y 67,90. El promedio de los siete es 71,14.">
+<defs><marker id="c07-d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="250.0" y="26.0" class="t t-xs t-b k-tra" text-anchor="middle">bajos: MONTÍCULO MÁXIMO</text>
+<text x="610.0" y="26.0" class="t t-xs t-b k-enl" text-anchor="middle">altos: MONTÍCULO MÍNIMO</text>
+<text x="250.0" y="44.0" class="t t-s t-m" text-anchor="middle">la mitad menor; arriba, su máximo</text>
+<text x="610.0" y="44.0" class="t t-s t-m" text-anchor="middle">la mitad mayor; arriba, su mínimo</text>
+<line x1="250.0" y1="90.0" x2="175.0" y2="152.0" class="ln"/>
+<line x1="250.0" y1="90.0" x2="325.0" y2="152.0" class="ln"/>
+<line x1="175.0" y1="152.0" x2="137.5" y2="214.0" class="ln"/>
+<rect x="212.0" y="75.0" width="76" height="30" rx="15" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="250.0" y="95.0" class="t t-b t-mono" text-anchor="middle">67,90</text>
+<rect x="141.0" y="139.0" width="68" height="26" rx="13" class="c-tra"/>
+<text x="175.0" y="156.0" class="t t-s t-mono" text-anchor="middle">48,90</text>
+<rect x="291.0" y="139.0" width="68" height="26" rx="13" class="c-tra"/>
+<text x="325.0" y="156.0" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="103.5" y="201.0" width="68" height="26" rx="13" class="c-tra"/>
+<text x="137.5" y="218.0" class="t t-s t-mono" text-anchor="middle">22,90</text>
+<line x1="610.0" y1="90.0" x2="535.0" y2="152.0" class="ln"/>
+<line x1="610.0" y1="90.0" x2="685.0" y2="152.0" class="ln"/>
+<rect x="572.0" y="75.0" width="76" height="30" rx="15" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="610.0" y="95.0" class="t t-b t-mono" text-anchor="middle">79,90</text>
+<rect x="501.0" y="139.0" width="68" height="26" rx="13" class="c-enl"/>
+<text x="535.0" y="156.0" class="t t-s t-mono" text-anchor="middle">173,70</text>
+<rect x="651.0" y="139.0" width="68" height="26" rx="13" class="c-enl"/>
+<text x="685.0" y="156.0" class="t t-s t-mono" text-anchor="middle">90,80</text>
+<line x1="290.0" y1="90" x2="568.0" y2="90" style="stroke:var(--accent);stroke-width:1.6" class="ln-d"/>
+<text x="430.0" y="82.0" class="t t-s t-mono t-m" text-anchor="middle">67,90 ≤ 79,90</text>
+<rect x="330" y="220" width="200" height="54" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="430.0" y="242.0" class="t t-b" text-anchor="middle">mediana = 67,90</text>
+<text x="430.0" y="262.0" class="t t-s" text-anchor="middle">bajos tiene 4 y altos 3</text>
+<line x1="430" y1="96" x2="430" y2="214" style="stroke:var(--accent);stroke-width:1.6" marker-end="url(#c07-d5-a)"/>
+<text x="20.0" y="306.0" class="t t-xs t-b t-m" text-anchor="start">PEDIDO A PEDIDO (USD)</text>
+<text x="118.0" y="341.0" class="t t-s" text-anchor="end">llega</text>
+<rect x="132" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="182.0" y="340.0" class="t t-s t-mono" text-anchor="middle">173,70</text>
+<rect x="236" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="286.0" y="340.0" class="t t-s t-mono" text-anchor="middle">90,80</text>
+<rect x="340" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="390.0" y="340.0" class="t t-s t-mono" text-anchor="middle">48,90</text>
+<rect x="444" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="494.0" y="340.0" class="t t-s t-mono" text-anchor="middle">22,90</text>
+<rect x="548" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="598.0" y="340.0" class="t t-s t-mono" text-anchor="middle">67,90</text>
+<rect x="652" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="702.0" y="340.0" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="756" y="322" width="100" height="26" rx="4" class="caja"/>
+<text x="806.0" y="340.0" class="t t-s t-mono" text-anchor="middle">79,90</text>
+<text x="118.0" y="371.0" class="t t-s" text-anchor="end">bajos y altos</text>
+<rect x="132" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="182.0" y="370.0" class="t t-s t-mono" text-anchor="middle">1 y 0</text>
+<rect x="236" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="286.0" y="370.0" class="t t-s t-mono" text-anchor="middle">1 y 1</text>
+<rect x="340" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="390.0" y="370.0" class="t t-s t-mono" text-anchor="middle">2 y 1</text>
+<rect x="444" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="494.0" y="370.0" class="t t-s t-mono" text-anchor="middle">2 y 2</text>
+<rect x="548" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="598.0" y="370.0" class="t t-s t-mono" text-anchor="middle">3 y 2</text>
+<rect x="652" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="702.0" y="370.0" class="t t-s t-mono" text-anchor="middle">3 y 3</text>
+<rect x="756" y="352" width="100" height="26" rx="4" class="caja"/>
+<text x="806.0" y="370.0" class="t t-s t-mono" text-anchor="middle">4 y 3</text>
+<text x="118.0" y="401.0" class="t t-s t-b" text-anchor="end">mediana</text>
+<rect x="132" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="182.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">173,70</text>
+<rect x="236" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="286.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">132,25</text>
+<rect x="340" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="390.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">90,80</text>
+<rect x="444" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="494.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">69,85</text>
+<rect x="548" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="598.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">67,90</text>
+<rect x="652" y="382" width="100" height="26" rx="4" class="caja"/>
+<text x="702.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">58,40</text>
+<rect x="756" y="382" width="100" height="26" rx="4" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="806.0" y="400.0" class="t t-s t-mono t-b" text-anchor="middle">67,90</text>
+<text x="20.0" y="434.0" class="t t-s t-m" text-anchor="start">Promedio de los siete: 71,14. El pedido de 173,70 tira del promedio hacia arriba; la mediana casi no se mueve.</text>
+</svg></div><figcaption><b>La mediana con dos montículos.</b> Llegan siete pedidos, con montos 173,70; 90,80; 48,90; 22,90; 67,90; 13,90 y 79,90 dólares (USD). A la izquierda, el montículo máximo <code>bajos</code> con la mitad menor (13,90; 22,90; 48,90; 67,90), con su máximo, 67,90, en la raíz. A la derecha, el montículo mínimo <code>altos</code> con la mitad mayor (79,90; 90,80; 173,70), con su mínimo, 79,90, en la raíz. Las dos raíces se miran en el centro: <code>bajos</code> tiene uno más, así que la mediana es su raíz, 67,90. El promedio de los siete es 71,14. Abajo, la mediana después de cada pedido.</figcaption></figure><div class="prose"><p>Python solo trae montículos mínimos. El truco habitual para el montículo máximo es guardar los montos con el signo cambiado: el mínimo de <span class="math">-x</span> es el máximo de <span class="math">x</span>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Los más vendidos, los pedidos más grandes y la mediana de los montos</h3></div><p>Vas a elegir los 10 productos más vendidos de la semana entre los 200 del catálogo, comparar tres formas de encontrar los 10 pedidos más grandes entre un millón (un volumen hipotético, unos diez años de la tienda) y seguir la mediana de los montos con dos montículos. Las ventas y los montos son inventados, con semilla. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en la práctica anterior, y el módulo <code>catalogo.py</code> del capítulo 1.</p><ol class="steps"><li><span>Guarda este programa como <code>mas_vendidos.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Los k mejores con un montículo de tamaño k, y la mediana en línea con dos montículos."""</span>
+<span class="ln">import heapq</span>
+<span class="ln">import random</span>
+<span class="ln">import statistics</span>
+<span class="ln">import timeit</span>
+<span class="ln"></span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def k_mejores(pares, k):</span>
+<span class="ln">    """pares: (valor, nombre). Devuelve los k de mayor valor, del mayor al menor."""</span>
+<span class="ln">    h = []                                   # montículo MÍNIMO con los k mejores vistos</span>
+<span class="ln">    for valor, nombre in pares:</span>
+<span class="ln">        if len(h) &lt; k:</span>
+<span class="ln">            heapq.heappush(h, (valor, nombre))</span>
+<span class="ln">        elif valor &gt; h[0][0]:                # supera al peor de los k</span>
+<span class="ln">            heapq.heapreplace(h, (valor, nombre))</span>
+<span class="ln">    return sorted(h, reverse=True)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 1. Los 10 más vendidos de la semana entre los 200 productos (ventas inventadas, con semilla).</span>
+<span class="ln">rng = random.Random(7)</span>
+<span class="ln">ventas = [(int(400 * rng.random() ** 3), nombre) for _, nombre, _, _ in catalogo()]</span>
+<span class="ln">print("Los 10 más vendidos de la semana:")</span>
+<span class="ln">for unidades, nombre in k_mejores(ventas, 10):</span>
+<span class="ln">    print(f"  {unidades:4d}  {nombre}")</span>
+<span class="ln"></span>
+<span class="ln"># 2. Los 10 pedidos más grandes entre un millón de montos (un volumen hipotético).</span>
+<span class="ln">montos = [round(rng.lognormvariate(3.8, 0.9), 2) for _ in range(1_000_000)]</span>
+<span class="ln">pares = [(m, i) for i, m in enumerate(montos)]</span>
+<span class="ln">formas = {"ordenar todo": lambda: sorted(pares, reverse=True)[:10],</span>
+<span class="ln">          "montículo de tamaño k": lambda: k_mejores(pares, 10),</span>
+<span class="ln">          "heapq.nlargest": lambda: heapq.nlargest(10, pares)}</span>
+<span class="ln">print("\n¿Coinciden las tres formas?", len({tuple(f()) for f in formas.values()}) == 1)</span>
+<span class="ln">for nombre, f in formas.items():</span>
+<span class="ln">    t = min(timeit.repeat(f, number=1, repeat=3))</span>
+<span class="ln">    print(f"{nombre:&gt;22}: {t * 1000:6.0f} ms")</span>
+<span class="ln"></span>
+<span class="ln"># 3. La mediana en línea: bajos es un montículo MÁXIMO (con el signo cambiado), altos uno mínimo.</span>
+<span class="ln">bajos, altos = [], []</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def agregar(x):</span>
+<span class="ln">    if not bajos or x &lt;= -bajos[0]:</span>
+<span class="ln">        heapq.heappush(bajos, -x)</span>
+<span class="ln">    else:</span>
+<span class="ln">        heapq.heappush(altos, x)</span>
+<span class="ln">    if len(bajos) &gt; len(altos) + 1:          # bajos tiene dos de más: su máximo pasa a altos</span>
+<span class="ln">        heapq.heappush(altos, -heapq.heappop(bajos))</span>
+<span class="ln">    elif len(altos) &gt; len(bajos):            # altos tiene uno de más: su mínimo pasa a bajos</span>
+<span class="ln">        heapq.heappush(bajos, -heapq.heappop(altos))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mediana():</span>
+<span class="ln">    if len(bajos) &gt; len(altos):</span>
+<span class="ln">        return -bajos[0]</span>
+<span class="ln">    return (-bajos[0] + altos[0]) / 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print()</span>
+<span class="ln">dia = [173.70, 90.80, 48.90, 22.90, 67.90, 13.90, 79.90]</span>
+<span class="ln">for x in dia:</span>
+<span class="ln">    agregar(x)</span>
+<span class="ln">    print(f"llega {x:7.2f}  -&gt;  mediana {mediana():7.2f}   (bajos: {len(bajos)}, altos: {len(altos)})")</span>
+<span class="ln">print("statistics.median:", statistics.median(dia), "| promedio:", round(statistics.mean(dia), 2))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 65 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python mas_vendidos.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 mas_vendidos.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Mira la lista de los más vendidos y después compara los tiempos de las tres formas. Al final, sigue la mediana pedido por pedido, con el tamaño de cada montículo.</span></li></ol><p><b>Qué observar:</b> las tres formas dan los mismos 10 pedidos, pero ordenar el millón tarda unas diez veces más que el montículo de tamaño 10, y <code>heapq.nlargest</code>, que hace lo mismo con el ciclo escrito en C, es todavía más rápido. Ordenar paga <span class="math">\log_2 N \approx 20</span> por pedido; el montículo casi nunca paga nada. La mediana después de los siete pedidos es 67,90, la misma que da <code>statistics.median</code>, y el promedio es 71,14: el pedido de 173,70 tira del promedio hacia arriba, pero a la mediana casi no la mueve. Fíjate en el pedido de 13,90: entró a <code>bajos</code>, que quedó con dos de más, y su máximo pasó a <code>altos</code>. Los tiempos cambian de una computadora a otra; su proporción, no tanto.</p></div></section>
+<section><h2>Más allá del binario: montículos d-arios, y los de Fibonacci en una línea (están en Algoritmos avanzados)</h2><div class="prose"><p>Nada obliga a que cada nodo tenga dos hijos. En un <b>montículo d-ario</b> (<i>d-ary heap</i>), cada nodo tiene hasta <span class="math">d</span> hijos, y en el arreglo los hijos de <span class="math">i</span> están en <span class="math">di + 1, \dots, di + d</span> y su padre en <span class="math">\lfloor (i-1)/d \rfloor</span>. La altura baja a <span class="math">\lfloor \log_d n \rfloor</span> más o menos, así que <b>subir</b> se abarata: insertar y disminuir una llave cuestan <span class="math">O(\log_d n)</span>. <b>Hundir</b> se encarece: en cada nivel hay que encontrar el menor de <span class="math">d</span> hijos, con <span class="math">d - 1</span> comparaciones, así que extraer cuesta <span class="math">O(d \log_d n)</span>.</p><p>El equilibrio depende de qué operación domina. En el algoritmo de Dijkstra sobre un grafo con <span class="math">V</span> vértices y <span class="math">E</span> aristas, hay hasta <span class="math">E</span> disminuciones de llave pero solo <span class="math">V</span> extracciones; Donald Johnson mostró en 1977 que con <span class="math">d \approx E/V</span> el algoritmo cuesta <span class="math">O(E \log_{E/V} V)</span>, casi lineal en grafos densos. Aun sin esa cuenta, los montículos de 4 hijos suelen ser más rápidos que los binarios en la práctica: los cuatro hermanos quedan juntos en la memoria y se leen de una vez desde la caché.</p><p>Los <b>montículos de Fibonacci</b> (<i>Fibonacci heaps</i>), de Michael Fredman y Robert Tarjan (1984), bajan el costo de disminuir una llave a <span class="math">O(1)</span> <b>amortizado</b> (<i>amortized</i>, como el arreglo dinámico del capítulo 4) y llevan Dijkstra a <span class="math">O(E + V \log V)</span>; su análisis está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p><p>Los montículos están en todas partes, casi siempre escondidos detrás de una cola de prioridad: <code>heapq</code> en Python, <code>PriorityQueue</code> en Java, <code>std::priority_queue</code> en C++ y <code>container/heap</code> en Go son montículos binarios en un arreglo. Los usan los <b>simuladores de eventos discretos</b> (<i>discrete-event simulators</i>), donde el próximo evento es el de menor hora; los temporizadores de los servidores; el algoritmo de Huffman del capítulo 11; el árbol generador de Prim del capítulo 10; la búsqueda <b>A\</b>* (<i>A-star</i>), un Dijkstra guiado por una estimación de lo que falta, y los planificadores de tareas.</p></div><div class="ml"><b>En la práctica</b><p><b>El despacho de la mañana.</b> Al abrir, el sistema de reparto carga los pedidos pendientes de la noche con <code>heapify</code>, en tiempo lineal; cada preparador que queda libre pide <code>heappop</code>, y los pedidos nuevos entran con <code>heappush</code>. Cuando un cliente paga un envío exprés, su pedido se vuelve más urgente; el sistema inserta una copia con el plazo nuevo y descarta la vieja cuando sale (borrado perezoso). Cada noche, un montículo de 10 elementos elige «Los más vendidos» de la portada, y dos montículos siguen la mediana de los montos del día. Ninguna de esas tareas ordena todo.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una cola de prioridad pide poco: saber cuál es el mínimo, sacarlo y meter elementos nuevos. El montículo binario cumple eso y nada más: un árbol completo, guardado en un arreglo sin punteros, donde cada padre es menor o igual que sus hijos, y por eso el mínimo está en la raíz. Insertar sube el nuevo y extraer hunde el último, a lo sumo <span class="math">\lfloor \log_2 n \rfloor</span> niveles, y un invariante demuestra que el orden queda reparado. Construir de abajo hacia arriba cuesta menos de <span class="math">2n</span> intercambios, porque la mayoría de los nodos están cerca del fondo. Con eso se ordena en el lugar (heapsort), se eligen los <span class="math">k</span> mejores de un flujo con <span class="math">O(k)</span> memoria y se sigue la mediana con dos montículos. Un montículo no ordena todo: mantiene a la vista solo al mínimo, y por eso es tan barato.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Demuestra la corrección de <code>hundir</code>: ¿qué invariante usas y por qué hay que intercambiar con el menor de los hijos?</summary><p>Invariante: la propiedad se cumple en todos los pares salvo quizá entre i y sus hijos, y el padre de i es menor o igual que los hijos de i. Si el menor hijo c es menor que a[i], se intercambian: c queda arriba, menor o igual que su hermano (por ser el menor) y mayor o igual que el padre de i (por la segunda parte del invariante); abajo, el valor viejo de a[i] solo puede romper el orden con los hijos de c, y el nuevo padre (el viejo a[c]) es menor o igual que esos hijos. Si se subiera el mayor, quedaría encima de su hermano menor y se rompería ese par.</p></details><details><summary>En el arreglo [7, 9, 15, 12, 22, 60, 48, 41, 35, 30], ¿quiénes son los hijos de la posición 3 y quién es el padre de la posición 8?</summary><p>Los hijos de 3 están en 7 y 8: 41 y 35. El padre de 8 está en ⌊(8 − 1)/2⌋ = 3: el 12.</p></details><details><summary>¿Es [3, 5, 4, 9, 6, 2] un montículo mínimo? Si no, ¿qué par lo rompe?</summary><p>No. El 2 está en la posición 5, cuyo padre es la posición 2, que guarda un 4: 4 &gt; 2.</p></details><details><summary>¿Por qué construir el montículo de abajo hacia arriba cuesta O(n) y no O(n log n), si cada hundimiento puede costar log n?</summary><p>Porque solo los pocos nodos de arriba pueden bajar log n niveles. La mitad son hojas y no se mueven, un cuarto baja a lo sumo 1 nivel, un octavo a lo sumo 2: la suma de las alturas es menor que 2n.</p></details><details><summary>Tienes un flujo de mil millones de ventas y quieres las 100 más grandes. ¿Qué haces y cuánta memoria usas?</summary><p>Un montículo mínimo de tamaño 100: cada venta se compara con la raíz, el peor de los 100 guardados, y si la supera lo reemplaza. Tiempo O(N log 100) y memoria para 100 elementos.</p></details><details><summary>¿Por qué heapsort casi nunca es el ordenamiento por omisión de las bibliotecas, si tiene O(n log n) garantizado y trabaja en el lugar?</summary><p>Porque salta por el arreglo (de i a 2i + 1) y aprovecha mal la caché, así que en la práctica es más lento que quicksort o Timsort, y además no es estable. Se usa como respaldo, por ejemplo dentro de introsort.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el «heapsort de abajo hacia arriba» (<i>bottom-up heapsort</i>) y cuántas comparaciones ahorra al hundir?<small>Pista: busca «bottom-up heapsort Wegener» y fíjate en cómo baja hasta una hoja antes de comparar con el elemento que se hunde.</small></li><li>La documentación de <code>heapq</code> propone guardar tuplas con un contador. ¿Qué problema resuelve ese contador cuando dos tareas tienen la misma prioridad?<small>Pista: lee la sección «Priority Queue Implementation Notes» de la documentación de Python.</small></li><li>Unir dos montículos binarios cuesta <span class="math">O(n)</span>. ¿Cómo lo hacen en <span class="math">O(\log n)</span> los montículos zurdos (<i>leftist heaps</i>)?<small>Pista: busca «leftist heap Crane 1972» y fíjate en qué distancia guarda cada nodo.</small></li><li>¿Qué es una «cola calendario» (<i>calendar queue</i>) y por qué algunos simuladores de eventos la prefieren a un montículo?<small>Pista: busca «calendar queue Brown 1988».</small></li><li>¿Qué es un montículo de emparejamiento (<i>pairing heap</i>) y por qué se usa en la práctica aunque su análisis sea difícil?</li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/3/library/heapq.html" target="_blank" rel="noopener">heapq: Heap queue algorithm <small>la documentación de Python, con la teoría del montículo y las notas para colas de prioridad, en inglés</small></a><a class="vid" href="https://opendatastructures.org/ods-python/10_Heaps.html" target="_blank" rel="noopener">Open Data Structures: Heaps <small>el capítulo de montículos del libro abierto de Pat Morin, en inglés</small></a><a class="vid" href="https://www.cs.usfca.edu/~galles/visualization/Heap.html" target="_blank" rel="noopener">Heap Visualization <small>el visualizador de montículos de David Galles (Universidad de San Francisco), en inglés</small></a><a class="vid" href="https://dl.acm.org/doi/10.1145/28869.28874" target="_blank" rel="noopener">Fibonacci heaps and their uses in improved network optimization algorithms <small>el artículo de Fredman y Tarjan, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-1"]');
+  const $=id=>raiz.querySelector('#'+id);
+  const NS='http://www.w3.org/2000/svg',MAX=31;
+  const INICIAL=[35,12,48,7,22,60,15,41,9,30];
+  let A=[],cola=[],marca={},pasoAPaso=true,cOp=0,sOp=0,cTot=0,mensaje='';
+  function nf(x){return String(x);}
+  function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
+  function pos(i){const d=Math.floor(Math.log2(i+1)),j=i+1-(1<<d);return {x:(j+0.5)*640/(1<<d),y:28+d*54};}
+  function dibujar(){
+    const svg=$('c7a-svg');svg.innerHTML='';
+    for(let i=1;i<A.length;i++){const p=pos(i),q=pos((i-1)>>1);
+      svg.appendChild(el('line',{x1:q.x,y1:q.y,x2:p.x,y2:p.y,style:'stroke:var(--line);stroke-width:1.6'}));}
+    for(let i=0;i<A.length;i++){const p=pos(i);let f='var(--card)',s='var(--muted)';
+      if(marca[i]==='cmp'){f='var(--accent-soft)';s='var(--accent)';}
+      if(marca[i]==='swp'){f='var(--warm-soft)';s='var(--warm)';}
+      if(marca[i]==='fin'){f='var(--good-soft)';s='var(--good)';}
+      const g=el('g',{});
+      g.appendChild(el('circle',{cx:p.x,cy:p.y,r:16,style:`fill:${f};stroke:${s};stroke-width:2`}));
+      g.appendChild(el('text',{x:p.x,y:p.y+5,'text-anchor':'middle',style:'font:600 14px var(--f-mono);fill:var(--ink)'},nf(A[i])));
+      g.appendChild(el('text',{x:p.x+18,y:p.y-12,style:'font:500 10px var(--f-mono);fill:var(--muted)'},String(i)));
+      svg.appendChild(g);}
+    if(!A.length)svg.appendChild(el('text',{x:320,y:130,'text-anchor':'middle',style:'font:500 14px var(--f-display);fill:var(--muted)'},'Montículo vacío: inserta un pedido'));
+    const arr=$('c7a-arr');arr.innerHTML='';
+    A.forEach((v,i)=>{const c=document.createElement('div');c.className='c7a-cel'+(marca[i]?' '+marca[i]:'');
+      c.innerHTML='<b>'+nf(v)+'</b><small>i='+i+'</small>';arr.appendChild(c);});
+    $('c7a-n').textContent=A.length;$('c7a-h').textContent=A.length?Math.floor(Math.log2(A.length)):'—';
+    $('c7a-c').textContent=cOp;$('c7a-s').textContent=sOp;$('c7a-ct').textContent=cTot;
+    $('c7a-out').innerHTML='<span>'+mensaje+'</span>';
+    const ocupado=cola.length>0;
+    $('c7a-paso').disabled=!ocupado;$('c7a-todo').disabled=!ocupado;
+    $('c7a-ins').disabled=ocupado||A.length>=MAX;$('c7a-azar').disabled=ocupado||A.length>=MAX;$('c7a-ext').disabled=ocupado||!A.length;
+  }
+  /* Cada operación se convierte en una lista de pasos; cada paso es una función que cambia el estado y deja un mensaje. */
+  function planInsertar(v){
+    const pasos=[];
+    pasos.push(()=>{A.push(v);marca={[A.length-1]:'swp'};cOp=0;sOp=0;
+      mensaje=`Se agrega <b>${v}</b> al final del arreglo, en la posición i = ${A.length-1}: la primera hoja libre del árbol. La forma sigue siendo un árbol completo; falta arreglar el orden.`;
+      if(A.length===1){mensaje+=' Es el único elemento: ya es un montículo.';marca={0:'fin'};}
+      else cola.unshift(...subir(A.length-1));});
+    return pasos;
+  }
+  function subir(i0){
+    /* Genera los pasos de subir desde i0. Se generan perezosamente: cada paso decide el siguiente. */
+    const pasos=[];
+    function paso(i){return ()=>{
+      const p=(i-1)>>1;cOp++;cTot++;marca={[i]:'cmp',[p]:'cmp'};
+      if(A[i]<A[p]){mensaje=`Subir: se compara ${A[i]} (i = ${i}) con su padre ${A[p]} (i = ⌊(${i} − 1)/2⌋ = ${p}). ${A[i]} &lt; ${A[p]}: <b>se intercambian</b>.`;
+        cola.unshift(()=>{[A[i],A[p]]=[A[p],A[i]];sOp++;marca={[i]:'swp',[p]:'swp'};
+          mensaje=`Intercambio: ${A[p]} sube a la posición ${p}.`;
+          if(p>0)cola.unshift(paso(p));else cola.unshift(fin(`${A[0]} llegó a la raíz: es el nuevo más urgente.`));});}
+      else{mensaje=`Subir: se compara ${A[i]} (i = ${i}) con su padre ${A[p]} (i = ${p}). ${A[i]} ≥ ${A[p]}: <b>se detiene</b>. El orden del montículo se cumple en todo el árbol.`;
+        cola.unshift(fin(`Inserción terminada.`));}
+    };}
+    pasos.push(paso(i0));return pasos;
+  }
+  function fin(txt){return ()=>{marca={};mensaje=`<span class="ok">${txt}</span> Esta operación costó ${cOp} comparaciones y ${sOp} intercambios; la altura es ${Math.floor(Math.log2(Math.max(1,A.length)))}.`;};}
+  function planExtraer(){
+    const pasos=[];
+    pasos.push(()=>{cOp=0;sOp=0;const m=A[0];marca={0:'fin'};
+      mensaje=`El más urgente está siempre en la raíz, i = 0: <b>${m}</b> minutos. Se lo saca, y el último elemento del arreglo ocupa su lugar.`;
+      cola.unshift(()=>{const ult=A.pop();if(A.length){A[0]=ult;marca={0:'swp'};
+          mensaje=`El último (${ult}) pasa a la raíz. La forma sigue completa, pero ${ult} puede ser mayor que sus hijos: hay que <b>hundirlo</b>.`;
+          cola.unshift(hundir(0));}
+        else{marca={};mensaje='El montículo quedó vacío.';}});});
+    return pasos;
+  }
+  function hundir(i){return ()=>{
+    const l=2*i+1,r=2*i+2,n=A.length;
+    if(l>=n){cola.unshift(fin(`${A[i]} llegó a una hoja (i = ${i}): no tiene hijos con quién compararse.`));mensaje=`${A[i]} en i = ${i} no tiene hijos.`;marca={[i]:'cmp'};return;}
+    let h=l;marca={[i]:'cmp',[l]:'cmp'};
+    if(r<n){cOp++;cTot++;marca[r]='cmp';if(A[r]<A[l])h=r;}
+    cOp++;cTot++;
+    const hijos=r<n?`sus hijos ${A[l]} (i = ${l}) y ${A[r]} (i = ${r}); el menor es ${A[h]}`:`su único hijo ${A[l]} (i = ${l})`;
+    if(A[h]<A[i]){mensaje=`Hundir: ${A[i]} (i = ${i}) frente a ${hijos}. ${A[h]} &lt; ${A[i]}: <b>se intercambian</b>.`;
+      cola.unshift(()=>{[A[i],A[h]]=[A[h],A[i]];sOp++;marca={[i]:'swp',[h]:'swp'};mensaje=`Intercambio: ${A[i]} sube a i = ${i} y ${A[h]} baja a i = ${h}.`;cola.unshift(hundir(h));});}
+    else{mensaje=`Hundir: ${A[i]} (i = ${i}) frente a ${hijos}. ${A[i]} ≤ ${A[h]}: <b>se detiene</b>.`;cola.unshift(fin('Extracción terminada.'));}
+  };}
+  function avanzar(){if(cola.length){const f=cola.shift();f();}dibujar();}
+  function terminar(){let g=0;while(cola.length&&g++<500){cola.shift()();}dibujar();}
+  function lanzar(pasos){cola=pasos.concat(cola);if(pasoAPaso)avanzar();else terminar();}
+  function insertar(v){if(cola.length||A.length>=MAX)return;v=Math.max(1,Math.min(99,Math.round(v)||1));lanzar(planInsertar(v));}
+  $('c7a-ins').addEventListener('click',()=>insertar(parseFloat($('c7a-val').value)));
+  $('c7a-val').addEventListener('keydown',e=>{if(e.key==='Enter')insertar(parseFloat($('c7a-val').value));});
+  $('c7a-azar').addEventListener('click',()=>insertar(1+Math.floor(Math.random()*99)));
+  $('c7a-ext').addEventListener('click',()=>{if(!cola.length&&A.length)lanzar(planExtraer());});
+  $('c7a-paso').addEventListener('click',avanzar);
+  $('c7a-todo').addEventListener('click',terminar);
+  $('c7a-auto').addEventListener('click',e=>{pasoAPaso=!pasoAPaso;e.currentTarget.textContent='Paso a paso: '+(pasoAPaso?'sí':'no');e.currentTarget.setAttribute('aria-pressed',String(!pasoAPaso));});
+  function reiniciar(){A=[];cola=[];marca={};cTot=0;
+    for(const v of INICIAL){planInsertar(v).forEach(f=>cola.push(f));terminar();}
+    cOp=0;sOp=0;cTot=0;marca={};
+    mensaje='Diez pedidos ya están en el montículo. El más urgente (menos minutos para su plazo) está en la raíz. Inserta uno con <b>9</b> minutos y avanza con «Siguiente paso».';dibujar();}
+  $('c7a-reset').addEventListener('click',reiniciar);
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-2"]');
+  const $=id=>raiz.querySelector('#'+id);
+  const NS='http://www.w3.org/2000/svg';
+  const miles=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
+  /* Azar con semilla, para que la misma n dé siempre los mismos datos. */
+  function rnd(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function datos(n,orden){const a=Array.from({length:n},(_,i)=>i+1);
+    if(orden==='dec')a.reverse();
+    else if(orden==='azar'){const r=rnd(1000+n);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+    return a.map(x=>x*3);}
+  function hundir(A,i,n,reg){let s=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<n&&A[l]<A[m])m=l;if(r<n&&A[r]<A[m])m=r;if(m===i)return s;[A[i],A[m]]=[A[m],A[i]];if(reg)reg.push(m);s++;i=m;}}
+  function subir(A,i,reg){let s=0;while(i>0){const p=(i-1)>>1;if(A[p]<=A[i])break;[A[i],A[p]]=[A[p],A[i]];if(reg)reg.push(p);s++;i=p;}return s;}
+  function contarAbajo(a){const A=a.slice();let s=0;for(let i=(A.length>>1)-1;i>=0;i--)s+=hundir(A,i,A.length);return s;}
+  function contarUno(a){const A=[];let s=0;for(const x of a){A.push(x);s+=subir(A,A.length-1);}return s;}
+  let A=[],n=15,orden='dec',metodo='abajo',k=0,swA=0,swU=0,marca={},msg='',hecho=false,limite=0;
+  function pos(i){const d=Math.floor(Math.log2(i+1)),j=i+1-(1<<d);return {x:(j+0.5)*640/(1<<d),y:30+d*62};}
+  function dibujar(){
+    const svg=$('c7b-svg');svg.innerHTML='';
+    const vis=metodo==='abajo'?A.length:limite;
+    for(let i=1;i<vis;i++){const p=pos(i),q=pos((i-1)>>1);svg.appendChild(el('line',{x1:q.x,y1:q.y,x2:p.x,y2:p.y,style:'stroke:var(--line);stroke-width:1.6'}));}
+    for(let i=0;i<vis;i++){const p=pos(i);let f='var(--card)',s='var(--muted)';
+      if(marca[i]==='act'){f='var(--accent-soft)';s='var(--accent)';}
+      else if(marca[i]==='cam'){f='var(--warm-soft)';s='var(--warm)';}
+      else if(marca[i]==='ok'){f='var(--good-soft)';s='var(--good)';}
+      svg.appendChild(el('circle',{cx:p.x,cy:p.y,r:15,style:`fill:${f};stroke:${s};stroke-width:2`}));
+      svg.appendChild(el('text',{x:p.x,y:p.y+5,'text-anchor':'middle',style:'font:600 13px var(--f-mono);fill:var(--ink)'},String(A[i])));}
+    if(metodo==='uno'&&limite<A.length){svg.appendChild(el('text',{x:620,y:290,'text-anchor':'end',style:'font:500 12px var(--f-display);fill:var(--muted)'},`faltan por insertar: ${A.slice(limite).join(', ')}`.slice(0,90)));}
+    $('c7b-ia').textContent=swA;$('c7b-iu').textContent=swU;
+    $('c7b-cota').textContent=2*n;$('c7b-nlog').textContent=Math.round(n*Math.log2(n));
+    $('c7b-out').innerHTML='<span>'+msg+'</span>';
+    $('c7b-paso').disabled=hecho;$('c7b-todo').disabled=hecho;
+  }
+  function verdes(){/* los subárboles que ya son montículos */const m={};
+    if(metodo==='abajo'){for(let i=0;i<A.length;i++){if(i>k)m[i]='ok';}}else{for(let i=0;i<limite;i++)m[i]='ok';}return m;}
+  function reset(){n=+$('c7b-n').value;$('c7b-n-o').textContent=n;orden=$('c7b-orden').value;metodo=$('c7b-metodo').value;
+    const d=datos(n,orden);A=d.slice();swA=0;swU=0;hecho=false;
+    if(metodo==='abajo'){k=(n>>1);/* el próximo nodo a hundir es k−1 */
+      marca={};for(let i=k;i<n;i++)marca[i]='ok';
+      $('c7b-tit').textContent='De abajo hacia arriba: el arreglo, tal como llegó, dibujado como árbol';
+      msg=`Los ${n-k} nodos de la mitad derecha del arreglo (i ≥ ${k}) son hojas: cada uno ya es un montículo de un elemento (verde). Se hunde cada nodo interno, desde i = ${k-1} hasta la raíz.`;}
+    else{limite=0;A=d.slice();marca={};
+      $('c7b-tit').textContent='Uno por uno: el montículo crece de a un elemento';
+      msg='El montículo empieza vacío. Cada paso inserta el siguiente dato al final y lo sube.';}
+    k=metodo==='abajo'?k:0;
+    /* los contadores muestran siempre el total del otro método, para comparar */
+    if(metodo==='abajo')swU=contarUno(d);else swA=contarAbajo(d);
+    dibujar();graf();}
+  function paso(){
+    if(hecho)return;
+    if(metodo==='abajo'){
+      if(k===0){hecho=true;return;}
+      k--;const reg=[];const v=A[k];const s=hundir(A,k,A.length,reg);swA+=s;
+      marca=verdes();marca[k]='act';reg.forEach(i=>marca[i]='cam');
+      msg=`Se hunde el nodo i = ${k} (valor ${v}): ${s? `bajó ${s} nivel${s>1?'es':''}, con ${s} intercambio${s>1?'s':''}`:'ya era menor que sus hijos, sin intercambios'}. Su altura es ${Math.floor(Math.log2((A.length)/(k+1)))} como máximo.`;
+      if(k===0){hecho=true;marca=verdes();marca[0]='ok';msg+=` <span class="ok">Montículo listo: ${swA} intercambios, menos que 2n = ${2*n}.</span>`;}
+    }else{
+      if(limite>=A.length){hecho=true;return;}
+      const reg=[];const v=A[limite];const s=subir(A,limite,reg);swU+=s;limite++;
+      marca=verdes();reg.forEach(i=>marca[i]='cam');marca[reg.length?reg[reg.length-1]:limite-1]='act';
+      msg=`Se inserta ${v} en i = ${limite-1} y sube ${s} nivel${s===1?'':'es'}.`;
+      if(limite>=A.length){hecho=true;msg+=` <span class="ok">Montículo listo: ${swU} intercambios.</span> Con datos de mayor a menor, cada dato nuevo sube hasta la raíz.`;}
+    }
+    dibujar();
+  }
+  function todo(){let g=0;while(!hecho&&g++<100)paso();}
+  function graf(){
+    const svg=$('c7b-g');svg.innerHTML='';
+    const N=1023,xs=[],ya=[],yu=[];
+    for(let m=1;m<=N;m+=(m<64?1:8)){const d=datos(m,orden);xs.push(m);ya.push(contarAbajo(d));yu.push(contarUno(d));}
+    const ymax=Math.max(2*N,...yu)*1.05;
+    const X=m=>50+m/N*570,Y=v=>230-v/ymax*210;
+    svg.appendChild(el('line',{x1:50,y1:230,x2:625,y2:230,style:'stroke:var(--muted)'}));
+    svg.appendChild(el('line',{x1:50,y1:20,x2:50,y2:230,style:'stroke:var(--muted)'}));
+    const paso=ymax>8000?2000:ymax>4000?1000:500;
+    for(let v=paso;v<ymax;v+=paso){svg.appendChild(el('line',{x1:50,y1:Y(v),x2:625,y2:Y(v),style:'stroke:var(--grid)'}));
+      svg.appendChild(el('text',{x:44,y:Y(v)+4,'text-anchor':'end',style:'font:500 11px var(--f-mono);fill:var(--muted)'},miles(v)));}
+    for(const m of [256,512,768,1023]){svg.appendChild(el('text',{x:m===N?X(m)+4:X(m),y:248,'text-anchor':m===N?'end':'middle',style:'font:500 11px var(--f-mono);fill:var(--muted)'},'n = '+miles(m)));}
+    const linea=(ys,c,dash)=>{let d='';xs.forEach((m,i)=>d+=(i?'L':'M')+X(m).toFixed(1)+' '+Y(ys[i]).toFixed(1));svg.appendChild(el('path',{d,style:`fill:none;stroke:${c};stroke-width:2.2${dash?';stroke-dasharray:5 4':''}`}));};
+    linea(xs.map(m=>2*m),'var(--muted)',true);linea(yu,'var(--warm)');linea(ya,'var(--good)');
+    svg.appendChild(el('line',{x1:X(n),y1:20,x2:X(n),y2:230,style:'stroke:var(--accent);stroke-dasharray:2 3'}));
+  }
+  $('c7b-n').addEventListener('input',reset);$('c7b-orden').addEventListener('change',reset);$('c7b-metodo').addEventListener('change',reset);
+  $('c7b-paso').addEventListener('click',paso);$('c7b-todo').addEventListener('click',todo);$('c7b-reset').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

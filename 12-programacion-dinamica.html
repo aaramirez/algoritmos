@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programación dinámica · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="programacion-dinamica">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 14</span><h1>Programación dinámica</h1><p class="lede">Fibonacci calculado a la ingenua hace 2,7 millones de llamadas para un número que se obtiene en 31 sumas. La diferencia es una sola idea: no resolver dos veces el mismo subproblema. Este capítulo la convierte en método, con la mochila del presupuesto de publicidad de la tienda, el corrector del buscador y las demostraciones de que cada recurrencia es correcta.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Fibonacci ingenuo frente a memoizado: el árbol que se poda</h2><div class="prose"><p>Los números de Fibonacci son la sucesión 0, 1, 1, 2, 3, 5, 8, 13…, donde cada uno es la suma de los dos anteriores: <span class="math">F_0 = 0</span>, <span class="math">F_1 = 1</span> y <span class="math">F_n = F_{n-1} + F_{n-2}</span>. La definición ya es un programa recursivo, y se traduce al pie de la letra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def fib(n):</span>
+<span class="ln">    if n &lt; 2:</span>
+<span class="ln">        return n</span>
+<span class="ln">    return fib(n - 1) + fib(n - 2)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es correcto y es desastroso. Para calcular <code>fib(30)</code>, que vale 832.040, este programa hace <b>2.692.537 llamadas</b>. La razón se ve en el árbol de llamadas: <code>fib(30)</code> llama a <code>fib(29)</code> y a <code>fib(28)</code>; <code>fib(29)</code> vuelve a llamar a <code>fib(28)</code>, que se calcula entero otra vez, y así hacia abajo. <code>fib(2)</code> se calcula 514.229 veces.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que en la tienda alguien pregunta cuántos pedidos hubo en octubre, y para responder sumas a mano los de cada día. Al rato preguntan por octubre y noviembre, y vuelves a sumar octubre desde el primer día. Lo sensato es anotar el total de octubre en una libreta la primera vez y consultarla después. Eso es todo lo que hace la programación dinámica: una libreta de respuestas ya calculadas.</p></div><div class="enunciado enunciado-teorema" id="c12-llamadas"><p class="enunciado-t"><b>Teorema 12.1</b> <span class="nombre">(llamadas de Fibonacci ingenuo)</span></p><p>Sea <span class="math">C(n)</span> el número de llamadas que hace <code>fib(n)</code>, contando la primera. Entonces <span class="math">C(n) = 2F_{n+1} - 1</span> para todo <span class="math">n \ge 0</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-llamadas">Teorema 12.1</a></summary><p>Por inducción fuerte. Para <span class="math">n = 0</span> y <span class="math">n = 1</span> hay una sola llamada, y <span class="math">2F_1 - 1 = 2F_2 - 1 = 1</span>. Para <span class="math">n \ge 2</span>, la llamada <code>fib(n)</code> hace ella misma una llamada y desata las de <code>fib(n-1)</code> y <code>fib(n-2)</code>:</p><div class="math-display">C(n) = 1 + C(n-1) + C(n-2) = 1 + (2F_n - 1) + (2F_{n-1} - 1) = 2(F_n + F_{n-1}) - 1 = 2F_{n+1} - 1.</div><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Como <span class="math">F_n</span> crece como <span class="math">\varphi^n/\sqrt5</span>, con <span class="math">\varphi = (1+\sqrt5)/2 \approx 1{,}618</span> (la fórmula de Binet de <a href="https://aaramirez.github.io/matematicas-discretas/04-recurrencias.html" target="_blank" rel="noopener">Matemáticas discretas</a>), el costo es <span class="math">\Theta(\varphi^n)</span>: exponencial. Cada vez que <span class="math">n</span> sube en 1, el trabajo se multiplica por 1,6.</p><p>El arreglo cabe en dos líneas. Antes de calcular, se mira si la respuesta ya está guardada; después de calcular, se guarda:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">memo = {}</span>
+<span class="ln">def fib(n):</span>
+<span class="ln">    if n &lt; 2:</span>
+<span class="ln">        return n</span>
+<span class="ln">    if n not in memo:</span>
+<span class="ln">        memo[n] = fib(n - 1) + fib(n - 2)</span>
+<span class="ln">    return memo[n]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa técnica se llama <b>memoización</b> (<i>memoization</i>): recordar el resultado de una llamada para no repetirla. La palabra viene de <i>memo</i>, nota, y la acuñó Donald Michie en 1968. Ahora <code>fib(30)</code> hace <b>59 llamadas</b>: 31 que calculan algo (de <code>fib(0)</code> a <code>fib(30)</code>, una vez cada una) y 28 que vuelven de inmediato: 27 encuentran la respuesta en la libreta y una es <code>fib(1)</code>, un caso base que se pide dos veces. El árbol de 2,7 millones de nodos se poda hasta quedar en una espina con una hoja a cada lado.</p></div><figure class="fig fig-esquema" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 800 376" style="min-width:640px" role="img" aria-label="Árbol de llamadas de fib(5): la versión ingenua hace 15 llamadas y repite F(3) dos veces y F(2) tres veces; la memoizada hace 9 llamadas porque las de la derecha leen la respuesta guardada">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">SIN LIBRETA: 15 LLAMADAS</text>
+<text x="470" y="24" class="t t-xs t-b t-m" text-anchor="start">CON LIBRETA: 9 LLAMADAS</text>
+<line x1="274.1" y1="52" x2="168.9" y2="110" class="ln"/>
+<line x1="274.1" y1="52" x2="379.3" y2="110" class="ln"/>
+<line x1="168.9" y1="110" x2="107.9" y2="168" class="ln"/>
+<line x1="168.9" y1="110" x2="230.0" y2="168" class="ln"/>
+<line x1="107.9" y1="168" x2="67.1" y2="226" class="ln"/>
+<line x1="107.9" y1="168" x2="148.6" y2="226" class="ln"/>
+<line x1="67.1" y1="226" x2="40.0" y2="284" class="ln"/>
+<line x1="67.1" y1="226" x2="94.3" y2="284" class="ln"/>
+<line x1="230.0" y1="168" x2="202.9" y2="226" class="ln"/>
+<line x1="230.0" y1="168" x2="257.1" y2="226" class="ln"/>
+<line x1="379.3" y1="110" x2="338.6" y2="168" class="ln"/>
+<line x1="379.3" y1="110" x2="420.0" y2="168" class="ln"/>
+<line x1="338.6" y1="168" x2="311.4" y2="226" class="ln"/>
+<line x1="338.6" y1="168" x2="365.7" y2="226" class="ln"/>
+<rect x="253.1" y="40" width="42" height="24" rx="12" class="caja"/>
+<text x="274.1" y="56" class="t t-s t-b" text-anchor="middle">F(5)</text>
+<rect x="147.9" y="98" width="42" height="24" rx="12" class="caja"/>
+<text x="168.9" y="114" class="t t-s t-b" text-anchor="middle">F(4)</text>
+<rect x="86.9" y="156" width="42" height="24" rx="12" class="c-tra"/>
+<text x="107.9" y="172" class="t t-s t-b" text-anchor="middle">F(3)</text>
+<rect x="46.1" y="214" width="42" height="24" rx="12" class="c-apl"/>
+<text x="67.1" y="230" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<rect x="19.0" y="272" width="42" height="24" rx="12" class="caja"/>
+<text x="40.0" y="288" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="73.3" y="272" width="42" height="24" rx="12" class="caja"/>
+<text x="94.3" y="288" class="t t-s t-b" text-anchor="middle">F(0)</text>
+<rect x="127.6" y="214" width="42" height="24" rx="12" class="caja"/>
+<text x="148.6" y="230" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="209.0" y="156" width="42" height="24" rx="12" class="c-apl"/>
+<text x="230.0" y="172" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<rect x="181.9" y="214" width="42" height="24" rx="12" class="caja"/>
+<text x="202.9" y="230" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="236.1" y="214" width="42" height="24" rx="12" class="caja"/>
+<text x="257.1" y="230" class="t t-s t-b" text-anchor="middle">F(0)</text>
+<rect x="358.3" y="98" width="42" height="24" rx="12" class="c-tra"/>
+<text x="379.3" y="114" class="t t-s t-b" text-anchor="middle">F(3)</text>
+<rect x="317.6" y="156" width="42" height="24" rx="12" class="c-apl"/>
+<text x="338.6" y="172" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<rect x="290.4" y="214" width="42" height="24" rx="12" class="caja"/>
+<text x="311.4" y="230" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="344.7" y="214" width="42" height="24" rx="12" class="caja"/>
+<text x="365.7" y="230" class="t t-s t-b" text-anchor="middle">F(0)</text>
+<rect x="399.0" y="156" width="42" height="24" rx="12" class="caja"/>
+<text x="420.0" y="172" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<line x1="653.1" y1="52" x2="606.2" y2="110" class="ln"/>
+<line x1="653.1" y1="52" x2="700.0" y2="110" class="ln"/>
+<line x1="606.2" y1="110" x2="562.5" y2="168" class="ln"/>
+<line x1="606.2" y1="110" x2="650.0" y2="168" class="ln"/>
+<line x1="562.5" y1="168" x2="525.0" y2="226" class="ln"/>
+<line x1="562.5" y1="168" x2="600.0" y2="226" class="ln"/>
+<line x1="525.0" y1="226" x2="500.0" y2="284" class="ln"/>
+<line x1="525.0" y1="226" x2="550.0" y2="284" class="ln"/>
+<rect x="632.1" y="40" width="42" height="24" rx="12" class="c-red"/>
+<text x="653.1" y="56" class="t t-s t-b" text-anchor="middle">F(5)</text>
+<rect x="585.2" y="98" width="42" height="24" rx="12" class="c-red"/>
+<text x="606.2" y="114" class="t t-s t-b" text-anchor="middle">F(4)</text>
+<rect x="541.5" y="156" width="42" height="24" rx="12" class="c-red"/>
+<text x="562.5" y="172" class="t t-s t-b" text-anchor="middle">F(3)</text>
+<rect x="504.0" y="214" width="42" height="24" rx="12" class="c-red"/>
+<text x="525.0" y="230" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<rect x="479.0" y="272" width="42" height="24" rx="12" class="c-red"/>
+<text x="500.0" y="288" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="529.0" y="272" width="42" height="24" rx="12" class="c-red"/>
+<text x="550.0" y="288" class="t t-s t-b" text-anchor="middle">F(0)</text>
+<rect x="579.0" y="214" width="42" height="24" rx="12" class="c-red"/>
+<text x="600.0" y="230" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<rect x="629.0" y="156" width="42" height="24" rx="12" class="c-enl"/>
+<text x="650.0" y="172" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<rect x="679.0" y="98" width="42" height="24" rx="12" class="c-enl"/>
+<text x="700.0" y="114" class="t t-s t-b" text-anchor="middle">F(3)</text>
+<line x1="450" y1="36" x2="450" y2="300" class="ln ln-d"/>
+<rect x="20" y="319" width="30" height="16" rx="8" class="c-tra"/><text x="58" y="332" class="t t-s" text-anchor="start">F(3), calculado 2 veces</text>
+<rect x="210" y="319" width="30" height="16" rx="8" class="c-apl"/><text x="248" y="332" class="t t-s" text-anchor="start">F(2), calculado 3 veces</text>
+<rect x="470" y="319" width="30" height="16" rx="8" class="c-red"/><text x="508" y="332" class="t t-s" text-anchor="start">se calcula (una vez)</text>
+<rect x="640" y="319" width="30" height="16" rx="8" class="c-enl"/><text x="678" y="332" class="t t-s" text-anchor="start">leída de la libreta</text>
+<text x="20" y="362" class="t t-s t-m" text-anchor="start">Con n = 30: 2.692.537 llamadas sin libreta; 59 con libreta (31 cálculos y 28 que vuelven de inmediato).</text>
+</svg></div><figcaption><b>El árbol de llamadas de fib(5), sin y con libreta.</b> A la izquierda, la versión ingenua: 15 llamadas, y los subárboles repetidos tienen el mismo color (fib(3) aparece dos veces y fib(2), tres). A la derecha, la memoizada: cada valor se calcula una sola vez por la rama izquierda, y las llamadas de la derecha (en verde) encuentran la respuesta guardada y no bajan más. Quedan 9 llamadas. Con n = 30 la diferencia es de 2.692.537 a 59.</figcaption></figure><div class="lab" id="12-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Memoización: el árbol de llamadas de Fibonacci con y sin caché, con el contador de llamadas</h3></div><p class="hint">Elige n y pulsa «Reproducir» para ver el árbol crecer llamada por llamada. Cambia a «Con caché» y repite: las hojas verdes son respuestas leídas de la libreta. Sube n hasta 30: el árbol solo se dibuja hasta n = 8, pero el contador sigue. ¿Cuánto crece el número de llamadas cuando n sube en 1, con y sin caché?</p><style>
+[id="12-lab-3"] .c12l3-lienzo{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="12-lab-3"] .c12l3-lienzo svg{display:block;height:auto}
+[id="12-lab-3"] .c12l3-nada{padding:18px;color:var(--muted);font:500 .92rem var(--f-display)}
+[id="12-lab-3"] .c12l3-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="12-lab-3"] .c12l3-ley i{display:inline-block;width:16px;height:12px;border-radius:6px;vertical-align:-1px;margin-right:5px}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="c12l3-n">n</label><input type="range" id="c12l3-n" min="1" max="30" step="1" value="5"><output id="c12l3-no">5</output></div>
+</div>
+<div class="btns" role="group" aria-label="Con o sin caché">
+  <button type="button" id="c12l3-sin" aria-pressed="true">Sin caché</button>
+  <button type="button" id="c12l3-con" aria-pressed="false">Con caché</button>
+</div>
+<div class="btns">
+  <button type="button" id="c12l3-paso">Una llamada</button>
+  <button type="button" id="c12l3-play" class="primary">Reproducir</button>
+  <button type="button" id="c12l3-todo">Mostrar todo</button>
+</div>
+<div class="c12l3-lienzo" id="c12l3-lz"></div>
+<div class="c12l3-ley"><span><i style="background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)"></i>llamada en curso</span><span><i style="background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)"></i>calcula</span><span><i style="background:var(--good-soft);box-shadow:inset 0 0 0 1.5px var(--good)"></i>leída de la caché</span><span><i style="background:var(--c-tra-s);box-shadow:inset 0 0 0 1.5px var(--c-tra)"></i>repetida (sin caché)</span></div>
+<div class="readout texto" id="c12l3-out" aria-live="polite"></div></div><div class="prose"><p>En Python no hace falta escribir el diccionario: el decorador <code>functools.cache</code> (desde Python 3.9; antes, <code>functools.lru_cache</code>) memoiza cualquier función cuyos argumentos se puedan usar como llave de un diccionario.</p></div></section>
+<section><h2>Los dos ingredientes: subestructura óptima y subproblemas superpuestos</h2><div class="prose"><p>La <b>programación dinámica</b> (<i>dynamic programming</i>) es el método que generaliza la libreta de Fibonacci. El nombre lo puso Richard Bellman a comienzos de los años cincuenta, en la corporación RAND: «programación» en el sentido de planificar (como en «programar la producción») y «dinámica» porque sonaba bien y no asustaba a un secretario de Defensa que desconfiaba de la «investigación matemática». No tiene que ver con programar computadoras.</p><p>Un problema se puede resolver con programación dinámica cuando tiene dos propiedades.</p></div><div class="enunciado enunciado-definicion" id="c12-subestructura"><p class="enunciado-t"><b>Definición 12.2</b> <span class="nombre">(subestructura óptima)</span></p><p>Un problema de optimización tiene <b>subestructura óptima</b> (<i>optimal substructure</i>) si toda solución óptima del problema está formada por soluciones óptimas de subproblemas más pequeños del mismo tipo.</p></div><div class="enunciado enunciado-definicion" id="c12-superpuestos"><p class="enunciado-t"><b>Definición 12.3</b> <span class="nombre">(subproblemas superpuestos)</span></p><p>Un algoritmo recursivo tiene <b>subproblemas superpuestos</b> (<i>overlapping subproblems</i>) si, durante su ejecución, el mismo subproblema aparece muchas veces. Dicho de otro modo: el número de subproblemas <b>distintos</b> es pequeño (polinomial) aunque el árbol de llamadas sea enorme.</p></div><div class="prose"><p>La primera propiedad permite escribir una <b>recurrencia</b> (<i>recurrence</i>): una fórmula que da la respuesta de un problema a partir de las respuestas de sus subproblemas. La segunda hace que valga la pena guardar esas respuestas. Si falta la segunda, guardar no ahorra nada: es divide y vencerás, como mergesort en el capítulo 2, donde las dos mitades no comparten nada.</p><p>La técnica de demostración que se repite en todo el capítulo es el argumento de <b>cortar y pegar</b> (<i>cut and paste</i>). Supón que una solución óptima usa, para un subproblema, una solución que no es óptima. Córtala y pega en su lugar una mejor: la solución completa mejora, lo que contradice que fuera óptima. En cada problema hay que comprobar que el pegado sea legal: que la pieza nueva no choque con el resto de la solución.</p><p>Esa comprobación no es un trámite. El camino <b>más corto</b> entre dos barrios de Ciudad Ejemplo tiene subestructura óptima: si el camino mínimo de Puerto a Los Cedros pasa por El Prado, su tramo de Puerto a El Prado es un camino mínimo (es la relajación del capítulo 9). El camino simple <b>más largo</b>, el que no repite barrios, no la tiene: el tramo más largo de Puerto a El Prado puede pasar por Los Cedros, y entonces no se puede pegar con un tramo de El Prado a Los Cedros sin repetir un barrio. Los subproblemas no son independientes, y para el camino simple más largo no se conoce ningún algoritmo eficiente: es de la familia del capítulo 14.</p></div><figure class="fig fig-esquema" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:640px" role="img" aria-label="Grafo de subproblemas de Fibonacci con seis nodos, de F(0) a F(5), y los dos órdenes para recorrerlo: de arriba hacia abajo, desde F(5) por demanda, y de abajo hacia arriba, llenando la tabla desde F(0)">
+<defs><marker id="c12d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c12d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c12d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL GRAFO DE SUBPROBLEMAS DE FIBONACCI: 6 NODOS, CADA UNO APUNTA A LOS QUE NECESITA</text>
+<circle cx="90" cy="90" r="24" class="caja"/><text x="90" y="95" class="t t-b" text-anchor="middle">F(0)</text>
+<circle cx="210" cy="90" r="24" class="caja"/><text x="210" y="95" class="t t-b" text-anchor="middle">F(1)</text>
+<circle cx="330" cy="90" r="24" class="caja"/><text x="330" y="95" class="t t-b" text-anchor="middle">F(2)</text>
+<circle cx="450" cy="90" r="24" class="caja"/><text x="450" y="95" class="t t-b" text-anchor="middle">F(3)</text>
+<circle cx="570" cy="90" r="24" class="caja"/><text x="570" y="95" class="t t-b" text-anchor="middle">F(4)</text>
+<circle cx="690" cy="90" r="24" class="caja"/><text x="690" y="95" class="t t-b" text-anchor="middle">F(5)</text>
+<line x1="305" y1="90" x2="237" y2="90" class="ln" marker-end="url(#c12d2-m)"/>
+<path d="M320 67 Q210.0 15 102 66" class="ln" marker-end="url(#c12d2-m)"/>
+<line x1="425" y1="90" x2="357" y2="90" class="ln" marker-end="url(#c12d2-m)"/>
+<path d="M440 67 Q330.0 15 222 66" class="ln" marker-end="url(#c12d2-m)"/>
+<line x1="545" y1="90" x2="477" y2="90" class="ln" marker-end="url(#c12d2-m)"/>
+<path d="M560 67 Q450.0 15 342 66" class="ln" marker-end="url(#c12d2-m)"/>
+<line x1="665" y1="90" x2="597" y2="90" class="ln" marker-end="url(#c12d2-m)"/>
+<path d="M680 67 Q570.0 15 462 66" class="ln" marker-end="url(#c12d2-m)"/>
+<text x="400" y="150" class="t t-s t-m" text-anchor="middle">Las flechas dicen «depende de»: F(5) necesita a F(4) y a F(3).</text>
+<text x="20" y="200" class="t t-xs t-b k-red" text-anchor="start">DE ARRIBA HACIA ABAJO (RECURSIÓN CON LIBRETA)</text>
+<rect x="52" y="214" width="76" height="30" rx="6" class="c-red"/><text x="90" y="234" class="t t-s t-b" text-anchor="middle">F(5)</text>
+<line x1="130" y1="229" x2="168" y2="229" class="ln s-red" marker-end="url(#c12d2-a)"/>
+<rect x="172" y="214" width="76" height="30" rx="6" class="c-red"/><text x="210" y="234" class="t t-s t-b" text-anchor="middle">F(4)</text>
+<line x1="250" y1="229" x2="288" y2="229" class="ln s-red" marker-end="url(#c12d2-a)"/>
+<rect x="292" y="214" width="76" height="30" rx="6" class="c-red"/><text x="330" y="234" class="t t-s t-b" text-anchor="middle">F(3)</text>
+<line x1="370" y1="229" x2="408" y2="229" class="ln s-red" marker-end="url(#c12d2-a)"/>
+<rect x="412" y="214" width="76" height="30" rx="6" class="c-red"/><text x="450" y="234" class="t t-s t-b" text-anchor="middle">F(2)</text>
+<line x1="490" y1="229" x2="528" y2="229" class="ln s-red" marker-end="url(#c12d2-a)"/>
+<rect x="532" y="214" width="76" height="30" rx="6" class="c-red"/><text x="570" y="234" class="t t-s t-b" text-anchor="middle">F(1)</text>
+<line x1="610" y1="229" x2="648" y2="229" class="ln s-red" marker-end="url(#c12d2-a)"/>
+<rect x="652" y="214" width="76" height="30" rx="6" class="c-red"/><text x="690" y="234" class="t t-s t-b" text-anchor="middle">F(0)</text>
+<text x="20" y="266" class="t t-s" text-anchor="start">Empieza por lo que se pide y baja por demanda; los valores se guardan al volver: F(1), F(2), …, F(5).</text>
+<text x="20" y="300" class="t t-xs t-b" text-anchor="start" style="fill:var(--good)">DE ABAJO HACIA ARRIBA (TABLA EN ORDEN TOPOLÓGICO)</text>
+<rect x="52" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="90" y="334" class="t t-s t-b" text-anchor="middle">F(0) = 0</text>
+<line x1="130" y1="329" x2="168" y2="329" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#c12d2-g)"/>
+<rect x="172" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="210" y="334" class="t t-s t-b" text-anchor="middle">F(1) = 1</text>
+<line x1="250" y1="329" x2="288" y2="329" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#c12d2-g)"/>
+<rect x="292" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="330" y="334" class="t t-s t-b" text-anchor="middle">F(2) = 1</text>
+<line x1="370" y1="329" x2="408" y2="329" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#c12d2-g)"/>
+<rect x="412" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="450" y="334" class="t t-s t-b" text-anchor="middle">F(3) = 2</text>
+<line x1="490" y1="329" x2="528" y2="329" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#c12d2-g)"/>
+<rect x="532" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="570" y="334" class="t t-s t-b" text-anchor="middle">F(4) = 3</text>
+<line x1="610" y1="329" x2="648" y2="329" style="stroke:var(--good);stroke-width:1.4" marker-end="url(#c12d2-g)"/>
+<rect x="652" y="314" width="76" height="30" rx="6" style="fill:var(--good-soft);stroke:var(--good)"/><text x="690" y="334" class="t t-s t-b" text-anchor="middle">F(5) = 5</text>
+<text x="20" y="366" class="t t-s" text-anchor="start">Empieza por los que no dependen de nadie; cuando llega a F(k), F(k − 1) y F(k − 2) ya están en la tabla.</text>
+<text x="20" y="390" class="t t-s t-m" text-anchor="start">Las dos visitan cada uno de los n + 1 nodos una vez: tiempo Θ(n).</text>
+</svg></div><figcaption><b>Los subproblemas forman un grafo.</b> Arriba, Fibonacci: cada subproblema F(k) apunta a los dos de los que depende, y el grafo de subproblemas tiene solo n + 1 nodos aunque el árbol de llamadas tenga millones. Abajo, las dos maneras de recorrerlo: de arriba hacia abajo (la recursión con libreta pide F(5) y baja por demanda, en azul) y de abajo hacia arriba (la tabla se llena de F(0) a F(5), en verde, cada F(k) después de los dos que necesita). Las dos visitan cada nodo una vez.</figcaption></figure></section>
+<section><h2>De arriba hacia abajo y de abajo hacia arriba</h2><div class="prose"><p>Hay dos maneras de organizar el cálculo.</p><ul><li><b>De arriba hacia abajo</b> (<i>top-down</i>): se escribe la recursión tal como sale de la recurrencia y se le agrega la libreta. Solo se calculan los subproblemas que de verdad se piden.</li><li><b>De abajo hacia arriba</b> (<i>bottom-up</i>), o <b>tabulación</b> (<i>tabulation</i>): se ordena los subproblemas de menor a mayor y se llena una tabla en ese orden, de modo que cuando se necesita una celda, las celdas de las que depende ya están llenas.</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def fib(n):</span>
+<span class="ln">    tabla = [0, 1] + [0] * (n - 1)</span>
+<span class="ln">    for k in range(2, n + 1):</span>
+<span class="ln">        tabla[k] = tabla[k - 1] + tabla[k - 2]</span>
+<span class="ln">    return tabla[n]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los subproblemas y sus dependencias forman un <b>grafo dirigido acíclico</b> (<i>directed acyclic graph</i>, DAG): un nodo por subproblema y una arista de cada uno a los que necesita. El orden en que se llena la tabla es un <b>orden topológico</b> (<i>topological order</i>) de ese grafo recorrido al revés, el del capítulo 8: una fila de nodos en la que cada arista va hacia adelante; al revés, primero quedan los que no dependen de nadie. La versión de arriba hacia abajo hace ese recorrido con una <b>búsqueda en profundidad</b> (<i>depth-first search</i>, DFS), que sigue cada dependencia hasta el fondo antes de pasar a la siguiente: la memoización es una DFS que no vuelve a entrar a un nodo ya terminado.</p><p>De ahí sale la regla para medir el costo de cualquier programación dinámica:</p><div class="math-display">\text{tiempo} = (\text{número de subproblemas}) \times (\text{trabajo por subproblema, sin contar las llamadas}).</div><p>Fibonacci tiene <span class="math">n+1</span> subproblemas y cada uno hace una suma: <span class="math">\Theta(n)</span>. La mochila de la sección siguiente tiene <span class="math">(n+1)(W+1)</span> subproblemas y cada uno compara dos números: <span class="math">\Theta(nW)</span>.</p><p>¿Cuál conviene? La tabla de abajo hacia arriba evita la pila de llamadas (Python corta la recursión a las 1.000 llamadas anidadas, salvo que se cambie con <code>sys.setrecursionlimit</code>) y suele ser más rápida por las constantes. También permite ahorrar memoria: Fibonacci solo necesita las dos últimas celdas, y la mochila, la fila anterior. La de arriba hacia abajo gana cuando muchos subproblemas no hacen falta, porque nunca los toca, y se escribe directo desde la recurrencia.</p></div></section>
+<section><h2>Cortar varillas y la mochila 0-1: repartir el presupuesto de publicidad</h2><div class="prose"><h3>Cortar varillas</h3><p>El ejemplo de entrada del libro de Cormen, Leiserson, Rivest y Stein es el <b>corte de varillas</b> (<i>rod cutting</i>). Una empresa compra varillas de acero de largo <span class="math">n</span> y las vende en trozos; un trozo de largo <span class="math">i</span> se vende a <span class="math">p_i</span>. ¿Cómo cortar una varilla de largo <span class="math">n</span> para ganar lo más posible? Con los precios del libro:</p><div class="tbl"><table><thead><tr><th>largo <span class="math">i</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>precio <span class="math">p_i</span></td><td>1</td><td>5</td><td>8</td><td>9</td><td>10</td><td>17</td><td>17</td><td>20</td><td>24</td><td>30</td></tr></tbody></table></div><p>Una varilla de largo <span class="math">n</span> se puede cortar de <span class="math">2^{n-1}</span> maneras (en cada una de las <span class="math">n-1</span> marcas se corta o no), así que probarlas todas es exponencial. Pero el primer trozo, de largo <span class="math">i</span>, deja una varilla de largo <span class="math">n - i</span> que hay que cortar de la mejor manera posible. Si <span class="math">r_n</span> es la mejor ganancia,</p><div class="math-display">r_0 = 0, \qquad r_n = \max_{1 \le i \le n} \left( p_i + r_{n-i} \right).</div><p>Los subproblemas son <span class="math">r_0, r_1, \dots, r_n</span>, y cada uno revisa a lo sumo <span class="math">n</span> opciones: <span class="math">\Theta(n^2)</span>. La tabla da <span class="math">r_4 = 10</span> (dos trozos de 2, que venden 5 + 5) y <span class="math">r_{10} = 30</span> (no cortar).</p><h3>La mochila 0-1</h3><p>La tienda tiene <b>10 mil USD</b> de presupuesto de publicidad para el mes y cinco campañas posibles. Cada una tiene un costo y un aumento de ventas esperado, los dos en miles de USD. Cada campaña se compra entera o no se compra.</p><div class="tbl"><table><thead><tr><th>Campaña</th><th>Costo <span class="math">c_i</span></th><th>Ventas extra <span class="math">v_i</span></th><th><span class="math">v_i / c_i</span></th></tr></thead><tbody><tr><td>1 · Anuncios en buscadores</td><td>6</td><td>13</td><td>2,17</td></tr><tr><td>2 · Redes sociales</td><td>5</td><td>10</td><td>2,00</td></tr><tr><td>3 · Video</td><td>5</td><td>9</td><td>1,80</td></tr><tr><td>4 · Correo a clientes</td><td>3</td><td>5</td><td>1,67</td></tr><tr><td>5 · Cupones en la app</td><td>2</td><td>3</td><td>1,50</td></tr></tbody></table></div><p>Es la <b>mochila 0-1</b> (<i>0-1 knapsack</i>): elegir un subconjunto de objetos, cada uno con peso y valor, que quepa en una capacidad <span class="math">W</span> y tenga el mayor valor total. En la mochila fraccionaria del capítulo 11 se podía tomar una parte de un objeto, y el algoritmo voraz que ordena por <span class="math">v_i/c_i</span> era óptimo. Aquí ese voraz falla: toma buscadores (6, la mejor razón), no le caben redes ni video, toma correo y llega a <b>18</b> con 9 mil gastados. La mejor elección es redes sociales más video: 10 mil de costo y <b>19</b> de ventas extra.</p></div><div class="enunciado enunciado-teorema" id="c12-mochila"><p class="enunciado-t"><b>Teorema 12.4</b> <span class="nombre">(recurrencia de la mochila 0-1)</span></p><p>Sea <span class="math">K(i, w)</span> el mayor valor que se puede obtener con los objetos <span class="math">1, \dots, i</span> y capacidad <span class="math">w</span>. Entonces <span class="math">K(0, w) = 0</span> para todo <span class="math">w</span>, y para <span class="math">i \ge 1</span>:</p><div class="math-display">K(i, w) = \begin{cases} K(i-1, w) &amp; \text{si } c_i &gt; w, \\ \max\big(K(i-1, w),\ v_i + K(i-1, w - c_i)\big) &amp; \text{si } c_i \le w. \end{cases}</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-mochila">Teorema 12.4</a></summary><p><b>Idea:</b> el objeto <span class="math">i</span> entra o no entra; en cada caso, lo que queda tiene que ser óptimo, por cortar y pegar.</p><p>Por inducción en <span class="math">i</span>. Con <span class="math">i = 0</span> no hay objetos y el valor es 0. Sea <span class="math">i \ge 1</span> y sea <span class="math">S \subseteq \{1, \dots, i\}</span> una solución óptima con capacidad <span class="math">w</span>, de valor <span class="math">K(i, w)</span>.</p><p><i>Caso <span class="math">i \notin S</span>.</i> Entonces <span class="math">S</span> es una solución factible del subproblema <span class="math">(i-1, w)</span>, y su valor no puede superar el óptimo de ese subproblema: <span class="math">K(i,w) \le K(i-1, w)</span>.</p><p><i>Caso <span class="math">i \in S</span>.</i> Entonces <span class="math">c_i \le w</span>, y <span class="math">S' = S \setminus \{i\}</span> usa objetos de <span class="math">\{1, \dots, i-1\}</span> con peso a lo sumo <span class="math">w - c_i</span>: es factible para <span class="math">(i-1, w - c_i)</span>. Afirmamos que es óptima allí. Si hubiera una <span class="math">T \subseteq \{1, \dots, i-1\}</span> con peso a lo sumo <span class="math">w - c_i</span> y valor mayor que el de <span class="math">S'</span>, entonces <span class="math">T \cup \{i\}</span> pesaría a lo sumo <span class="math">w</span> (el pegado es legal: <span class="math">T</span> no contiene a <span class="math">i</span>) y valdría más que <span class="math">S</span>, lo que contradice la optimalidad de <span class="math">S</span>. Así que <span class="math">K(i, w) = v_i + K(i-1, w - c_i)</span>.</p><p>En los dos casos, <span class="math">K(i,w)</span> es a lo sumo el máximo de la fórmula. Y es al menos ese máximo, porque cada término de la fórmula es el valor de una solución factible: la óptima de <span class="math">(i-1, w)</span>, o la óptima de <span class="math">(i-1, w-c_i)</span> más el objeto <span class="math">i</span>. Por hipótesis de inducción, <span class="math">K(i-1, \cdot)</span> es el valor óptimo con <span class="math">i-1</span> objetos, así que la igualdad vale.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La tabla tiene <span class="math">(n+1)(W+1) = 6 \times 11 = 66</span> celdas, de las que 55 se calculan (la fila 0 es el caso base), cada una en tiempo constante, y la respuesta está en la esquina <span class="math">K(5, 10)</span>. La celda más interesante es <span class="math">K(3, 10)</span>: con las tres primeras campañas y 10 mil, o no se compra video y queda <span class="math">K(2, 10) = 13</span>, o se compra (cuesta 5) y queda <span class="math">9 + K(2, 5) = 9 + 10 = 19</span>. Gana comprarlo.</p></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 386" style="min-width:640px" role="img" aria-label="Tabla de la mochila con cinco campañas y presupuesto de 0 a 10 mil: la celda K(3,10) vale 19 y sale de comprar video, 9 más K(2,5) que vale 10; el camino de reconstrucción desde la esquina elige video y redes sociales">
+<defs><marker id="c12d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c12d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">K(i, w): MEJOR VALOR CON LAS CAMPAÑAS 1 A i Y w MIL USD DE PRESUPUESTO</text>
+<text x="253.0" y="60" class="t t-s t-b t-m" text-anchor="middle">0</text>
+<text x="299.0" y="60" class="t t-s t-b t-m" text-anchor="middle">1</text>
+<text x="345.0" y="60" class="t t-s t-b t-m" text-anchor="middle">2</text>
+<text x="391.0" y="60" class="t t-s t-b t-m" text-anchor="middle">3</text>
+<text x="437.0" y="60" class="t t-s t-b t-m" text-anchor="middle">4</text>
+<text x="483.0" y="60" class="t t-s t-b t-m" text-anchor="middle">5</text>
+<text x="529.0" y="60" class="t t-s t-b t-m" text-anchor="middle">6</text>
+<text x="575.0" y="60" class="t t-s t-b t-m" text-anchor="middle">7</text>
+<text x="621.0" y="60" class="t t-s t-b t-m" text-anchor="middle">8</text>
+<text x="667.0" y="60" class="t t-s t-b t-m" text-anchor="middle">9</text>
+<text x="713.0" y="60" class="t t-s t-b t-m" text-anchor="middle">10</text>
+<text x="483.0" y="46" class="t t-s t-m" text-anchor="middle">presupuesto w (miles de USD)</text>
+<text x="220" y="92.0" class="t t-s" text-anchor="end">0 · ninguna</text>
+<rect x="230" y="70" width="46" height="36" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="253.0" y="93.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="276" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="368" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="414" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="460" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="483.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="506" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="552" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="598" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="644" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="690" y="70" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="713.0" y="93.0" class="t t-mono" text-anchor="middle">0</text>
+<text x="220" y="128.0" class="t t-s" text-anchor="end">1 · Buscadores (6; 13)</text>
+<rect x="230" y="106" width="46" height="36" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="253.0" y="129.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="276" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="129.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="129.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="368" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="129.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="414" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="129.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="460" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="483.0" y="129.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="506" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="129.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="552" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="129.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="598" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="129.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="644" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="129.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="690" y="106" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="713.0" y="129.0" class="t t-mono" text-anchor="middle">13</text>
+<text x="220" y="164.0" class="t t-s" text-anchor="end">2 · Redes sociales (5; 10)</text>
+<rect x="230" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="253.0" y="165.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="276" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="165.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="165.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="368" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="165.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="414" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="165.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="460" y="142" width="46" height="36" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="483.0" y="165.0" class="t t-mono t-b" text-anchor="middle">10</text>
+<rect x="506" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="165.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="552" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="165.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="598" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="165.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="644" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="165.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="690" y="142" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="713.0" y="165.0" class="t t-mono" text-anchor="middle">13</text>
+<text x="220" y="200.0" class="t t-s" text-anchor="end">3 · Video (5; 9)</text>
+<rect x="230" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="253.0" y="201.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="276" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="201.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="201.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="368" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="201.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="414" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="201.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="460" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="483.0" y="201.0" class="t t-mono" text-anchor="middle">10</text>
+<rect x="506" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="201.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="552" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="201.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="598" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="201.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="644" y="178" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="201.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="690" y="178" width="46" height="36" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:2"/>
+<text x="713.0" y="201.0" class="t t-mono t-b" text-anchor="middle">19</text>
+<text x="220" y="236.0" class="t t-s" text-anchor="end">4 · Correo (3; 5)</text>
+<rect x="230" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="253.0" y="237.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="276" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="237.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="237.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="368" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="237.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="414" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="237.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="460" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="483.0" y="237.0" class="t t-mono" text-anchor="middle">10</text>
+<rect x="506" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="237.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="552" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="237.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="598" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="237.0" class="t t-mono" text-anchor="middle">15</text>
+<rect x="644" y="214" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="237.0" class="t t-mono" text-anchor="middle">18</text>
+<rect x="690" y="214" width="46" height="36" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="713.0" y="237.0" class="t t-mono t-b" text-anchor="middle">19</text>
+<text x="220" y="272.0" class="t t-s" text-anchor="end">5 · Cupones (2; 3)</text>
+<rect x="230" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="253.0" y="273.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="276" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="299.0" y="273.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="322" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="345.0" y="273.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="368" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="391.0" y="273.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="414" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="437.0" y="273.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="460" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="483.0" y="273.0" class="t t-mono" text-anchor="middle">10</text>
+<rect x="506" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="529.0" y="273.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="552" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="575.0" y="273.0" class="t t-mono" text-anchor="middle">13</text>
+<rect x="598" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="621.0" y="273.0" class="t t-mono" text-anchor="middle">16</text>
+<rect x="644" y="250" width="46" height="36" style="fill:var(--card);stroke:var(--line)"/>
+<text x="667.0" y="273.0" class="t t-mono" text-anchor="middle">18</text>
+<rect x="690" y="250" width="46" height="36" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="713.0" y="273.0" class="t t-mono t-b" text-anchor="middle">19</text>
+<line x1="727.0" y1="168.0" x2="727.0" y2="186.0" class="ln" marker-end="url(#c12d3-m)"/>
+<path d="M495.0 168.0 L697.0 190.0" style="stroke:var(--c-red);stroke-width:2;fill:none" marker-end="url(#c12d3-a)"/>
+<text x="20" y="316" class="t t-mono t-b" text-anchor="start">K(3, 10) = máx( K(2, 10), 9 + K(2, 5) ) = máx( 13, 9 + 10 ) = 19</text>
+<line x1="20" y1="338" x2="50" y2="338" class="ln" marker-end="url(#c12d3-m)"/><text x="58" y="342" class="t t-s" text-anchor="start">no comprar la campaña: la celda de arriba</text>
+<line x1="330" y1="338" x2="360" y2="338" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#c12d3-a)"/><text x="368" y="342" class="t t-s" text-anchor="start">comprarla: c_i columnas a la izquierda, más v_i</text>
+<rect x="20" y="356" width="30" height="14" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="58" y="368" class="t t-s" text-anchor="start">reconstrucción: K(5,10) = K(4,10) = K(3,10) ≠ K(2,10) → video; K(2,5) ≠ K(1,5) → redes sociales</text>
+</svg></div><figcaption><b>La tabla de la mochila del presupuesto.</b> Una fila por campaña (más la fila 0, sin campañas) y una columna por cada presupuesto de 0 a 10 mil. Cada celda mira dos celdas de la fila de arriba: la que está justo encima (no comprar la campaña, flecha gris) y la que está c_i columnas a la izquierda (comprarla y sumar su valor, flecha azul). La celda K(3, 10) = 19 sale de la diagonal: 9 + K(2, 5). El camino ámbar, de la esquina hacia arriba, reconstruye la elección: video y redes sociales.</figcaption></figure><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tabla de la mochila: mira llenarse celda por celda y la flecha que dice de dónde sale cada valor</h3></div><p class="hint">Pulsa «Un paso» y lee abajo la cuenta de cada celda, con sus dos candidatas iluminadas en la fila de arriba; «Reproducir» la llena entera y «Reconstruir» sigue las flechas desde la esquina. Mueve el presupuesto de 4 a 15 mil: ¿con qué presupuestos se equivoca el voraz que ordena por ventas/costo? ¿Cuántas celdas se calculan y cuántas comparaciones cuesta cada una?</p><style>
+[id="12-lab-1"] .c12l1-tabla{overflow-x:auto}
+[id="12-lab-1"] table{border-collapse:collapse;width:auto;margin:0 auto;font-size:.86rem}
+[id="12-lab-1"] th,[id="12-lab-1"] td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+[id="12-lab-1"] th{font:600 .74rem var(--f-display);color:var(--muted);padding:4px 6px;background:var(--paper)}
+[id="12-lab-1"] th.c12l1-fila{text-align:left;white-space:nowrap}
+[id="12-lab-1"] td{width:38px;min-width:38px;height:34px;font-family:var(--f-mono);font-variant-numeric:tabular-nums;position:relative;background:var(--card);color:var(--ink)}
+[id="12-lab-1"] td .c12l1-f{position:absolute;top:1px;right:3px;font-size:.62rem;color:var(--muted)}
+[id="12-lab-1"] td.c12l1-vacia{color:transparent}
+[id="12-lab-1"] td.c12l1-arriba{background:var(--paper);box-shadow:inset 0 0 0 2px var(--muted)}
+[id="12-lab-1"] td.c12l1-diag{background:var(--c-red-s);box-shadow:inset 0 0 0 2px var(--c-red)}
+[id="12-lab-1"] td.c12l1-actual{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+[id="12-lab-1"] td.c12l1-camino{background:var(--c-fis-s);box-shadow:inset 0 0 0 2px var(--c-fis);font-weight:700}
+[id="12-lab-1"] .c12l1-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="12-lab-1"] .c12l1-ley i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="c12l1-w">Presupuesto (miles de USD)</label><input type="range" id="c12l1-w" min="4" max="15" step="1" value="10"><output id="c12l1-wo">10</output></div>
+</div>
+<div class="btns">
+  <button type="button" id="c12l1-paso">Un paso</button>
+  <button type="button" id="c12l1-play" class="primary">Reproducir</button>
+  <button type="button" id="c12l1-fin">Terminar</button>
+  <button type="button" id="c12l1-rec">Reconstruir</button>
+  <button type="button" id="c12l1-reset">Reiniciar</button>
+</div>
+<div class="c12l1-tabla"><table id="c12l1-t" aria-label="Tabla K(i, w) de la mochila: una fila por campaña y una columna por presupuesto"></table></div>
+<div class="c12l1-ley"><span><i style="background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)"></i>celda que se llena</span><span><i style="background:var(--paper);box-shadow:inset 0 0 0 2px var(--muted)"></i>no comprar (↑)</span><span><i style="background:var(--c-red-s);box-shadow:inset 0 0 0 2px var(--c-red)"></i>comprar (↖)</span><span><i style="background:var(--c-fis-s);box-shadow:inset 0 0 0 2px var(--c-fis)"></i>reconstrucción</span></div>
+<div class="readout texto" id="c12l1-out" aria-live="polite"></div></div><div class="prose"><p><span class="math">\Theta(nW)</span> parece polinomial y no lo es en el sentido estricto. El tamaño de la entrada no es <span class="math">W</span>, sino los <b>bits</b> que hacen falta para escribir <span class="math">W</span>, unos <span class="math">\log_2 W</span>. Si el presupuesto se da en centavos en lugar de miles, <span class="math">W</span> se multiplica por 100.000 y la tabla también. Por eso se dice que el algoritmo es <b>pseudopolinomial</b> (<i>pseudo-polynomial</i>). La mochila 0-1 es <b>NP-difícil</b> (<i>NP-hard</i>): un algoritmo polinomial para ella daría uno para cada problema de una familia enorme, la NP, que incluye cientos de problemas sin algoritmo eficiente conocido. No se conoce uno polinomial en <span class="math">n</span> y <span class="math">\log W</span>, y el capítulo 14 cuenta qué significa eso.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La mochila del presupuesto y Fibonacci con contador, en Python</h3></div><p>Vas a medir las llamadas de Fibonacci con y sin <code>functools.cache</code> y a resolver la mochila del presupuesto con su reconstrucción. Solo usa la biblioteca estándar. Crea la carpeta del curso con un entorno virtual (si ya la tienes de otro capítulo, basta con entrar y activarlo):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>dinamica.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Programación dinámica: Fibonacci con contador y la mochila del presupuesto de la tienda."""</span>
+<span class="ln">from functools import cache</span>
+<span class="ln"></span>
+<span class="ln">llamadas = 0</span>
+<span class="ln"></span>
+<span class="ln">def fib_ingenuo(n):</span>
+<span class="ln">    global llamadas</span>
+<span class="ln">    llamadas += 1</span>
+<span class="ln">    return n if n &lt; 2 else fib_ingenuo(n - 1) + fib_ingenuo(n - 2)</span>
+<span class="ln"></span>
+<span class="ln">@cache</span>
+<span class="ln">def fib_memo(n):</span>
+<span class="ln">    global llamadas</span>
+<span class="ln">    llamadas += 1                  # solo cuenta las llamadas que no estaban guardadas</span>
+<span class="ln">    return n if n &lt; 2 else fib_memo(n - 1) + fib_memo(n - 2)</span>
+<span class="ln"></span>
+<span class="ln">for n in (10, 20, 25, 30):</span>
+<span class="ln">    llamadas = 0</span>
+<span class="ln">    valor = fib_ingenuo(n)</span>
+<span class="ln">    ingenuo = llamadas</span>
+<span class="ln">    llamadas = 0</span>
+<span class="ln">    fib_memo.cache_clear()</span>
+<span class="ln">    fib_memo(n)</span>
+<span class="ln">    print(f"fib({n}) = {valor:&gt;7}: {ingenuo:&gt;9} llamadas sin libreta, {llamadas:&gt;3} calculadas con libreta")</span>
+<span class="ln"></span>
+<span class="ln">campanas = [("Anuncios en buscadores", 6, 13), ("Redes sociales", 5, 10),</span>
+<span class="ln">            ("Video", 5, 9), ("Correo a clientes", 3, 5), ("Cupones en la app", 2, 3)]</span>
+<span class="ln"></span>
+<span class="ln">def mochila(objetos, W):</span>
+<span class="ln">    n = len(objetos)</span>
+<span class="ln">    K = [[0] * (W + 1) for _ in range(n + 1)]</span>
+<span class="ln">    for i in range(1, n + 1):</span>
+<span class="ln">        _, c, v = objetos[i - 1]</span>
+<span class="ln">        for w in range(W + 1):</span>
+<span class="ln">            K[i][w] = K[i - 1][w]                          # no comprar la campaña i</span>
+<span class="ln">            if c &lt;= w and v + K[i - 1][w - c] &gt; K[i][w]:</span>
+<span class="ln">                K[i][w] = v + K[i - 1][w - c]              # comprarla</span>
+<span class="ln">    elegidas, w = [], W                                    # reconstruir desde la esquina</span>
+<span class="ln">    for i in range(n, 0, -1):</span>
+<span class="ln">        if K[i][w] != K[i - 1][w]:</span>
+<span class="ln">            elegidas.append(objetos[i - 1][0])</span>
+<span class="ln">            w -= objetos[i - 1][1]</span>
+<span class="ln">    return K, K[n][W], elegidas[::-1]</span>
+<span class="ln"></span>
+<span class="ln">W = 10                                                 # presupuesto en miles de USD</span>
+<span class="ln">K, valor, elegidas = mochila(campanas, W)</span>
+<span class="ln">for fila in K:</span>
+<span class="ln">    print(" ".join(f"{x:3}" for x in fila))</span>
+<span class="ln">print(f"Mejor valor con {W} mil:", valor, "-&gt;", elegidas)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 49 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python dinamica.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 dinamica.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Cambia el presupuesto a 12 y después a 15 en la línea <code>W = 10</code> y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> sin libreta, <code>fib(30)</code> hace 2.692.537 llamadas y se nota la pausa; con <code>functools.cache</code>, solo 31 llamadas calculan algo (las otras 28 las responde la caché sin entrar a la función, por eso no se cuentan). La tabla de la mochila es la del diagrama y termina en 19, con redes sociales y video. Con 12 mil el óptimo pasa a 23 (buscadores y redes sociales): la elección cambia por completo, y la tabla lo recalcula en 78 celdas (65 calculadas, más la fila 0).</p></div></section>
+<section><h2>Subsecuencia común más larga y distancia de edición: el corrector del buscador</h2><div class="prose"><p>En el buscador de la tienda alguien escribe «cafetrea». No hay ningún producto con ese nombre, pero sí la «Cafetera modelo A». Para sugerir «¿Quisiste decir cafetera?», el buscador necesita medir qué tan parecidas son dos palabras.</p><h3>Subsecuencia común más larga</h3><p>Una <b>subsecuencia</b> (<i>subsequence</i>) de una cadena se obtiene borrando algunas letras sin cambiar el orden de las que quedan: «cfe» es subsecuencia de «cafetera». La <b>subsecuencia común más larga</b> (<i>longest common subsequence</i>, LCS) de dos cadenas es la más larga que es subsecuencia de las dos. Para «cafetrea» y «cafetera» mide 7: por ejemplo, «cafetea».</p><p>Sean <span class="math">X = x_1 \dots x_m</span> e <span class="math">Y = y_1 \dots y_n</span>, y escribamos <span class="math">X_i</span> para el prefijo <span class="math">x_1 \dots x_i</span>. Sea <span class="math">L(i, j)</span> el largo de la LCS de <span class="math">X_i</span> e <span class="math">Y_j</span>.</p></div><div class="enunciado enunciado-teorema" id="c12-lcs"><p class="enunciado-t"><b>Teorema 12.5</b> <span class="nombre">(subestructura óptima de la LCS)</span></p><p><span class="math">L(i, 0) = L(0, j) = 0</span>, y para <span class="math">i, j \ge 1</span>:</p><div class="math-display">L(i, j) = \begin{cases} L(i-1, j-1) + 1 &amp; \text{si } x_i = y_j, \\ \max\big(L(i-1, j),\ L(i, j-1)\big) &amp; \text{si } x_i \ne y_j. \end{cases}</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-lcs">Teorema 12.5</a></summary><p>Con un prefijo vacío, la única subsecuencia común es la vacía. Sean <span class="math">i, j \ge 1</span> y <span class="math">Z = z_1 \dots z_k</span> una LCS de <span class="math">X_i</span> e <span class="math">Y_j</span>.</p><p><i>Caso <span class="math">x_i = y_j</span>.</i> Primero, <span class="math">z_k = x_i</span>: si no, agregar <span class="math">x_i</span> al final de <span class="math">Z</span> daría una subsecuencia común de largo <span class="math">k+1</span>. Entonces <span class="math">Z_{k-1}</span> es subsecuencia común de <span class="math">X_{i-1}</span> e <span class="math">Y_{j-1}</span>, y es la más larga: si hubiera una <span class="math">W</span> de largo mayor que <span class="math">k-1</span>, la cadena <span class="math">W x_i</span> sería común a <span class="math">X_i</span> e <span class="math">Y_j</span> y mediría más que <span class="math">k</span> (cortar y pegar). Así que <span class="math">L(i,j) = L(i-1,j-1) + 1</span>.</p><p><i>Caso <span class="math">x_i \ne y_j</span>.</i> La última letra de <span class="math">Z</span> no puede ser a la vez la última de <span class="math">X_i</span> y la de <span class="math">Y_j</span>. Si <span class="math">z_k \ne x_i</span>, entonces <span class="math">Z</span> es subsecuencia común de <span class="math">X_{i-1}</span> e <span class="math">Y_j</span>, y <span class="math">k \le L(i-1, j)</span>. Si <span class="math">z_k \ne y_j</span>, del mismo modo <span class="math">k \le L(i, j-1)</span>. Así que <span class="math">L(i,j) \le \max(L(i-1,j), L(i,j-1))</span>. La desigualdad contraria es inmediata: una subsecuencia común de <span class="math">X_{i-1}</span> e <span class="math">Y_j</span>, o de <span class="math">X_i</span> e <span class="math">Y_{j-1}</span>, también lo es de <span class="math">X_i</span> e <span class="math">Y_j</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La tabla tiene <span class="math">(m+1)(n+1)</span> celdas y cada una cuesta <span class="math">O(1)</span>: el tiempo es <span class="math">\Theta(mn)</span>. La LCS es la base de las herramientas que comparan archivos. El <code>diff</code> de Unix nació del algoritmo de James Hunt y Douglas McIlroy (1976), y el <code>git diff</code> de hoy usa por omisión el de Eugene Myers (1986), que encuentra el mismo resultado en tiempo <span class="math">O((m+n)D)</span>, donde <span class="math">D</span> es el número de diferencias.</p><h3>Distancia de edición</h3><p>La <b>distancia de edición</b> (<i>edit distance</i>), o distancia de Levenshtein por Vladimir Levenshtein, que la definió en 1965, es el menor número de operaciones de una letra que convierten una cadena en otra. Las operaciones son tres: <b>insertar</b> una letra, <b>borrar</b> una y <b>cambiar</b> una por otra. «relog» está a distancia 1 de «reloj» (un cambio) y «cafetrea» está a distancia 2 de «cafetera» (cambiar la r por e y la e por r).</p><p>Sea <span class="math">D(i, j)</span> la distancia de edición entre <span class="math">X_i</span> e <span class="math">Y_j</span>. Escribe <span class="math">[x_i \ne y_j]</span> para el número que vale 1 si las letras son distintas y 0 si son iguales.</p></div><div class="enunciado enunciado-teorema" id="c12-edicion"><p class="enunciado-t"><b>Teorema 12.6</b> <span class="nombre">(recurrencia de la distancia de edición)</span></p><p><span class="math">D(i, 0) = i</span>, <span class="math">D(0, j) = j</span>, y para <span class="math">i, j \ge 1</span>:</p><div class="math-display">D(i, j) = \min \begin{cases} D(i-1, j) + 1 &amp; \text{(borrar } x_i\text{)} \\ D(i, j-1) + 1 &amp; \text{(insertar } y_j\text{)} \\ D(i-1, j-1) + [x_i \ne y_j] &amp; \text{(cambiar o conservar)} \end{cases}</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-edicion">Teorema 12.6</a></summary><p><b>Idea:</b> toda edición se puede dibujar como un <b>alineamiento</b>, dos filas donde cada columna empareja una letra de <span class="math">X</span> con una de <span class="math">Y</span>, o una letra con un hueco; se mira la última columna.</p><p>Cada secuencia de operaciones que lleva <span class="math">X_i</span> a <span class="math">Y_j</span> se puede reordenar, sin cambiar su costo, como un alineamiento: una columna <span class="math">(x, -)</span> es un borrado, una <span class="math">(-, y)</span> es una inserción, una <span class="math">(x, y)</span> con <span class="math">x \ne y</span> es un cambio y una <span class="math">(x, x)</span> no cuesta. Al revés, cada alineamiento da una edición del mismo costo. Así que <span class="math">D(i, j)</span> es el costo mínimo de un alineamiento de <span class="math">X_i</span> con <span class="math">Y_j</span>.</p><p>Si <span class="math">i = 0</span>, la única forma es insertar las <span class="math">j</span> letras; si <span class="math">j = 0</span>, borrar las <span class="math">i</span>. Para <span class="math">i, j \ge 1</span>, la última columna de un alineamiento óptimo es una de tres: <span class="math">(x_i, -)</span>, <span class="math">(-, y_j)</span> o <span class="math">(x_i, y_j)</span>. Al quitarla quedan, respectivamente, un alineamiento de <span class="math">X_{i-1}</span> con <span class="math">Y_j</span>, de <span class="math">X_i</span> con <span class="math">Y_{j-1}</span> o de <span class="math">X_{i-1}</span> con <span class="math">Y_{j-1}</span>, y ese resto tiene que ser óptimo: si no, se cambia por uno más barato y el alineamiento completo baja de costo (cortar y pegar; el pegado es legal porque la última columna no comparte letras con el resto). Su costo total es entonces uno de los tres términos de la fórmula, así que <span class="math">D(i,j)</span> es al menos el mínimo. Y es a lo sumo el mínimo, porque cada término es el costo de un alineamiento que se puede construir: el óptimo del subproblema más la columna correspondiente.</p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 780 370" style="min-width:700px" role="img" aria-label="Tabla de 9 por 9 de la distancia de edición entre cafetrea y cafetera; el camino óptimo baja por la diagonal con cinco letras iguales, dos cambios y una a igual, y la esquina vale 2">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">D(i, j): DISTANCIA ENTRE LAS PRIMERAS i LETRAS DE «CAFETREA» Y LAS PRIMERAS j DE «CAFETERA»</text>
+<text x="270.0" y="46" class="t t-s t-m" text-anchor="middle">lo que hay en el catálogo →</text>
+<text x="110.0" y="70" class="t t-mono t-b" text-anchor="middle">ε</text>
+<text x="150.0" y="70" class="t t-mono t-b" text-anchor="middle">c</text>
+<text x="190.0" y="70" class="t t-mono t-b" text-anchor="middle">a</text>
+<text x="230.0" y="70" class="t t-mono t-b" text-anchor="middle">f</text>
+<text x="270.0" y="70" class="t t-mono t-b" text-anchor="middle">e</text>
+<text x="310.0" y="70" class="t t-mono t-b" text-anchor="middle">t</text>
+<text x="350.0" y="70" class="t t-mono t-b" text-anchor="middle">e</text>
+<text x="390.0" y="70" class="t t-mono t-b" text-anchor="middle">r</text>
+<text x="430.0" y="70" class="t t-mono t-b" text-anchor="middle">a</text>
+<text x="76" y="100.0" class="t t-mono t-b" text-anchor="end">ε</text>
+<rect x="90" y="80" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="110.0" y="100.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="130" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="100.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="170" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="100.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="210" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="100.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="250" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="100.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="290" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="100.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="330" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="100.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="370" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="100.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="410" y="80" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="100.0" class="t t-mono" text-anchor="middle">8</text>
+<text x="76" y="130.0" class="t t-mono t-b" text-anchor="end">c</text>
+<rect x="90" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="130.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="130" y="110" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="150.0" y="130.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="170" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="130.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="210" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="130.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="250" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="130.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="290" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="130.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="330" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="130.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="370" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="130.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="410" y="110" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="130.0" class="t t-mono" text-anchor="middle">7</text>
+<text x="76" y="160.0" class="t t-mono t-b" text-anchor="end">a</text>
+<rect x="90" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="160.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="130" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="160.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="170" y="140" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="190.0" y="160.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="210" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="160.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="250" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="160.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="290" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="160.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="330" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="160.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="370" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="160.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="410" y="140" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="160.0" class="t t-mono" text-anchor="middle">6</text>
+<text x="76" y="190.0" class="t t-mono t-b" text-anchor="end">f</text>
+<rect x="90" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="190.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="130" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="190.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="170" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="190.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="210" y="170" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="230.0" y="190.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="250" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="190.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="290" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="190.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="330" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="190.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="370" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="190.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="410" y="170" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="190.0" class="t t-mono" text-anchor="middle">5</text>
+<text x="76" y="220.0" class="t t-mono t-b" text-anchor="end">e</text>
+<rect x="90" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="220.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="130" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="220.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="170" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="220.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="210" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="220.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="250" y="200" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="270.0" y="220.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="290" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="220.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="330" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="220.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="370" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="220.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="410" y="200" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="220.0" class="t t-mono" text-anchor="middle">4</text>
+<text x="76" y="250.0" class="t t-mono t-b" text-anchor="end">t</text>
+<rect x="90" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="250.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="130" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="250.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="170" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="250.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="210" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="250.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="250" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="250.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="290" y="230" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="310.0" y="250.0" class="t t-mono t-b" text-anchor="middle">0</text>
+<rect x="330" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="250.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="370" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="250.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="410" y="230" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="250.0" class="t t-mono" text-anchor="middle">3</text>
+<text x="76" y="280.0" class="t t-mono t-b" text-anchor="end">r</text>
+<rect x="90" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="280.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="130" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="280.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="170" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="280.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="210" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="280.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="250" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="280.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="290" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="280.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="330" y="260" width="40" height="30" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="350.0" y="280.0" class="t t-mono t-b" text-anchor="middle">1</text>
+<rect x="370" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="280.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="410" y="260" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="280.0" class="t t-mono" text-anchor="middle">2</text>
+<text x="76" y="310.0" class="t t-mono t-b" text-anchor="end">e</text>
+<rect x="90" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="310.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="130" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="310.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="170" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="310.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="210" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="310.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="250" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="310.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="290" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="310.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="330" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="310.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="370" y="290" width="40" height="30" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="390.0" y="310.0" class="t t-mono t-b" text-anchor="middle">2</text>
+<rect x="410" y="290" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="430.0" y="310.0" class="t t-mono" text-anchor="middle">2</text>
+<text x="76" y="340.0" class="t t-mono t-b" text-anchor="end">a</text>
+<rect x="90" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="110.0" y="340.0" class="t t-mono" text-anchor="middle">8</text>
+<rect x="130" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="150.0" y="340.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="170" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="190.0" y="340.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="210" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="230.0" y="340.0" class="t t-mono" text-anchor="middle">5</text>
+<rect x="250" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="270.0" y="340.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="290" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="310.0" y="340.0" class="t t-mono" text-anchor="middle">3</text>
+<rect x="330" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="350.0" y="340.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="370" y="320" width="40" height="30" style="fill:var(--card);stroke:var(--line)"/>
+<text x="390.0" y="340.0" class="t t-mono" text-anchor="middle">2</text>
+<rect x="410" y="320" width="40" height="30" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4"/>
+<text x="430.0" y="340.0" class="t t-mono t-b" text-anchor="middle">2</text>
+<text x="30" y="215.0" class="t t-s t-m" text-anchor="middle" transform="rotate(-90 30 215.0)">lo que escribió el cliente →</text>
+<text x="480" y="84" class="t t-xs t-b t-m" text-anchor="start">CADA CELDA ES EL MÍNIMO DE TRES</text>
+<text x="480" y="110" class="t t-s" text-anchor="start">D(i−1, j) + 1: borrar x_i (bajar)</text>
+<text x="480" y="134" class="t t-s" text-anchor="start">D(i, j−1) + 1: insertar y_j (ir a la derecha)</text>
+<text x="480" y="158" class="t t-s" text-anchor="start">D(i−1, j−1) + 0 o 1: conservar o cambiar (diagonal)</text>
+<rect x="480" y="190" width="26" height="16" style="fill:var(--good-soft);stroke:var(--good)"/><text x="514" y="203" class="t t-s" text-anchor="start">letras iguales: diagonal sin costo</text>
+<rect x="480" y="216" width="26" height="16" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="514" y="229" class="t t-s" text-anchor="start">cambio: r→e y e→r (costo 1 cada uno)</text>
+<text x="480" y="270" class="t t-s t-b" text-anchor="start">Alineamiento óptimo:</text>
+<text x="480" y="294" class="t t-mono" text-anchor="start" xml:space="preserve">c a f e t r e a</text>
+<text x="480" y="316" class="t t-mono" text-anchor="start">c a f e t e r a</text>
+<text x="480" y="338" class="t t-mono t-m" text-anchor="start">= = = = = ✗ ✗ =</text>
+<text x="480" y="364" class="t t-s t-b" text-anchor="start">Distancia: D(8, 8) = 2</text>
+</svg></div><figcaption><b>La tabla de la distancia de edición entre «cafetrea» y «cafetera».</b> Las filas son las letras de lo que escribió el cliente y las columnas, las de la palabra del catálogo. Cada celda toma el mínimo de tres vecinas: la de arriba más 1 (borrar), la de la izquierda más 1 (insertar) y la diagonal más 0 si las letras coinciden o más 1 si no (cambiar). El camino resaltado baja por la diagonal: cinco letras iguales, dos cambios (r→e y e→r) y una a igual. La esquina vale 2.</figcaption></figure><div class="prose"><p>La distancia se calcula en la misma tabla de <span class="math">\Theta(mn)</span> que la LCS, y las dos están emparentadas: si solo se permiten inserciones y borrados (sin cambios), la distancia es <span class="math">m + n - 2\,L(m, n)</span>. Para «cafetrea» y «cafetera» da <span class="math">8 + 8 - 14 = 2</span>.</p><p>Para la palabra escrita, el corrector de un buscador busca las palabras del vocabulario a distancia 1 o 2 y sugiere la más frecuente. La distancia suele llevar costos distintos por operación (cambiar letras vecinas del teclado cuesta menos) o la transposición de dos letras como una sola operación, la variante de Damerau. La misma tabla, con puntajes en vez de costos, compara cadenas de ADN: es el algoritmo de Needleman y Wunsch (1970), y su versión local, el de Smith y Waterman (1981).</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Distancia de edición: escribe dos palabras y mira la tabla y la secuencia de cambios que las une</h3></div><p class="hint">Empieza con «cafetrea» y «cafetera» y pulsa «Reproducir»: cada celda muestra de cuál de sus tres vecinas viene, y al final el camino resaltado dice qué operaciones hacen falta. Prueba «relog» y «reloj», «olla» y «hola», o dos palabras que no se parezcan. ¿Cuánto vale la esquina cuando una palabra es prefijo de la otra?</p><style>
+[id="12-lab-2"] .c12l2-tabla{overflow-x:auto}
+[id="12-lab-2"] table{border-collapse:collapse;width:auto;margin:0 auto;font-size:.86rem}
+[id="12-lab-2"] th,[id="12-lab-2"] td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+[id="12-lab-2"] th{font:700 .9rem var(--f-mono);color:var(--ink);background:var(--paper);width:32px;height:30px}
+[id="12-lab-2"] td{width:34px;min-width:34px;height:32px;font-family:var(--f-mono);font-variant-numeric:tabular-nums;position:relative;background:var(--card);color:var(--ink)}
+[id="12-lab-2"] td .c12l2-f{position:absolute;top:0;left:2px;font-size:.62rem;color:var(--muted)}
+[id="12-lab-2"] td.c12l2-vacia{color:transparent}
+[id="12-lab-2"] td.c12l2-actual{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+[id="12-lab-2"] td.c12l2-gana{background:var(--c-red-s);box-shadow:inset 0 0 0 2px var(--c-red)}
+[id="12-lab-2"] td.c12l2-cand{box-shadow:inset 0 0 0 2px var(--muted)}
+[id="12-lab-2"] td.c12l2-igual{background:var(--good-soft);box-shadow:inset 0 0 0 2px var(--good);font-weight:700}
+[id="12-lab-2"] td.c12l2-op{background:var(--c-fis-s);box-shadow:inset 0 0 0 2px var(--c-fis);font-weight:700}
+[id="12-lab-2"] .c12l2-al{font:600 1rem var(--f-mono);letter-spacing:.06em;white-space:pre;overflow-x:auto;background:var(--paper);border-radius:8px;padding:8px 12px;line-height:1.5}
+[id="12-lab-2"] input[type=text]{font:500 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+</style>
+<div class="opciones">
+  <label for="c12l2-x">Lo que escribió el cliente<input type="text" id="c12l2-x" value="cafetrea" maxlength="12" autocomplete="off" spellcheck="false"></label>
+  <label for="c12l2-y">La palabra del catálogo<input type="text" id="c12l2-y" value="cafetera" maxlength="12" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="btns">
+  <button type="button" id="c12l2-paso">Un paso</button>
+  <button type="button" id="c12l2-play" class="primary">Reproducir</button>
+  <button type="button" id="c12l2-fin">Terminar</button>
+  <button type="button" id="c12l2-reset">Reiniciar</button>
+</div>
+<div class="c12l2-tabla"><table id="c12l2-t" aria-label="Tabla de la distancia de edición entre las dos palabras"></table></div>
+<div class="c12l2-al" id="c12l2-al" aria-label="Alineamiento de las dos palabras"></div>
+<div class="readout texto" id="c12l2-out" aria-live="polite"></div></div></section>
+<section><h2>Subsecuencia creciente más larga en O(n log n)</h2><div class="prose"><p>Las ventas semanales de un producto durante doce semanas fueron 12, 9, 15, 11, 18, 14, 20, 10, 16, 22, 19 y 25. El equipo de ventas quiere la <b>racha creciente</b> más larga, aunque no sea en semanas seguidas: la <b>subsecuencia creciente más larga</b> (<i>longest increasing subsequence</i>, LIS). Aquí mide 6, por ejemplo 9, 11, 14, 16, 19, 25.</p><p>La programación dinámica directa define <span class="math">\ell(j)</span> como el largo de la subsecuencia creciente más larga que <b>termina</b> en el elemento <span class="math">j</span>:</p><div class="math-display">\ell(j) = 1 + \max\{\ell(i) : i &lt; j,\ a_i &lt; a_j\}, \qquad \text{con } \max \varnothing = 0.</div><p>Son <span class="math">n</span> subproblemas y cada uno revisa los anteriores: <span class="math">\Theta(n^2)</span>. Se puede bajar a <span class="math">\Theta(n \log n)</span> cambiando la pregunta. En lugar de «¿cuál es la mejor que termina aquí?», se guarda, para cada largo <span class="math">k</span>, el <b>menor final posible</b> de una subsecuencia creciente de largo <span class="math">k</span> vista hasta ahora. Llama a ese arreglo <span class="math">T</span>, de colas.</p></div><div class="enunciado enunciado-lema" id="c12-colas"><p class="enunciado-t"><b>Lema 12.7</b> <span class="nombre">(las colas están ordenadas)</span></p><p>Después de procesar cualquier prefijo de la secuencia, <span class="math">T[1] &lt; T[2] &lt; \dots &lt; T[L]</span>, donde <span class="math">L</span> es el largo de la LIS del prefijo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-colas">Lema 12.7</a></summary><p>Toma una subsecuencia creciente de largo <span class="math">k+1</span> que termine en <span class="math">T[k+1]</span>. Sus primeros <span class="math">k</span> elementos forman una subsecuencia creciente de largo <span class="math">k</span> cuyo último elemento es menor que <span class="math">T[k+1]</span>. Como <span class="math">T[k]</span> es el menor final posible entre todas las de largo <span class="math">k</span>, <span class="math">T[k] \le</span> ese elemento <span class="math">&lt; T[k+1]</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Gracias al lema, procesar un nuevo elemento <span class="math">x</span> es una búsqueda binaria en <span class="math">T</span> (la del capítulo 1): se busca la primera posición <span class="math">k</span> con <span class="math">T[k] \ge x</span>. Si no hay ninguna, <span class="math">x</span> alarga la mejor subsecuencia y se agrega al final. Si la hay, se reemplaza <span class="math">T[k]</span> por <span class="math">x</span>. Es correcto porque una subsecuencia de largo <span class="math">k-1</span> con final <span class="math">T[k-1] &lt; x</span> se puede extender con <span class="math">x</span> a una de largo <span class="math">k</span> con final <span class="math">x \le T[k]</span>, y ninguna posición distinta de <span class="math">k</span> cambia: para las anteriores, <span class="math">x</span> no es un final menor; para las posteriores, haría falta un final previo menor que <span class="math">x</span> en la posición <span class="math">k</span>, y no lo hay. Cada elemento cuesta <span class="math">O(\log n)</span>: en total, <span class="math">\Theta(n \log n)</span>.</p></div><figure class="fig fig-esquema" id="12-diagrama-6"><div class="lienzo"><svg viewBox="0 0 720 476" style="min-width:640px" role="img" aria-label="El arreglo de colas T de la subsecuencia creciente más larga, semana por semana, con las ventas 12, 9, 15, 11, 18, 14, 20, 10, 16, 22, 19 y 25. Cada venta se busca con búsqueda binaria en T: si es mayor que todas las colas se agrega al final, y si no reemplaza a la primera cola mayor o igual. T pasa por [12], [9], [9, 15], [9, 11], [9, 11, 18], [9, 11, 14], [9, 11, 14, 20], [9, 10, 14, 20], [9, 10, 14, 16], [9, 10, 14, 16, 22], [9, 10, 14, 16, 19] y [9, 10, 14, 16, 19, 25]: largo 6. T no es la subsecuencia: una subsecuencia de largo 6 es 9, 11, 14, 16, 19, 25.">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL ARREGLO DE COLAS T, SEMANA POR SEMANA</text>
+<text x="48" y="52" class="t t-xs t-m" text-anchor="middle">semana</text>
+<text x="120" y="52" class="t t-xs t-m" text-anchor="middle">venta</text>
+<text x="188" y="52" class="t t-xs t-m" text-anchor="middle">T[1]</text>
+<text x="244" y="52" class="t t-xs t-m" text-anchor="middle">T[2]</text>
+<text x="300" y="52" class="t t-xs t-m" text-anchor="middle">T[3]</text>
+<text x="356" y="52" class="t t-xs t-m" text-anchor="middle">T[4]</text>
+<text x="412" y="52" class="t t-xs t-m" text-anchor="middle">T[5]</text>
+<text x="468" y="52" class="t t-xs t-m" text-anchor="middle">T[6]</text>
+<text x="510" y="52" class="t t-xs t-m" text-anchor="start">qué pasa</text>
+<text x="48" y="81" class="t t-s t-m" text-anchor="middle">1</text>
+<text x="120" y="81" class="t t-s t-mono t-b" text-anchor="middle">12</text>
+<rect x="163" y="66" width="50" height="22" rx="4" class="c-enl"/>
+<text x="188" y="81" class="t t-s t-mono t-b" text-anchor="middle">12</text>
+<text x="510" y="81" class="t t-s k-enl" text-anchor="start">agrega 12 al final: largo 1</text>
+<text x="48" y="109" class="t t-s t-m" text-anchor="middle">2</text>
+<text x="120" y="109" class="t t-s t-mono t-b" text-anchor="middle">9</text>
+<rect x="163" y="94" width="50" height="22" rx="4" class="c-fis"/>
+<text x="188" y="109" class="t t-s t-mono t-b" text-anchor="middle">9</text>
+<text x="510" y="109" class="t t-s k-fis" text-anchor="start">9 reemplaza a 12 en T[1]</text>
+<text x="48" y="137" class="t t-s t-m" text-anchor="middle">3</text>
+<text x="120" y="137" class="t t-s t-mono t-b" text-anchor="middle">15</text>
+<rect x="163" y="122" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="137" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="122" width="50" height="22" rx="4" class="c-enl"/>
+<text x="244" y="137" class="t t-s t-mono t-b" text-anchor="middle">15</text>
+<text x="510" y="137" class="t t-s k-enl" text-anchor="start">agrega 15 al final: largo 2</text>
+<text x="48" y="165" class="t t-s t-m" text-anchor="middle">4</text>
+<text x="120" y="165" class="t t-s t-mono t-b" text-anchor="middle">11</text>
+<rect x="163" y="150" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="165" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="150" width="50" height="22" rx="4" class="c-fis"/>
+<text x="244" y="165" class="t t-s t-mono t-b" text-anchor="middle">11</text>
+<text x="510" y="165" class="t t-s k-fis" text-anchor="start">11 reemplaza a 15 en T[2]</text>
+<text x="48" y="193" class="t t-s t-m" text-anchor="middle">5</text>
+<text x="120" y="193" class="t t-s t-mono t-b" text-anchor="middle">18</text>
+<rect x="163" y="178" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="193" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="178" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="193" class="t t-s t-mono" text-anchor="middle">11</text>
+<rect x="275" y="178" width="50" height="22" rx="4" class="c-enl"/>
+<text x="300" y="193" class="t t-s t-mono t-b" text-anchor="middle">18</text>
+<text x="510" y="193" class="t t-s k-enl" text-anchor="start">agrega 18 al final: largo 3</text>
+<text x="48" y="221" class="t t-s t-m" text-anchor="middle">6</text>
+<text x="120" y="221" class="t t-s t-mono t-b" text-anchor="middle">14</text>
+<rect x="163" y="206" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="221" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="206" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="221" class="t t-s t-mono" text-anchor="middle">11</text>
+<rect x="275" y="206" width="50" height="22" rx="4" class="c-fis"/>
+<text x="300" y="221" class="t t-s t-mono t-b" text-anchor="middle">14</text>
+<text x="510" y="221" class="t t-s k-fis" text-anchor="start">14 reemplaza a 18 en T[3]</text>
+<text x="48" y="249" class="t t-s t-m" text-anchor="middle">7</text>
+<text x="120" y="249" class="t t-s t-mono t-b" text-anchor="middle">20</text>
+<rect x="163" y="234" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="249" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="234" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="249" class="t t-s t-mono" text-anchor="middle">11</text>
+<rect x="275" y="234" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="249" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="234" width="50" height="22" rx="4" class="c-enl"/>
+<text x="356" y="249" class="t t-s t-mono t-b" text-anchor="middle">20</text>
+<text x="510" y="249" class="t t-s k-enl" text-anchor="start">agrega 20 al final: largo 4</text>
+<text x="48" y="277" class="t t-s t-m" text-anchor="middle">8</text>
+<text x="120" y="277" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<rect x="163" y="262" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="277" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="262" width="50" height="22" rx="4" class="c-fis"/>
+<text x="244" y="277" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<rect x="275" y="262" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="277" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="262" width="50" height="22" rx="4" class="caja"/>
+<text x="356" y="277" class="t t-s t-mono" text-anchor="middle">20</text>
+<text x="510" y="277" class="t t-s k-fis" text-anchor="start">10 reemplaza a 11 en T[2]</text>
+<text x="48" y="305" class="t t-s t-m" text-anchor="middle">9</text>
+<text x="120" y="305" class="t t-s t-mono t-b" text-anchor="middle">16</text>
+<rect x="163" y="290" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="305" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="290" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="305" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="275" y="290" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="305" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="290" width="50" height="22" rx="4" class="c-fis"/>
+<text x="356" y="305" class="t t-s t-mono t-b" text-anchor="middle">16</text>
+<text x="510" y="305" class="t t-s k-fis" text-anchor="start">16 reemplaza a 20 en T[4]</text>
+<text x="48" y="333" class="t t-s t-m" text-anchor="middle">10</text>
+<text x="120" y="333" class="t t-s t-mono t-b" text-anchor="middle">22</text>
+<rect x="163" y="318" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="333" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="318" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="333" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="275" y="318" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="333" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="318" width="50" height="22" rx="4" class="caja"/>
+<text x="356" y="333" class="t t-s t-mono" text-anchor="middle">16</text>
+<rect x="387" y="318" width="50" height="22" rx="4" class="c-enl"/>
+<text x="412" y="333" class="t t-s t-mono t-b" text-anchor="middle">22</text>
+<text x="510" y="333" class="t t-s k-enl" text-anchor="start">agrega 22 al final: largo 5</text>
+<text x="48" y="361" class="t t-s t-m" text-anchor="middle">11</text>
+<text x="120" y="361" class="t t-s t-mono t-b" text-anchor="middle">19</text>
+<rect x="163" y="346" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="361" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="346" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="361" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="275" y="346" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="361" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="346" width="50" height="22" rx="4" class="caja"/>
+<text x="356" y="361" class="t t-s t-mono" text-anchor="middle">16</text>
+<rect x="387" y="346" width="50" height="22" rx="4" class="c-fis"/>
+<text x="412" y="361" class="t t-s t-mono t-b" text-anchor="middle">19</text>
+<text x="510" y="361" class="t t-s k-fis" text-anchor="start">19 reemplaza a 22 en T[5]</text>
+<text x="48" y="389" class="t t-s t-m" text-anchor="middle">12</text>
+<text x="120" y="389" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<rect x="163" y="374" width="50" height="22" rx="4" class="caja"/>
+<text x="188" y="389" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="219" y="374" width="50" height="22" rx="4" class="caja"/>
+<text x="244" y="389" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="275" y="374" width="50" height="22" rx="4" class="caja"/>
+<text x="300" y="389" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="331" y="374" width="50" height="22" rx="4" class="caja"/>
+<text x="356" y="389" class="t t-s t-mono" text-anchor="middle">16</text>
+<rect x="387" y="374" width="50" height="22" rx="4" class="caja"/>
+<text x="412" y="389" class="t t-s t-mono" text-anchor="middle">19</text>
+<rect x="443" y="374" width="50" height="22" rx="4" class="c-enl"/>
+<text x="468" y="389" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<text x="510" y="389" class="t t-s k-enl" text-anchor="start">agrega 25 al final: largo 6</text>
+<line x1="20" y1="410" x2="700" y2="410" class="ln"/>
+<text x="20" y="430" class="t t-s t-b" text-anchor="start">Largo de la LIS: 6, el tamaño final de T.</text>
+<text x="20" y="454" class="t t-s" text-anchor="start">T no es la subsecuencia: el 10 llegó en la semana 8, después del 14. Una LIS de verdad: 9, 11, 14, 16, 19, 25.</text>
+</svg></div><figcaption><b>El arreglo de colas con las doce ventas.</b> Cada fila es una semana: su venta y cómo queda T después. Verde: una cola nueva al final (la racha más larga creció en 1). Ámbar: la venta reemplaza a la primera cola mayor o igual, que baja. T siempre queda ordenado, y su largo final, 6, es el de la LIS.</figcaption></figure><div class="prose"><p>Con las ventas, <span class="math">T</span> termina en <span class="math">[9, 10, 14, 16, 19, 25]</span>, pero no es la subsecuencia: el 10 llegó en la semana 8, después del 14. Para reconstruirla hay que guardar, para cada elemento, quién era su antecesor en el momento de insertarlo. Este algoritmo se conoce como el de las pilas de paciencia (<i>patience sorting</i>), porque es la estrategia voraz del solitario que se juega apilando cartas.</p></div></section>
+<section><h2>Multiplicación de cadenas de matrices y el intervalo como subproblema</h2><div class="prose"><p>Hasta aquí los subproblemas eran <b>prefijos</b>: los primeros <span class="math">i</span> objetos, las primeras <span class="math">i</span> letras. Hay problemas donde el subproblema natural es un <b>intervalo</b> <span class="math">[i, j]</span>, y el más conocido es multiplicar una cadena de matrices.</p><p>Multiplicar una matriz de <span class="math">p \times q</span> por otra de <span class="math">q \times r</span> cuesta <span class="math">pqr</span> multiplicaciones escalares. El producto de matrices es asociativo, así que <span class="math">A_1 A_2 \cdots A_n</span> da lo mismo con cualquier paréntesis, pero el costo cambia mucho. Con las seis matrices del ejemplo de Cormen y coautores, de dimensiones <span class="math">30 \times 35</span>, <span class="math">35 \times 15</span>, <span class="math">15 \times 5</span>, <span class="math">5 \times 10</span>, <span class="math">10 \times 20</span> y <span class="math">20 \times 25</span>, multiplicar de izquierda a derecha cuesta 40.500, la peor manera cuesta 58.000 y la mejor, <span class="math">((A_1(A_2A_3))((A_4A_5)A_6))</span>, cuesta <b>15.125</b>. El número de formas de poner paréntesis es un <b>número de Catalan</b> (<i>Catalan number</i>), la sucesión 1, 1, 2, 5, 14, 42… que cuenta árboles binarios, y crece como <span class="math">4^n/n^{3/2}</span>: 42 para seis matrices, más de 1.700 millones para veinte.</p><p>Escribe las dimensiones como <span class="math">p_0, p_1, \dots, p_n</span>, de modo que <span class="math">A_i</span> es de <span class="math">p_{i-1} \times p_i</span>, y sea <span class="math">m(i, j)</span> el menor costo de calcular <span class="math">A_i \cdots A_j</span>. La última multiplicación parte el intervalo en algún <span class="math">k</span>: primero <span class="math">A_i \cdots A_k</span>, después <span class="math">A_{k+1} \cdots A_j</span>, y al final se multiplican los dos resultados, de <span class="math">p_{i-1} \times p_k</span> y <span class="math">p_k \times p_j</span>.</p></div><div class="enunciado enunciado-teorema" id="c12-cadena"><p class="enunciado-t"><b>Teorema 12.8</b> <span class="nombre">(recurrencia de la cadena de matrices)</span></p><p><span class="math">m(i, i) = 0</span>, y para <span class="math">i &lt; j</span>:</p><div class="math-display">m(i, j) = \min_{i \le k &lt; j} \Big( m(i, k) + m(k+1, j) + p_{i-1}\, p_k\, p_j \Big).</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-cadena">Teorema 12.8</a></summary><p>Toda forma de poner paréntesis a <span class="math">A_i \cdots A_j</span> con <span class="math">i &lt; j</span> tiene una última multiplicación, que une el producto de <span class="math">A_i \cdots A_k</span> con el de <span class="math">A_{k+1} \cdots A_j</span> para algún <span class="math">k</span> entre <span class="math">i</span> y <span class="math">j-1</span>, y cuesta <span class="math">p_{i-1} p_k p_j</span> sin importar cómo se calcularon las dos partes. El costo total es esa cantidad más el costo de cada parte. Si una parte no se calculara de la manera óptima, cambiarla por la óptima bajaría el total sin tocar la otra (las dos partes usan matrices distintas: el pegado es legal). Así que, fijado <span class="math">k</span>, el mejor costo es <span class="math">m(i,k) + m(k+1,j) + p_{i-1}p_kp_j</span>, y <span class="math">m(i,j)</span> es el menor de esos valores sobre todos los <span class="math">k</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Hay <span class="math">\Theta(n^2)</span> intervalos y cada uno prueba hasta <span class="math">n</span> cortes: <span class="math">\Theta(n^3)</span> en total. El orden de llenado es lo nuevo: la celda <span class="math">m(i, j)</span> depende de intervalos más cortos, así que la tabla se llena <b>por diagonales</b>, primero los intervalos de largo 1, después los de largo 2, y así hasta el de largo <span class="math">n</span>.</p></div><figure class="fig fig-esquema" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 822 324" style="min-width:700px" role="img" aria-label="Cadena de seis matrices partida en k igual a 3, con el costo 7.875 más 3.500 más 3.750 igual a 15.125, y la tabla triangular m(i,j) que se llena por diagonales hasta m(1,6) igual a 15.125">
+<defs><marker id="c12d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LA ÚLTIMA MULTIPLICACIÓN PARTE EL INTERVALO EN DOS</text>
+<rect x="20" y="50" width="52" height="40" rx="6" class="c-tra"/><text x="46" y="68" class="t t-s t-b" text-anchor="middle">A1</text><text x="46" y="84" class="t t-xs" text-anchor="middle">30×35</text>
+<rect x="78" y="50" width="52" height="40" rx="6" class="c-tra"/><text x="104" y="68" class="t t-s t-b" text-anchor="middle">A2</text><text x="104" y="84" class="t t-xs" text-anchor="middle">35×15</text>
+<rect x="136" y="50" width="52" height="40" rx="6" class="c-tra"/><text x="162" y="68" class="t t-s t-b" text-anchor="middle">A3</text><text x="162" y="84" class="t t-xs" text-anchor="middle">15×5</text>
+<rect x="194" y="50" width="52" height="40" rx="6" class="c-apl"/><text x="220" y="68" class="t t-s t-b" text-anchor="middle">A4</text><text x="220" y="84" class="t t-xs" text-anchor="middle">5×10</text>
+<rect x="252" y="50" width="52" height="40" rx="6" class="c-apl"/><text x="278" y="68" class="t t-s t-b" text-anchor="middle">A5</text><text x="278" y="84" class="t t-xs" text-anchor="middle">10×20</text>
+<rect x="310" y="50" width="52" height="40" rx="6" class="c-apl"/><text x="336" y="68" class="t t-s t-b" text-anchor="middle">A6</text><text x="336" y="84" class="t t-xs" text-anchor="middle">20×25</text>
+<line x1="194" y1="42" x2="194" y2="100" style="stroke:var(--c-fis);stroke-width:2.5;stroke-dasharray:5 3"/>
+<text x="194" y="116" class="t t-s t-b k-fis" text-anchor="middle">corte en k = 3</text>
+<text x="20" y="146" class="t t-mono" text-anchor="start">m(1,3) + m(4,6) + p₀·p₃·p₆</text>
+<text x="20" y="168" class="t t-mono" text-anchor="start">= 7.875 + 3.500 + 30·5·25</text>
+<text x="20" y="190" class="t t-mono t-b" text-anchor="start">= 7.875 + 3.500 + 3.750 = 15.125</text>
+<text x="20" y="226" class="t t-s" text-anchor="start">Mejor: ((A1(A2A3))((A4A5)A6)) · 15.125</text>
+<text x="20" y="248" class="t t-s" text-anchor="start">De izquierda a derecha: 40.500</text>
+<text x="20" y="270" class="t t-s" text-anchor="start">La peor de las 42 formas: 58.000</text>
+<text x="430" y="24" class="t t-xs t-b t-m" text-anchor="start">LA TABLA m(i, j), POR DIAGONALES</text>
+<text x="461.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 1</text>
+<text x="523.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 2</text>
+<text x="585.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 3</text>
+<text x="647.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 4</text>
+<text x="709.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 5</text>
+<text x="771.0" y="52" class="t t-xs t-m" text-anchor="middle">j = 6</text>
+<text x="422" y="81.0" class="t t-xs t-m" text-anchor="end">i = 1</text>
+<rect x="430" y="60" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="461.0" y="81.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<rect x="492" y="60" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="523.0" y="81.0" class="t t-xs t-mono" text-anchor="middle">15.750</text>
+<rect x="554" y="60" width="62" height="34" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="585.0" y="81.0" class="t t-xs t-mono" text-anchor="middle">7.875</text>
+<rect x="616" y="60" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="647.0" y="81.0" class="t t-xs t-mono" text-anchor="middle">9.375</text>
+<rect x="678" y="60" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="709.0" y="81.0" class="t t-xs t-mono" text-anchor="middle">11.875</text>
+<rect x="740" y="60" width="62" height="34" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:2"/>
+<text x="771.0" y="81.0" class="t t-xs t-mono t-b" text-anchor="middle">15.125</text>
+<text x="422" y="115.0" class="t t-xs t-m" text-anchor="end">i = 2</text>
+<rect x="492" y="94" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="523.0" y="115.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<rect x="554" y="94" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="585.0" y="115.0" class="t t-xs t-mono" text-anchor="middle">2.625</text>
+<rect x="616" y="94" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="647.0" y="115.0" class="t t-xs t-mono" text-anchor="middle">4.375</text>
+<rect x="678" y="94" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="709.0" y="115.0" class="t t-xs t-mono" text-anchor="middle">7.125</text>
+<rect x="740" y="94" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="771.0" y="115.0" class="t t-xs t-mono" text-anchor="middle">10.500</text>
+<text x="422" y="149.0" class="t t-xs t-m" text-anchor="end">i = 3</text>
+<rect x="554" y="128" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="585.0" y="149.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<rect x="616" y="128" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="647.0" y="149.0" class="t t-xs t-mono" text-anchor="middle">750</text>
+<rect x="678" y="128" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="709.0" y="149.0" class="t t-xs t-mono" text-anchor="middle">2.500</text>
+<rect x="740" y="128" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="771.0" y="149.0" class="t t-xs t-mono" text-anchor="middle">5.375</text>
+<text x="422" y="183.0" class="t t-xs t-m" text-anchor="end">i = 4</text>
+<rect x="616" y="162" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="647.0" y="183.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<rect x="678" y="162" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="709.0" y="183.0" class="t t-xs t-mono" text-anchor="middle">1.000</text>
+<rect x="740" y="162" width="62" height="34" style="fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:1.6"/>
+<text x="771.0" y="183.0" class="t t-xs t-mono" text-anchor="middle">3.500</text>
+<text x="422" y="217.0" class="t t-xs t-m" text-anchor="end">i = 5</text>
+<rect x="678" y="196" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="709.0" y="217.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<rect x="740" y="196" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="771.0" y="217.0" class="t t-xs t-mono" text-anchor="middle">5.000</text>
+<text x="422" y="251.0" class="t t-xs t-m" text-anchor="end">i = 6</text>
+<rect x="740" y="230" width="62" height="34" style="fill:var(--card);stroke:var(--line)"/>
+<text x="771.0" y="251.0" class="t t-xs t-mono" text-anchor="middle">0</text>
+<text x="430" y="288" class="t t-s t-m" text-anchor="start">Diagonal 0: un solo factor, costo 0. Cada diagonal usa las anteriores.</text>
+<text x="430" y="308" class="t t-s t-m" text-anchor="start">Ámbar: las dos celdas que usa el corte k = 3 para m(1, 6).</text>
+</svg></div><figcaption><b>El intervalo como subproblema.</b> A la izquierda, la cadena A1…A6 y un corte en k = 3: la última multiplicación une A1A2A3 con A4A5A6 y cuesta 30 · 5 · 25 = 3.750. A la derecha, la tabla triangular m(i, j): la diagonal principal vale 0, y cada diagonal siguiente se llena con las anteriores. La celda m(1, 6) = 15.125 mira pares de celdas, uno en su fila y otro en su columna, uno por cada corte posible.</figcaption></figure><div class="prose"><p>El mismo esquema de intervalos resuelve otros problemas: el <b>árbol binario de búsqueda óptimo</b> (<i>optimal binary search tree</i>), que ordena las llaves según cuánto se buscan, la triangulación de polígonos de costo mínimo y el algoritmo <b>CYK</b> (Cocke-Younger-Kasami, por sus tres autores), que decide si una frase pertenece a una <b>gramática libre de contexto</b> (<i>context-free grammar</i>), reglas que arman frases con piezas más chicas (las gramáticas están en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>).</p></div></section>
+<section><h2>Reconstruir la solución, no solo su valor</h2><div class="prose"><p>Todas las tablas de este capítulo guardan <b>valores</b>: 19 mil de ventas extra, distancia 2, 15.125 multiplicaciones. Casi siempre lo que se necesita es la <b>solución</b>: qué campañas comprar, qué letras cambiar, dónde poner los paréntesis. Hay dos maneras de obtenerla.</p><ol class="steps"><li><span><b>Guardar la decisión.</b> Junto a cada celda se guarda cuál de las opciones ganó: «tomé el objeto», «vine de la diagonal», «corté en <span class="math">k = 3</span>». Después, desde la celda de la respuesta, se siguen esas flechas hasta un caso base. Es lo que hace la tabla <code>s[i][j]</code> de la cadena de matrices.</span></li><li><span><b>Recalcular la decisión.</b> Si la tabla está completa, cada decisión se puede deducir comparando la celda con sus candidatas. En la mochila, si <span class="math">K(i, w) \ne K(i-1, w)</span>, el objeto <span class="math">i</span> se tomó, y se sigue desde <span class="math">K(i-1, w - c_i)</span>. Así reconstruye la práctica las campañas.</span></li></ol><p>Seguir las flechas cuesta un paso por decisión: <span class="math">O(n)</span> en la mochila, <span class="math">O(m+n)</span> en la distancia de edición. Pero hay un costo escondido. Para reconstruir hace falta <b>toda</b> la tabla, mientras que el valor solo necesitaba la fila anterior. Para dos cadenas de un millón de letras, la tabla completa tiene <span class="math">10^{12}</span> celdas. El algoritmo de Hirschberg (1975) resuelve eso: obtiene el alineamiento en espacio lineal partiendo la tabla por la mitad con divide y vencerás, a cambio de duplicar el tiempo.</p><p>La programación dinámica también es el lenguaje de las decisiones que se toman por etapas: cuánto producir cada mes, cuándo reponer el inventario, qué ruta seguir en una red. Esa mirada, con el principio de optimalidad de Bellman aplicado a planificar, es de <a href="https://aaramirez.github.io/investigacion-de-operaciones/temario.html" target="_blank" rel="noopener">Investigación de operaciones</a>. La versión con azar y recompensas, la de los agentes que aprenden, está en <a href="https://aaramirez.github.io/aprendizaje-por-refuerzo/04-programacion-dinamica.html" target="_blank" rel="noopener">Aprendizaje por refuerzo</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El corrector del buscador: distancia de edición con reconstrucción</h3></div><p>Vas a calcular la distancia de edición con la tabla completa, reconstruir las operaciones y usarla para sugerir productos del catálogo. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en la práctica anterior.</p><ol class="steps"><li><span>Guarda este programa como <code>corrector.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Distancia de edición con reconstrucción, y un corrector mínimo para el buscador de la tienda."""</span>
+<span class="ln"></span>
+<span class="ln">def edicion(x, y):</span>
+<span class="ln">    m, n = len(x), len(y)</span>
+<span class="ln">    D = [[0] * (n + 1) for _ in range(m + 1)]</span>
+<span class="ln">    for i in range(m + 1):</span>
+<span class="ln">        D[i][0] = i</span>
+<span class="ln">    for j in range(n + 1):</span>
+<span class="ln">        D[0][j] = j</span>
+<span class="ln">    for i in range(1, m + 1):</span>
+<span class="ln">        for j in range(1, n + 1):</span>
+<span class="ln">            D[i][j] = min(D[i - 1][j] + 1,                          # borrar x[i]</span>
+<span class="ln">                          D[i][j - 1] + 1,                          # insertar y[j]</span>
+<span class="ln">                          D[i - 1][j - 1] + (x[i - 1] != y[j - 1])) # cambiar o conservar</span>
+<span class="ln">    pasos, i, j = [], m, n                                          # seguir las flechas hacia atrás</span>
+<span class="ln">    while i &gt; 0 or j &gt; 0:</span>
+<span class="ln">        if i &gt; 0 and j &gt; 0 and D[i][j] == D[i - 1][j - 1] + (x[i - 1] != y[j - 1]):</span>
+<span class="ln">            if x[i - 1] != y[j - 1]:</span>
+<span class="ln">                pasos.append(f"cambiar '{x[i - 1]}' por '{y[j - 1]}' en la posicion {i}")</span>
+<span class="ln">            i, j = i - 1, j - 1</span>
+<span class="ln">        elif i &gt; 0 and D[i][j] == D[i - 1][j] + 1:</span>
+<span class="ln">            pasos.append(f"borrar '{x[i - 1]}' de la posicion {i}")</span>
+<span class="ln">            i -= 1</span>
+<span class="ln">        else:</span>
+<span class="ln">            pasos.append(f"insertar '{y[j - 1]}' en la posicion {j}")</span>
+<span class="ln">            j -= 1</span>
+<span class="ln">    return D[m][n], pasos[::-1]</span>
+<span class="ln"></span>
+<span class="ln">for x, y in [("cafetrea", "cafetera"), ("relog", "reloj"), ("olla", "hola")]:</span>
+<span class="ln">    d, pasos = edicion(x, y)</span>
+<span class="ln">    print(f"{x} -&gt; {y}: distancia {d}")</span>
+<span class="ln">    for p in pasos:</span>
+<span class="ln">        print("   ", p)</span>
+<span class="ln"></span>
+<span class="ln">vocabulario = ["cafetera", "olla", "parlante", "reloj", "lampara", "cuaderno", "pelota", "bloques"]</span>
+<span class="ln">for escrita in ["cafetrea", "parlnte", "relog", "pelotta", "cuadreno", "bicicleta"]:</span>
+<span class="ln">    mejor = min(vocabulario, key=lambda p: edicion(escrita, p)[0])</span>
+<span class="ln">    d = edicion(escrita, mejor)[0]</span>
+<span class="ln">    print(f"'{escrita}': " + (f"quisiste decir '{mejor}'? (distancia {d})" if d &lt;= 2 else "sin sugerencia"))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 39 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python corrector.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 corrector.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> «cafetrea» queda a distancia 2 de «cafetera», con dos cambios en las posiciones 6 y 7, el mismo camino del diagrama. «olla» y «hola» también están a distancia 2, con dos cambios en las dos primeras letras; borrar una l e insertar una h al principio cuesta lo mismo, y el programa se queda con el primer camino que encuentra. El corrector sugiere bien las cinco primeras y no sugiere nada para «bicicleta», que está lejos de todo el vocabulario: el umbral de 2 evita sugerencias absurdas. El corrector compara contra cada palabra del vocabulario, <span class="math">\Theta(mn)</span> por comparación: con cientos de miles de nombres ya es lento, y por eso los buscadores reales indexan las variantes.</p></div><div class="caso"><b>Un caso real</b><p>TeX, el sistema de composición tipográfica que Donald Knuth creó a fines de los años setenta, decide dónde cortar las líneas de un párrafo con programación dinámica. Un procesador de textos sencillo llena cada línea con todas las palabras que caben y pasa a la siguiente: es un algoritmo voraz, y a veces deja una línea muy apretada seguida de una casi vacía. El algoritmo de Knuth y Michael Plass (1981) asigna a cada línea posible una «maldad» según cuánto hay que estirar o encoger sus espacios, y busca el conjunto de cortes con la menor maldad total en todo el párrafo. Los subproblemas son «el mejor modo de componer el párrafo hasta este punto de corte», y cada uno se apoya en los anteriores. Por eso un cambio en la última línea puede mover un corte de la primera, y los párrafos de TeX se ven parejos.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La programación dinámica sirve cuando un problema tiene subestructura óptima (su solución óptima está hecha de soluciones óptimas de subproblemas, cosa que se demuestra cortando y pegando) y subproblemas superpuestos (los mismos se repiten muchas veces). Se escribe una recurrencia, se demuestra correcta y se calcula cada subproblema una vez, de arriba hacia abajo con una libreta o de abajo hacia arriba con una tabla en orden topológico. El costo es el número de subproblemas por el trabajo de cada uno: Fibonacci baja de 2,7 millones de llamadas a 31 cálculos, y la mochila del presupuesto encuentra en 66 celdas los 19 mil que el voraz no ve. Al final se siguen las decisiones guardadas para reconstruir la solución, no solo su valor.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué mergesort no se beneficia de la memoización y Fibonacci sí?</summary><p>Porque en mergesort las dos mitades son subproblemas distintos que nunca se repiten; no hay subproblemas superpuestos. En Fibonacci, F(n−2) se pide desde F(n) y desde F(n−1), y así hacia abajo: hay solo n + 1 subproblemas distintos en un árbol exponencial.</p></details><details><summary>En la mochila del presupuesto, ¿cuánto vale K(2, 5) y por qué K(3, 10) es 19?</summary><p>K(2, 5) = 10: con buscadores y redes sociales y 5 mil, solo cabe redes sociales. K(3, 10) = máx(K(2, 10), 9 + K(2, 5)) = máx(13, 19) = 19: conviene comprar video.</p></details><details><summary>¿Por qué el algoritmo de la mochila, de tiempo Θ(nW), no contradice que el problema sea NP-difícil?</summary><p>Porque W no es el tamaño de la entrada: W se escribe con unos log₂ W bits, y nW es exponencial en ese tamaño. El algoritmo es pseudopolinomial.</p></details><details><summary>¿Cuánto vale la distancia de edición entre «casa» y «cosas»?</summary><p>2: cambiar la a por o y agregar una s al final.</p></details><details><summary>Con la secuencia 5, 2, 8, 6, 3, 6, 9, 7, ¿cómo queda el arreglo de colas T y cuánto mide la LIS?</summary><p>T pasa por [5], [2], [2, 8], [2, 6], [2, 3], [2, 3, 6], [2, 3, 6, 9] y [2, 3, 6, 7]: la LIS mide 4, por ejemplo 2, 3, 6, 9.</p></details><details><summary>¿En qué orden se llena la tabla de la cadena de matrices y por qué?</summary><p>Por diagonales, de los intervalos más cortos a los más largos, porque m(i, j) depende de m(i, k) y m(k + 1, j), que son intervalos más cortos.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la distancia de Damerau-Levenshtein y por qué la versión «restringida» no es una métrica?<small>Pista: busca «optimal string alignment distance triangle inequality».</small></li><li>¿Cómo funciona el algoritmo de Myers que usa <code>git diff</code>, y qué es el «camino D» en su grafo de edición?<small>Pista: busca «Myers 1986 An O(ND) difference algorithm».</small></li><li>¿Qué es el algoritmo de Viterbi y por qué se dice que es programación dinámica sobre un modelo oculto de Markov?<small>Pista: busca «Viterbi algorithm dynamic programming trellis».</small></li><li>¿Qué es la alineación temporal dinámica (<i>dynamic time warping</i>) y para qué se usa con series de tiempo?<small>Pista: busca «dynamic time warping Sakoe Chiba».</small></li><li>¿Qué dice la desigualdad cuadrangular de Knuth y Yao, y cómo baja el árbol de búsqueda óptimo de O(n³) a O(n²)?<small>Pista: busca «Knuth optimization optimal binary search tree quadrangle inequality».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://en.wikipedia.org/wiki/Knuth%E2%80%93Plass_line-breaking_algorithm" target="_blank" rel="noopener">Knuth–Plass line-breaking algorithm <small>cómo corta TeX las líneas de un párrafo con programación dinámica, con la referencia al artículo de 1981, en inglés</small></a><a class="vid" href="https://doi.org/10.1007/BF01840446" target="_blank" rel="noopener">An O(ND) difference algorithm and its variations <small>el artículo de Eugene Myers (1986) detrás de <code>git diff</code>, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/functools.html#functools.cache" target="_blank" rel="noopener">functools.cache <small>la documentación oficial de la memoización en Python, en inglés</small></a><a class="vid" href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/" target="_blank" rel="noopener">Dynamic Programming (MIT 6.006) <small>la primera clase de programación dinámica del curso abierto del MIT, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-3"]');
+  const $=s=>raiz.querySelector(s);
+  const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const MAXDIB=8,NS='http://www.w3.org/2000/svg';
+  let n=5,cache=false,nodos=[],visibles=0,timer=null;
+  const F=[0,1];for(let k=2;k<=32;k++)F.push(F[k-1]+F[k-2]);
+  const llamadas=(k,c)=>c?(k<2?1:2*k-1):2*F[k+1]-1;
+  function armar(){
+    nodos=[];const vistos=new Set();const veces={};
+    (function rec(k,d,padre){
+      const id=nodos.length;const nd={k,d,padre,hijos:[],hit:false};nodos.push(nd);
+      veces[k]=(veces[k]||0)+1;
+      if(cache&&k>=2&&vistos.has(k)){nd.hit=true;return id;}
+      if(k>=2){nd.hijos.push(rec(k-1,d+1,id));nd.hijos.push(rec(k-2,d+1,id));}
+      vistos.add(k);return id;
+    })(n,0,-1);
+    nodos.forEach(nd=>{nd.repetida=!cache&&veces[nd.k]>1&&nd.k>=2;});
+    let hoja=0;
+    (function lay(id){const nd=nodos[id];if(!nd.hijos.length){nd.x=hoja++;}else{nd.hijos.forEach(lay);nd.x=(nodos[nd.hijos[0]].x+nodos[nd.hijos[1]].x)/2;}})(0);
+    return hoja;
+  }
+  let hojas=1;
+  function reiniciar(){parar();if(n<=MAXDIB){hojas=armar();visibles=1;}else{nodos=[];visibles=0;}dibujar();}
+  function dibujar(){
+    const lz=$('#c12l3-lz');
+    if(n>MAXDIB){lz.innerHTML='<p class="c12l3-nada">Con n = '+n+' el árbol '+(cache?'tiene '+nf(llamadas(n,true))+' nodos, pero el dibujo se reserva hasta n = '+MAXDIB+'.':'tendría '+nf(llamadas(n,false))+' nodos: no cabe en ninguna pantalla.')+' Las cuentas de abajo siguen valiendo.</p>';texto();return;}
+    const sx=46,sy=52,ancho=Math.max(320,(hojas-1)*sx+70),maxd=Math.max(...nodos.map(d=>d.d)),alto=maxd*sy+50;
+    let s='<svg viewBox="0 0 '+ancho+' '+alto+'" width="'+ancho+'" role="img" aria-label="Árbol de llamadas de fib('+n+') '+(cache?'con':'sin')+' caché, '+visibles+' de '+nodos.length+' llamadas a la vista">';
+    const X=nd=>35+nd.x*sx,Y=nd=>25+nd.d*sy;
+    for(let id=1;id<visibles;id++){const nd=nodos[id],p=nodos[nd.padre];s+='<line x1="'+X(p)+'" y1="'+Y(p)+'" x2="'+X(nd)+'" y2="'+Y(nd)+'" style="stroke:var(--muted);stroke-width:1.3"/>';}
+    for(let id=0;id<visibles;id++){const nd=nodos[id];
+      let f='--card',b='--ink';
+      if(nd.hit){f='--good-soft';b='--good';}else if(nd.repetida){f='--c-tra-s';b='--c-tra';}
+      if(id===visibles-1&&visibles<nodos.length){f='--accent-soft';b='--accent';}
+      s+='<rect x="'+(X(nd)-20)+'" y="'+(Y(nd)-11)+'" width="40" height="22" rx="11" style="fill:var('+f+');stroke:var('+b+');stroke-width:1.5"/>';
+      s+='<text x="'+X(nd)+'" y="'+(Y(nd)+4)+'" text-anchor="middle" style="font:600 11px var(--f-display);fill:var(--ink)">F('+nd.k+')</text>';}
+    lz.innerHTML=s+'</svg>';
+    texto();
+  }
+  function texto(){
+    const sin=llamadas(n,false),con=llamadas(n,true);
+    let t='<span class="big">fib('+n+') = '+nf(F[n])+' · '+(cache?'con':'sin')+' caché: '+nf(cache?con:sin)+' llamadas</span>';
+    if(n<=MAXDIB)t+='<span>A la vista: '+visibles+' de '+nodos.length+' llamadas'+(visibles<nodos.length?'. La azul fuerte es la que está en curso.':'.')+'</span>';
+    t+='<span>Sin caché: '+nf(sin)+' llamadas (2·F('+(n+1)+') − 1). Con caché: '+nf(con)+' llamadas: cada F(k) se calcula una vez ('+(n<2?1:n+1)+' cálculos) y las otras '+(con-(n<2?1:n+1))+' vuelven de inmediato.</span>';
+    if(n>=2){const r1=llamadas(n,false)/llamadas(n-1,false);
+      t+='<span>Al pasar de n = '+(n-1)+' a n = '+n+', sin caché las llamadas se multiplican por '+r1.toFixed(2).replace('.',',')+' (tiende a φ ≈ 1,618); con caché suben en 2.</span>';}
+    if(!cache&&n>=4&&n<=MAXDIB)t+='<span class="warn">Los nodos morados son subproblemas que ya se calcularon en otra rama: F(2) aparece '+nf(F[n-1])+' veces.</span>';
+    if(cache&&n>=3&&n<=MAXDIB)t+='<span class="ok">Las hojas verdes encuentran la respuesta guardada y no bajan más: el árbol queda como una espina.</span>';
+    $('#c12l3-out').innerHTML=t;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;}$('#c12l3-play').textContent='Reproducir';}
+  function avanzar(){if(visibles<nodos.length){visibles++;dibujar();return true;}return false;}
+  $('#c12l3-paso').addEventListener('click',()=>{parar();avanzar();});
+  $('#c12l3-todo').addEventListener('click',()=>{parar();visibles=nodos.length;dibujar();});
+  $('#c12l3-play').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(n>MAXDIB)return;
+    if(visibles>=nodos.length){visibles=1;dibujar();}
+    $('#c12l3-play').textContent='Pausa';
+    timer=setInterval(()=>{if(!avanzar())parar();},matchMedia('(prefers-reduced-motion: reduce)').matches?60:Math.max(70,500-nodos.length*6));
+  });
+  function modo(c){cache=c;$('#c12l3-sin').setAttribute('aria-pressed',String(!c));$('#c12l3-con').setAttribute('aria-pressed',String(c));reiniciar();}
+  $('#c12l3-sin').addEventListener('click',()=>modo(false));
+  $('#c12l3-con').addEventListener('click',()=>modo(true));
+  $('#c12l3-n').addEventListener('input',e=>{n=+e.target.value;$('#c12l3-no').textContent=n;reiniciar();});
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const OBJ=[['Anuncios en buscadores',6,13],['Redes sociales',5,10],['Video',5,9],['Correo a clientes',3,5],['Cupones en la app',2,3]];
+  const n=OBJ.length;
+  let W=10,K,dec,i,w,celdas,comps,timer=null,lleno=false,camino=null;
+  function reiniciar(){
+    parar();
+    K=[];dec=[];for(let a=0;a<=n;a++){K.push(new Array(W+1).fill(a===0?0:null));dec.push(new Array(W+1).fill(''));}
+    i=1;w=0;celdas=0;comps=0;lleno=false;camino=null;
+    construir();pintar(null);
+  }
+  function construir(){
+    let h='<thead><tr><th class="c12l1-fila" scope="col">campaña (costo; ventas) \\ w</th>';
+    for(let c=0;c<=W;c++)h+='<th scope="col">'+c+'</th>';
+    h+='</tr></thead><tbody>';
+    for(let a=0;a<=n;a++){
+      h+='<tr><th class="c12l1-fila" scope="row">'+(a===0?'0 · ninguna':a+' · '+OBJ[a-1][0]+' ('+OBJ[a-1][1]+'; '+OBJ[a-1][2]+')')+'</th>';
+      for(let c=0;c<=W;c++)h+='<td data-i="'+a+'" data-w="'+c+'"></td>';
+      h+='</tr>';
+    }
+    $('#c12l1-t').innerHTML=h+'</tbody>';
+  }
+  const celda=(a,c)=>$('td[data-i="'+a+'"][data-w="'+c+'"]');
+  function paso(){
+    if(lleno)return null;
+    const [nom,c,v]=OBJ[i-1];
+    const arriba=K[i-1][w];let info={i,w,nom,c,v,arriba};
+    if(c<=w){comps++;const tomar=v+K[i-1][w-c];info.tomar=tomar;
+      if(tomar>arriba){K[i][w]=tomar;dec[i][w]='↖';}else{K[i][w]=arriba;dec[i][w]='↑';}}
+    else{K[i][w]=arriba;dec[i][w]='↑';}
+    celdas++;
+    w++;if(w>W){w=0;i++;}
+    if(i>n)lleno=true;
+    return info;
+  }
+  function pintar(info){
+    raiz.querySelectorAll('td').forEach(td=>{const a=+td.dataset.i,c=+td.dataset.w;const val=K[a][c];
+      td.className=val===null?'c12l1-vacia':'';
+      td.innerHTML=(val===null?'·':val)+(dec[a][c]?'<span class="c12l1-f" aria-hidden="true">'+dec[a][c]+'</span>':'');});
+    if(camino)camino.forEach(([a,c])=>celda(a,c).classList.add('c12l1-camino'));
+    let t='';
+    if(info){
+      celda(info.i,info.w).classList.add('c12l1-actual');
+      celda(info.i-1,info.w).classList.add('c12l1-arriba');
+      if(info.tomar!==undefined)celda(info.i-1,info.w-info.c).classList.add('c12l1-diag');
+      t+='<span class="big">K('+info.i+', '+info.w+') = '+(info.tomar===undefined
+        ?'K('+(info.i-1)+', '+info.w+') = '+info.arriba+'</span><span>'+info.nom+' cuesta '+info.c+' y el presupuesto es '+info.w+': no cabe, se copia la celda de arriba.</span>'
+        :'máx( K('+(info.i-1)+', '+info.w+'), '+info.v+' + K('+(info.i-1)+', '+(info.w-info.c)+') ) = máx( '+info.arriba+', '+info.tomar+' ) = '+K[info.i][info.w]+'</span><span>'+(info.tomar>info.arriba?'Conviene comprar '+info.nom+': la celda viene de la diagonal (↖).':'No conviene comprar '+info.nom+': la celda viene de arriba (↑).')+'</span>');
+    }else if(!lleno&&celdas===0){t+='<span class="big">La fila 0 vale 0: sin campañas no hay ventas extra.</span><span>Pulsa «Un paso» para llenar K(1, 0).</span>';}
+    t+='<span>Celdas calculadas: '+celdas+' de '+(n*(W+1))+' (la tabla tiene '+((n+1)*(W+1))+' con la fila 0, el caso base) · comparaciones del máximo: '+comps+' · trabajo Θ(n·W): '+n+' filas × '+(W+1)+' columnas</span>';
+    if(lleno){
+      t+='<span class="ok">Mejor valor con '+W+' mil: '+K[n][W]+' mil de ventas extra.</span>';
+      const g=voraz();
+      t+='<span>El voraz por razón ventas/costo compra '+g.lista.join(', ')+' y llega a '+g.valor+(g.valor===K[n][W]?': con este presupuesto acierta.':': se queda corto por '+(K[n][W]-g.valor)+'.')+'</span>';
+      if(camino){const el=elegidas();t+='<span class="ok">Reconstrucción: '+(el.length?el.join(' + '):'ninguna campaña')+'.</span>';}
+      else t+='<span>Pulsa «Reconstruir» para seguir las flechas desde la esquina.</span>';
+    }
+    $('#c12l1-out').innerHTML=t;
+  }
+  function voraz(){const ord=OBJ.map((o,k)=>k).sort((a,b)=>OBJ[b][2]/OBJ[b][1]-OBJ[a][2]/OBJ[a][1]);let cap=W,val=0,lista=[];
+    for(const k of ord)if(OBJ[k][1]<=cap){cap-=OBJ[k][1];val+=OBJ[k][2];lista.push(OBJ[k][0]);}
+    return {valor:val,lista:lista.length?lista:['nada']};}
+  function elegidas(){const el=[];let c=W;for(let a=n;a>=1;a--){if(K[a][c]!==K[a-1][c]){el.unshift(OBJ[a-1][0]);c-=OBJ[a-1][1];}}return el;}
+  function reconstruir(){terminar();camino=[];let c=W;for(let a=n;a>=1;a--){camino.push([a,c]);if(K[a][c]!==K[a-1][c])c-=OBJ[a-1][1];}camino.push([0,c]);pintar(null);}
+  function terminar(){parar();while(!lleno)paso();}
+  function parar(){if(timer){clearInterval(timer);timer=null;}$('#c12l1-play').textContent='Reproducir';}
+  $('#c12l1-paso').addEventListener('click',()=>{parar();const info=paso();pintar(info);});
+  $('#c12l1-play').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(lleno)reiniciar();
+    $('#c12l1-play').textContent='Pausa';
+    timer=setInterval(()=>{const info=paso();pintar(info);if(lleno)parar();},matchMedia('(prefers-reduced-motion: reduce)').matches?60:260);
+  });
+  $('#c12l1-fin').addEventListener('click',()=>{terminar();pintar(null);});
+  $('#c12l1-rec').addEventListener('click',reconstruir);
+  $('#c12l1-reset').addEventListener('click',reiniciar);
+  $('#c12l1-w').addEventListener('input',e=>{W=+e.target.value;$('#c12l1-wo').textContent=W;reiniciar();});
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  let X,Y,D,F,i,j,celdas,comps,lleno,timer=null;
+  const limpiar=s=>s.toLowerCase().replace(/\s+/g,'').slice(0,12);
+  function reiniciar(){
+    parar();
+    X=limpiar($('#c12l2-x').value);Y=limpiar($('#c12l2-y').value);
+    const m=X.length,n=Y.length;
+    D=[];F=[];for(let a=0;a<=m;a++){D.push(new Array(n+1).fill(null));F.push(new Array(n+1).fill(''));}
+    for(let a=0;a<=m;a++){D[a][0]=a;if(a)F[a][0]='↑';}
+    for(let b=0;b<=n;b++){D[0][b]=b;if(b)F[0][b]='←';}
+    i=1;j=1;celdas=0;comps=0;lleno=(m===0||n===0);
+    construir();pintar(null);
+  }
+  function construir(){
+    let h='<thead><tr><th scope="col"></th><th scope="col">ε</th>';
+    for(const c of Y)h+='<th scope="col">'+c+'</th>';
+    h+='</tr></thead><tbody>';
+    for(let a=0;a<=X.length;a++){
+      h+='<tr><th scope="row">'+(a===0?'ε':X[a-1])+'</th>';
+      for(let b=0;b<=Y.length;b++)h+='<td data-i="'+a+'" data-j="'+b+'"></td>';
+      h+='</tr>';
+    }
+    $('#c12l2-t').innerHTML=h+'</tbody>';
+  }
+  const celda=(a,b)=>$('td[data-i="'+a+'"][data-j="'+b+'"]');
+  function paso(){
+    if(lleno)return null;
+    const igual=X[i-1]===Y[j-1];comps++;
+    const borrar=D[i-1][j]+1,insertar=D[i][j-1]+1,diag=D[i-1][j-1]+(igual?0:1);
+    const v=Math.min(diag,borrar,insertar);
+    D[i][j]=v;F[i][j]=v===diag?'↖':v===borrar?'↑':'←';
+    const info={i,j,igual,borrar,insertar,diag,v};
+    celdas++;j++;if(j>Y.length){j=1;i++;}
+    if(i>X.length)lleno=true;
+    return info;
+  }
+  function camino(){
+    const ops=[],al=[[],[],[]];let a=X.length,b=Y.length;const celdasCam=[];
+    while(a>0||b>0){
+      celdasCam.push([a,b]);
+      if(a>0&&b>0&&D[a][b]===D[a-1][b-1]+(X[a-1]===Y[b-1]?0:1)){
+        const ig=X[a-1]===Y[b-1];
+        if(!ig)ops.unshift('cambiar «'+X[a-1]+'» por «'+Y[b-1]+'» (letra '+a+')');
+        al[0].unshift(X[a-1]);al[1].unshift(Y[b-1]);al[2].unshift(ig?'=':'✗');a--;b--;
+      }else if(a>0&&D[a][b]===D[a-1][b]+1){
+        ops.unshift('borrar «'+X[a-1]+'» (letra '+a+')');al[0].unshift(X[a-1]);al[1].unshift('-');al[2].unshift('B');a--;
+      }else{
+        ops.unshift('insertar «'+Y[b-1]+'»');al[0].unshift('-');al[1].unshift(Y[b-1]);al[2].unshift('I');b--;
+      }
+    }
+    celdasCam.push([0,0]);
+    return {ops,al,celdasCam};
+  }
+  function pintar(info){
+    raiz.querySelectorAll('td').forEach(td=>{const a=+td.dataset.i,b=+td.dataset.j,val=D[a][b];
+      td.className=val===null?'c12l2-vacia':'';
+      td.innerHTML=(val===null?'·':val)+(F[a][b]?'<span class="c12l2-f" aria-hidden="true">'+F[a][b]+'</span>':'');});
+    let t='';
+    $('#c12l2-al').textContent='';
+    if(info){
+      const a=info.i,b=info.j;
+      celda(a,b).classList.add('c12l2-actual');
+      [[a-1,b,info.borrar],[a,b-1,info.insertar],[a-1,b-1,info.diag]].forEach(([p,q,v])=>celda(p,q).classList.add(v===info.v?'c12l2-gana':'c12l2-cand'));
+      t+='<span class="big">D('+a+', '+b+') = mín( '+info.borrar+', '+info.insertar+', '+info.diag+' ) = '+info.v+'</span>';
+      t+='<span>«'+X[a-1]+'» y «'+Y[b-1]+'» '+(info.igual?'son iguales: la diagonal no suma nada.':'son distintas: la diagonal suma 1 (cambiar).')+' Borrar viene de arriba; insertar, de la izquierda.</span>';
+    }else if(celdas===0&&!lleno){
+      t+='<span class="big">La fila y la columna ε ya están: convertir un prefijo en la palabra vacía cuesta borrar todas sus letras.</span><span>Pulsa «Un paso» o «Reproducir».</span>';
+    }
+    t+='<span>Celdas calculadas: '+celdas+' de '+(X.length*Y.length)+' · letras comparadas: '+comps+' · tiempo Θ(m·n) = '+X.length+' × '+Y.length+'</span>';
+    if(lleno){
+      const c=camino();
+      c.celdasCam.forEach(([a,b],k)=>{const td=celda(a,b);const diagIgual=a>0&&b>0&&k<c.celdasCam.length-1&&X[a-1]===Y[b-1]&&D[a][b]===D[a-1][b-1];td.classList.add(diagIgual||(a===0&&b===0)?'c12l2-igual':'c12l2-op');});
+      $('#c12l2-al').textContent=c.al[0].join(' ')+'\n'+c.al[1].join(' ')+'\n'+c.al[2].join(' ');
+      const d=D[X.length][Y.length];
+      t+='<span class="ok">Distancia de edición entre «'+X+'» y «'+Y+'»: '+d+'</span>';
+      t+='<span>'+(c.ops.length?'Operaciones: '+c.ops.join('; ')+'.':'Las palabras son iguales: no hace falta ninguna operación.')+' En el alineamiento, = es una letra que se conserva, ✗ un cambio, B un borrado e I una inserción.</span>';
+      if(d<=2&&d>0)t+='<span>A distancia '+d+', el buscador sugeriría «¿Quisiste decir '+Y+'?».</span>';
+    }
+    $('#c12l2-out').innerHTML=t;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;}$('#c12l2-play').textContent='Reproducir';}
+  function terminar(){parar();while(!lleno)paso();pintar(null);}
+  $('#c12l2-paso').addEventListener('click',()=>{parar();pintar(paso());});
+  $('#c12l2-play').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(lleno)reiniciar();
+    $('#c12l2-play').textContent='Pausa';
+    timer=setInterval(()=>{const info=paso();if(lleno){parar();pintar(null);}else pintar(info);},matchMedia('(prefers-reduced-motion: reduce)').matches?40:200);
+  });
+  $('#c12l2-fin').addEventListener('click',terminar);
+  $('#c12l2-reset').addEventListener('click',reiniciar);
+  $('#c12l2-x').addEventListener('input',reiniciar);
+  $('#c12l2-y').addEventListener('input',reiniciar);
+  reiniciar();
+})();
+</script>
+</body>
+</html>

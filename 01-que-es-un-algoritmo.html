@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué es un algoritmo · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="que-es-un-algoritmo">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 14</span><h1>Qué es un algoritmo y cómo se mide</h1><p class="lede">Tienda Ejemplo tiene 200 productos y un buscador que debe encontrar cualquiera en un instante. Este capítulo define qué es un algoritmo, demuestra que la búsqueda binaria es correcta con un invariante y presenta el lenguaje con que se compara un algoritmo con otro sin cronómetro: el modelo RAM y las notaciones O, Ω y Θ.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Un algoritmo como receta precisa: entrada, salida y pasos sin ambigüedad</h2><div class="prose"><p>Tienda Ejemplo (<code>www.tienda.ejemplo.com</code>) es la tienda en línea que recorre el curso. Vende hogar, cocina, electrónica, papelería, deportes y juguetes a diez ciudades de Latinoamérica, y su catálogo tiene <b>200 productos</b>, identificados por un código de inventario de <code>SKU-00001</code> a <code>SKU-00200</code>. Un <b>SKU</b> (<i>Stock Keeping Unit</i>, unidad de mantenimiento de inventario) es el código único con que la tienda distingue un producto de otro: <code>SKU-00017</code> es el «Reloj de pared modelo C», que cuesta 13,90 USD.</p><p>Cada vez que alguien abre la ficha de un producto, el sistema recibe un SKU y tiene que devolver su nombre y su precio. Es un problema pequeño, pero ya tiene todo lo que importa en este curso: una entrada, una salida y una manera de ir de una a otra.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una receta de cocina dice qué ingredientes necesitas, qué plato sale y qué hacer en cada paso. Una buena receta no dice «cocina un rato»: dice «hierve 8 minutos». Y no depende de quién cocine: dos personas que la siguen al pie de la letra obtienen el mismo plato. Un algoritmo es una receta escrita con ese cuidado, tan precisa que la puede seguir una máquina que no entiende nada.</p></div><div class="prose"><p>Un <b>algoritmo</b> (<i>algorithm</i>) es un procedimiento que recibe una <b>entrada</b> (<i>input</i>), sigue una secuencia finita de pasos bien definidos y produce una <b>salida</b> (<i>output</i>). Donald Knuth, en el primer tomo de <i>The Art of Computer Programming</i> (1968), le pide cinco propiedades: que <b>termine</b> después de un número finito de pasos (finitud), que cada paso esté <b>definido sin ambigüedad</b>, que tenga cero o más entradas, una o más salidas, y que cada paso sea lo bastante <b>elemental</b> para hacerse con lápiz y papel en un tiempo finito (efectividad).</p><p>Conviene separar dos palabras que se usan como sinónimos. Un <b>problema</b> (<i>problem</i>) es la relación que se pide entre entradas y salidas: «dado un catálogo y un SKU, devolver la posición del SKU en el catálogo, o −1 si no está». Una <b>instancia</b> (<i>instance</i>) es un caso concreto: este catálogo de 200 productos y el SKU <code>SKU-00136</code>. Un algoritmo <b>resuelve</b> un problema si da la salida correcta para <b>todas</b> sus instancias, no solo para las que se probaron.</p></div><figure class="fig fig-esquema" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:680px" role="img" aria-label="Problema, instancia y algoritmo: el problema de buscar un SKU como contrato de entrada y salida, una instancia con el catálogo de 200 productos y SKU-00136, y dos algoritmos, búsqueda lineal y binaria, que dan la misma salida, 135, con 136 y 6 comparaciones; a la derecha las cinco propiedades de Knuth">
+<text x="20" y="26" class="t t-xs t-b k-tra">PROBLEMA: EL CONTRATO</text>
+<rect x="20" y="36" width="560" height="70" rx="10" class="c-tra"/>
+<text x="36" y="62" class="t t-s">Entrada: una lista de SKU ordenada, skus, y un SKU buscado, x</text>
+<text x="36" y="84" class="t t-s">Salida: una posición i con skus[i] = x, o −1 si x no está</text>
+<text x="20" y="136" class="t t-xs t-b k-red">INSTANCIA: UN CASO CONCRETO</text>
+<rect x="20" y="146" width="560" height="70" rx="10" class="c-red"/>
+<text x="36" y="172" class="t t-s t-mono">skus = [SKU-00001, SKU-00002, …, SKU-00200]  (el catálogo de la tienda)</text>
+<text x="36" y="194" class="t t-s t-mono">x = SKU-00136</text>
+<text x="20" y="248" class="t t-xs t-b k-enl">DOS ALGORITMOS QUE CUMPLEN EL MISMO CONTRATO</text>
+<rect x="20" y="256" width="270" height="110" rx="10" class="c-enl"/>
+<text x="36" y="282" class="t t-b">Búsqueda lineal</text>
+<text x="36" y="304" class="t t-s">mira uno por uno desde el primero</text>
+<text x="36" y="332" class="t t-s t-mono">salida: 135</text>
+<text x="36" y="352" class="t t-s t-b k-enl">136 comparaciones</text>
+<rect x="310" y="256" width="270" height="110" rx="10" class="c-enl"/>
+<text x="326" y="282" class="t t-b">Búsqueda binaria</text>
+<text x="326" y="304" class="t t-s">mira el del medio y descarta una mitad</text>
+<text x="326" y="332" class="t t-s t-mono">salida: 135</text>
+<text x="326" y="352" class="t t-s t-b k-enl">6 comparaciones</text>
+<path d="M300 216L300 232" class="ln"/>
+<text x="20" y="396" class="t t-s t-m">Un algoritmo resuelve el problema si acierta en todas las instancias, no solo en las que se probaron.</text>
+<rect x="610" y="36" width="230" height="330" rx="10" class="caja"/>
+<text x="626" y="62" class="t t-xs t-b">LAS CINCO PROPIEDADES</text>
+<text x="626" y="78" class="t t-s t-m">(Knuth, 1968)</text>
+<circle cx="638" cy="108" r="11" class="c-tra"/>
+<text x="638" y="112" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="658" y="108" class="t t-b">Finitud</text>
+<text x="658" y="126" class="t t-s t-m">termina en pasos finitos</text>
+<circle cx="638" cy="160" r="11" class="c-tra"/>
+<text x="638" y="164" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="658" y="160" class="t t-b">Definición</text>
+<text x="658" y="178" class="t t-s t-m">cada paso, sin ambigüedad</text>
+<circle cx="638" cy="212" r="11" class="c-tra"/>
+<text x="638" y="216" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="658" y="212" class="t t-b">Entrada</text>
+<text x="658" y="230" class="t t-s t-m">cero o más datos</text>
+<circle cx="638" cy="264" r="11" class="c-tra"/>
+<text x="638" y="268" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="658" y="264" class="t t-b">Salida</text>
+<text x="658" y="282" class="t t-s t-m">uno o más resultados</text>
+<circle cx="638" cy="316" r="11" class="c-tra"/>
+<text x="638" y="320" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="658" y="316" class="t t-b">Efectividad</text>
+<text x="658" y="334" class="t t-s t-m">pasos elementales</text>
+</svg></div><figcaption><b>Problema, instancia y algoritmo.</b> Arriba, el problema de la búsqueda escrito como contrato: qué recibe (una lista de SKU y un SKU buscado) y qué promete devolver (la posición o −1). En el medio, una instancia concreta: el catálogo de Tienda Ejemplo y <code>SKU-00136</code>. Abajo, dos algoritmos distintos que cumplen el mismo contrato, la búsqueda lineal y la binaria, con su salida, 135, y cuántas comparaciones gasta cada uno: 136 y 6. A la derecha, las cinco propiedades de Knuth.</figcaption></figure><div class="prose"><p>La palabra viene de Muhammad ibn Musa al-Juarismi, un matemático de Bagdad del siglo IX, cuyo tratado sobre la numeración india se tradujo al latín como <i>Algoritmi de numero Indorum</i>. Pero los algoritmos son más viejos: el de Euclides para el máximo común divisor, del libro VII de los <i>Elementos</i> (hacia el 300 a. C.), se sigue enseñando y programando hoy (está en <a href="https://aaramirez.github.io/matematicas-discretas/12-teoria-de-numeros.html" target="_blank" rel="noopener">Matemáticas discretas</a>).</p><p>En este curso los algoritmos se escriben en Python o en un <b>pseudocódigo</b> (<i>pseudocode</i>) muy parecido, sin detalles de un lenguaje concreto. Lo que importa es que cada paso sea preciso.</p></div></section>
+<section><h2>Búsqueda lineal frente a búsqueda binaria en el catálogo de la tienda</h2><div class="prose"><p>La manera más directa de buscar un SKU es mirar los productos uno por uno, desde el primero, hasta encontrarlo o llegar al final. Es la <b>búsqueda lineal</b> (<i>linear search</i>), también llamada secuencial:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def lineal(skus, x):</span>
+<span class="ln">    for i in range(len(skus)):</span>
+<span class="ln">        if skus[i] == x:</span>
+<span class="ln">            return i</span>
+<span class="ln">    return -1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Funciona con cualquier lista, ordenada o no. Su costo depende de dónde esté el SKU: <code>SKU-00017</code> se encuentra en la comparación 17; <code>SKU-00175</code>, en la 175, y un SKU que no existe obliga a mirar los 200.</p><p>Pero el catálogo de la tienda está <b>ordenado</b> por SKU, y eso cambia todo. Si miras el producto del medio, el de la posición 100 (<code>SKU-00101</code>), y el que buscas es mayor, ya sabes que no está en la primera mitad ni en el medio: descartaste 101 productos con una sola comparación. Repitiendo la idea sobre la mitad que queda se obtiene la <b>búsqueda binaria</b> (<i>binary search</i>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def binaria(skus, x):</span>
+<span class="ln">    lo, hi = 0, len(skus)            # el SKU, si está, está en skus[lo:hi]</span>
+<span class="ln">    while lo &lt; hi:</span>
+<span class="ln">        mid = (lo + hi) // 2</span>
+<span class="ln">        if skus[mid] &lt; x:</span>
+<span class="ln">            lo = mid + 1</span>
+<span class="ln">        elif skus[mid] &gt; x:</span>
+<span class="ln">            hi = mid</span>
+<span class="ln">        else:</span>
+<span class="ln">            return mid</span>
+<span class="ln">    return -1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los índices <code>lo</code> y <code>hi</code> delimitan la zona donde todavía puede estar el SKU, con <code>lo</code> incluido y <code>hi</code> excluido: es un <b>intervalo semiabierto</b> (<i>half-open interval</i>), <span class="math">[lo, hi)</span>, la misma convención de los cortes de Python (<code>skus[lo:hi]</code>). Cada vuelta compara <code>x</code> con el elemento del medio y se queda con una mitad.</p></div><figure class="fig fig-flujo" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 458" style="min-width:700px" role="img" aria-label="Búsqueda binaria de SKU-00136 en el catálogo de 200 productos: en cada vuelta el intervalo de candidatos se reduce a la mitad, comparando con SKU-00101, SKU-00151, SKU-00126, SKU-00139 y SKU-00133, hasta encontrarlo en la posición 135 en la sexta comparación">
+<text x="20" y="26" class="t t-xs t-b k-red">BUSCAR SKU-00136 EN skus[0:200]</text>
+<text x="175" y="50" class="t t-s t-m t-mono" text-anchor="middle">0</text>
+<text x="645" y="50" class="t t-s t-m t-mono" text-anchor="middle">200</text>
+<text x="20" y="92" class="t t-mono">①  lo=0, hi=200</text>
+<rect x="175" y="78" width="470" height="18" rx="3" class="caja"/>
+<rect x="175.0" y="78" width="470.0" height="18" rx="3" class="c-red"/>
+<path d="M411.2 100l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="92" class="t t-mono ">SKU-00101 &lt; x → lo = 101</text>
+<text x="411.2" y="122" class="t t-s t-mono" text-anchor="middle">mid=100</text>
+<text x="20" y="150" class="t t-mono">②  lo=101, hi=200</text>
+<rect x="175" y="136" width="470" height="18" rx="3" class="caja"/>
+<rect x="412.4" y="136" width="232.6" height="18" rx="3" class="c-red"/>
+<path d="M528.7 158l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="150" class="t t-mono ">SKU-00151 &gt; x → hi = 150</text>
+<text x="528.7" y="180" class="t t-s t-mono" text-anchor="middle">mid=150</text>
+<text x="20" y="208" class="t t-mono">③  lo=101, hi=150</text>
+<rect x="175" y="194" width="470" height="18" rx="3" class="caja"/>
+<rect x="412.4" y="194" width="115.1" height="18" rx="3" class="c-red"/>
+<path d="M469.9 216l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="208" class="t t-mono ">SKU-00126 &lt; x → lo = 126</text>
+<text x="469.9" y="238" class="t t-s t-mono" text-anchor="middle">mid=125</text>
+<text x="20" y="266" class="t t-mono">④  lo=126, hi=150</text>
+<rect x="175" y="252" width="470" height="18" rx="3" class="caja"/>
+<rect x="471.1" y="252" width="56.4" height="18" rx="3" class="c-red"/>
+<path d="M500.5 274l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="266" class="t t-mono ">SKU-00139 &gt; x → hi = 138</text>
+<text x="500.5" y="296" class="t t-s t-mono" text-anchor="middle">mid=138</text>
+<text x="20" y="324" class="t t-mono">⑤  lo=126, hi=138</text>
+<rect x="175" y="310" width="470" height="18" rx="3" class="caja"/>
+<rect x="471.1" y="310" width="28.2" height="18" rx="3" class="c-red"/>
+<path d="M486.4 332l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="324" class="t t-mono ">SKU-00133 &lt; x → lo = 133</text>
+<text x="486.4" y="354" class="t t-s t-mono" text-anchor="middle">mid=132</text>
+<text x="20" y="382" class="t t-mono">⑥  lo=133, hi=138</text>
+<rect x="175" y="368" width="470" height="18" rx="3" class="caja"/>
+<rect x="487.6" y="368" width="11.8" height="18" rx="3" class="c-red"/>
+<path d="M493.4 390l-6 10h12z" class="" style="fill:var(--warm)"/>
+<text x="659" y="382" class="t t-mono t-b k-enl">SKU-00136 = x → ¡en 135!</text>
+<text x="493.4" y="412" class="t t-s t-mono" text-anchor="middle">mid=135</text>
+<text x="20" y="442" class="t t-b">Binaria: 6 comparaciones. Lineal: 136. La zona azul se parte en dos en cada vuelta.</text>
+</svg></div><figcaption><b>La búsqueda binaria de <code>SKU-00136</code> en el catálogo, vuelta por vuelta.</b> Cada fila es una vuelta del ciclo: la barra gris es el catálogo completo (posiciones 0 a 199), la parte azul es el intervalo <span class="math">[lo, hi)</span> que queda y el triángulo marca <code>mid</code>. ① Se compara con <code>SKU-00101</code> (posición 100): es menor, así que <code>lo</code> pasa a 101. ② <code>SKU-00151</code> es mayor: <code>hi</code> baja a 150. ③ a ⑤ siguen partiendo. ⑥ En la posición 135 está <code>SKU-00136</code>: se encontró en 6 comparaciones. La búsqueda lineal habría hecho 136.</figcaption></figure><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Adivina el número: la búsqueda binaria contra la lineal, con el contador de comparaciones</h3></div><p class="hint">La máquina eligió un SKU entre <code>SKU-00001</code> y <code>SKU-00200</code>. Escribe un número y te dirá si el SKU es mayor o menor. Al lado, la búsqueda lineal y la binaria buscan el mismo SKU, y sus contadores muestran cuántas comparaciones gastan. Juega varias veces y después usa los botones de «Que juegue la máquina» para ver a las dos avanzar una comparación por paso.</p><style>
+[id="01-lab-1"] .a1l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:4px 0 6px}
+[id="01-lab-1"] .a1l1-tira{max-width:560px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+[id="01-lab-1"] .a1l1-tira i{display:block;aspect-ratio:1;border-radius:3px;background:var(--accent-soft);border:1px solid var(--line);position:relative}
+[id="01-lab-1"] .a1l1-tira i.fuera{opacity:.22}
+[id="01-lab-1"] .a1l1-tira i.lin{background:var(--warm-soft);border-color:var(--warm)}
+[id="01-lab-1"] .a1l1-tira i.mid{background:var(--accent);border-color:var(--accent)}
+[id="01-lab-1"] .a1l1-tira i.tuyo{outline:2px solid var(--ink);outline-offset:-1px}
+[id="01-lab-1"] .a1l1-tira i.ok{background:var(--good);border-color:var(--good);opacity:1}
+[id="01-lab-1"] .a1l1-ejes{max-width:560px;display:flex;justify-content:space-between;font:500 .72rem var(--f-mono);color:var(--muted);margin-top:3px}
+[id="01-lab-1"] .a1l1-juego{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+[id="01-lab-1"] .a1l1-juego input{width:6.5em;font:600 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+[id="01-lab-1"] .a1l1-cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:8px 0}
+[id="01-lab-1"] .a1l1-cont div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+[id="01-lab-1"] .a1l1-cont b{display:block;font:800 1.6rem/1.1 var(--f-display)}
+[id="01-lab-1"] .a1l1-cont span{font:500 .78rem var(--f-display);color:var(--muted)}
+[id="01-lab-1"] .a1l1-cont .tu b{color:var(--ink)}
+[id="01-lab-1"] .a1l1-cont .li b{color:var(--warm)}
+[id="01-lab-1"] .a1l1-cont .bi b{color:var(--accent)}
+</style>
+<span class="a1l1-rot">Juega tú: la máquina eligió un SKU entre SKU-00001 y SKU-00200</span>
+<div class="a1l1-juego">
+  <label for="a1l1-num">SKU-00</label><input id="a1l1-num" type="number" min="1" max="200" value="100" inputmode="numeric">
+  <button type="button" class="primary" id="a1l1-probar">Probar</button>
+  <button type="button" id="a1l1-nuevo">Nuevo número</button>
+</div>
+<div class="a1l1-tira" id="a1l1-tira" role="img" aria-label="Los 200 SKU del catálogo en una cuadrícula de 20 por 10: los descartados se atenúan"></div>
+<div class="a1l1-ejes"><span>SKU-00001</span><span>cada fila: 20 SKU</span><span>SKU-00200</span></div>
+<div class="a1l1-cont">
+  <div class="tu"><b id="a1l1-ct">0</b><span>tus intentos</span></div>
+  <div class="li"><b id="a1l1-cl">0</b><span>comparaciones de la lineal</span></div>
+  <div class="bi"><b id="a1l1-cb">0</b><span>comparaciones de la binaria (máximo 8)</span></div>
+</div>
+<span class="a1l1-rot">Que juegue la máquina (revela el SKU): la lineal (rosa) y la binaria (azul), una comparación por paso</span>
+<div class="btns" role="group" aria-label="Controles de la animación">
+  <button type="button" id="a1l1-ini">⏮ Inicio</button><button type="button" id="a1l1-atras">◀ Atrás</button><button type="button" class="primary" id="a1l1-paso">Paso ▶</button><button type="button" id="a1l1-play" aria-pressed="false">▶ Reproducir</button><button type="button" id="a1l1-fin">Fin ⏭</button>
+</div>
+<div class="ctls"><label class="ctl">Velocidad <output id="a1l1-velo">3</output><input type="range" id="a1l1-vel" min="1" max="5" step="1" value="3"></label></div>
+<div class="readout texto" id="a1l1-out" aria-live="polite"></div></div><div class="prose"><p>Si jugaste con cuidado, nunca necesitaste más de 8 intentos. No es suerte: 8 es exactamente el peor caso de la búsqueda binaria con 200 elementos, y la sección de casos lo demuestra. La lineal, en cambio, puede necesitar 200.</p></div></section>
+<section><h2>Demostrar que es correcto: invariantes de ciclo con inicio, mantenimiento y terminación</h2><div class="prose"><p>La búsqueda binaria parece obvia, y sin embargo es famosa por lo fácil que es programarla mal. Knuth cuenta en el tercer tomo de su obra que la primera búsqueda binaria se publicó en 1946 y que la primera <b>sin errores</b> no apareció hasta 1962. Probar el programa con unos cuantos SKU no alcanza: un error en un borde (la lista vacía, el primer elemento, un SKU que no está) puede pasar todas las pruebas. Hace falta una demostración.</p><p>La herramienta para demostrar que un ciclo es correcto es el <b>invariante de ciclo</b> (<i>loop invariant</i>): una afirmación sobre las variables que es verdadera antes de cada vuelta. Para usarlo se prueban tres cosas, igual que en una demostración por inducción (<a href="https://aaramirez.github.io/matematicas-discretas/01-induccion-y-recursion.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 1</a>):</p><ol class="steps"><li><span><b>Inicio</b> (<i>initialization</i>): el invariante vale antes de la primera vuelta.</span></li><li><span><b>Mantenimiento</b> (<i>maintenance</i>): si vale antes de una vuelta, vale después.</span></li><li><span><b>Terminación</b> (<i>termination</i>): el ciclo termina, y al terminar el invariante, junto con la condición de salida, dice que el resultado es correcto.</span></li></ol><p>La idea viene de los trabajos de Robert Floyd (1967) y Tony Hoare (1969) sobre cómo darle significado matemático a un programa. Para la terminación se usa una <b>función de cota</b> o <b>variante</b> (<i>variant</i>): un número natural que baja estrictamente en cada vuelta. Como no hay una cadena infinita decreciente de naturales, el ciclo no puede dar vueltas para siempre.</p></div><figure class="fig fig-esquema" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 430" style="min-width:680px" role="img" aria-label="El invariante de la búsqueda binaria: la lista ordenada partida en tres zonas, elementos menores que x a la izquierda de lo, candidatos entre lo y hi, y elementos mayores que x desde hi; abajo las pruebas de inicio, mantenimiento y terminación">
+<defs><marker id="a01d3-ln" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-b">LISTA ORDENADA A, BUSCANDO x = 31,9</text>
+<rect x="20" y="44" width="46" height="40" rx="5" class="c-enl"/>
+<text x="43.0" y="69" class="t t-s t-mono" text-anchor="middle">1,9</text>
+<text x="43.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="70" y="44" width="46" height="40" rx="5" class="c-enl"/>
+<text x="93.0" y="69" class="t t-s t-mono" text-anchor="middle">3,9</text>
+<text x="93.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="120" y="44" width="46" height="40" rx="5" class="c-enl"/>
+<text x="143.0" y="69" class="t t-s t-mono" text-anchor="middle">5,9</text>
+<text x="143.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="170" y="44" width="46" height="40" rx="5" class="c-enl"/>
+<text x="193.0" y="69" class="t t-s t-mono" text-anchor="middle">7,9</text>
+<text x="193.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="220" y="44" width="46" height="40" rx="5" class="c-enl"/>
+<text x="243.0" y="69" class="t t-s t-mono" text-anchor="middle">9,9</text>
+<text x="243.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="270" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="293.0" y="69" class="t t-s t-mono" text-anchor="middle">11,9</text>
+<text x="293.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="320" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="343.0" y="69" class="t t-s t-mono" text-anchor="middle">13,9</text>
+<text x="343.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="370" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="393.0" y="69" class="t t-s t-mono" text-anchor="middle">17,9</text>
+<text x="393.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="420" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="443.0" y="69" class="t t-s t-mono" text-anchor="middle">22,9</text>
+<text x="443.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="470" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="493.0" y="69" class="t t-s t-mono" text-anchor="middle">26,9</text>
+<text x="493.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<rect x="520" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="543.0" y="69" class="t t-s t-mono" text-anchor="middle">31,9</text>
+<text x="543.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">10</text>
+<rect x="570" y="44" width="46" height="40" rx="5" class="c-red"/>
+<text x="593.0" y="69" class="t t-s t-mono" text-anchor="middle">36,9</text>
+<text x="593.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">11</text>
+<rect x="620" y="44" width="46" height="40" rx="5" class="c-apl"/>
+<text x="643.0" y="69" class="t t-s t-mono" text-anchor="middle">41,9</text>
+<text x="643.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">12</text>
+<rect x="670" y="44" width="46" height="40" rx="5" class="c-apl"/>
+<text x="693.0" y="69" class="t t-s t-mono" text-anchor="middle">48,9</text>
+<text x="693.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">13</text>
+<rect x="720" y="44" width="46" height="40" rx="5" class="c-apl"/>
+<text x="743.0" y="69" class="t t-s t-mono" text-anchor="middle">55,9</text>
+<text x="743.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">14</text>
+<rect x="770" y="44" width="46" height="40" rx="5" class="c-apl"/>
+<text x="793.0" y="69" class="t t-s t-mono" text-anchor="middle">67,9</text>
+<text x="793.0" y="100" class="t t-xs t-m t-mono" text-anchor="middle">15</text>
+<path d="M268 36L268 108" class="ln" style="stroke:var(--ink);stroke-width:2"/>
+<text x="268" y="124" class="t t-b t-mono" text-anchor="middle">lo</text>
+<path d="M618 36L618 108" class="ln" style="stroke:var(--ink);stroke-width:2"/>
+<text x="618" y="124" class="t t-b t-mono" text-anchor="middle">hi</text>
+<text x="145.0" y="148" class="t t-s t-b k-enl" text-anchor="middle">A[i] &lt; x para i &lt; lo</text>
+<text x="445.0" y="148" class="t t-s t-b k-red" text-anchor="middle">candidatos: [lo, hi)</text>
+<text x="720.0" y="148" class="t t-s t-b k-apl" text-anchor="middle">A[i] &gt; x para i ≥ hi</text>
+<rect x="20" y="176" width="260" height="150" rx="10" class="caja"/>
+<text x="34" y="200" class="t t-xs t-b k-tra">INICIO</text>
+<text x="34" y="226" class="t t-s">lo = 0, hi = n:</text>
+<text x="34" y="248" class="t t-s">las zonas verde y rosa</text>
+<text x="34" y="270" class="t t-s">están vacías, así que</text>
+<text x="34" y="292" class="t t-s">el invariante vale.</text>
+<rect x="300" y="176" width="260" height="150" rx="10" class="caja"/>
+<text x="314" y="200" class="t t-xs t-b k-tra">MANTENIMIENTO</text>
+<text x="314" y="226" class="t t-s">Si A[mid] &lt; x, todo lo</text>
+<text x="314" y="248" class="t t-s">que está hasta mid es &lt; x:</text>
+<text x="314" y="270" class="t t-s">lo = mid + 1 agranda el</text>
+<text x="314" y="292" class="t t-s">verde sin romper la regla.</text>
+<rect x="580" y="176" width="260" height="150" rx="10" class="caja"/>
+<text x="594" y="200" class="t t-xs t-b k-tra">TERMINACIÓN</text>
+<text x="594" y="226" class="t t-s">hi − lo baja en cada vuelta.</text>
+<text x="594" y="248" class="t t-s">Al salir, lo = hi: no quedan</text>
+<text x="594" y="270" class="t t-s">candidatos, y si x no salió,</text>
+<text x="594" y="292" class="t t-s">no está: devolver −1.</text>
+<path d="M282 250L296 250" class="ln" marker-end="url(#a01d3-ln)"/>
+<path d="M562 250L576 250" class="ln" marker-end="url(#a01d3-ln)"/>
+<text x="20" y="360" class="t t-s t-b">Variante: v = hi − lo, un natural que baja estrictamente en cada vuelta que no devuelve.</text>
+<text x="20" y="384" class="t t-s t-m">Error típico: lo = mid (sin el + 1). Si hi = lo + 1, entonces mid = lo y la variante no baja:</text>
+<text x="20" y="404" class="t t-s t-m">el invariante sigue valiendo, pero el ciclo no termina.</text>
+</svg></div><figcaption><b>El invariante de la búsqueda binaria.</b> La lista ordenada queda partida en tres zonas: a la izquierda de <code>lo</code>, elementos que ya se sabe que son menores que <span class="math">x</span> (verde); desde <code>hi</code> a la derecha, elementos mayores que <span class="math">x</span> (rosa); en el medio, la zona de candidatos, <span class="math">[lo, hi)</span>, donde todavía puede estar. Abajo, las tres pruebas: al inicio las zonas verde y rosa están vacías; cada vuelta agranda una de las dos sin romper la regla; al final la zona de candidatos queda vacía, y si <span class="math">x</span> no apareció, no está.</figcaption></figure><div class="enunciado enunciado-teorema" id="a1-binaria"><p class="enunciado-t"><b>Teorema 1.1</b> <span class="nombre">(corrección de la búsqueda binaria)</span></p><p>Sea <span class="math">A[0..n-1]</span> una lista ordenada de forma no decreciente y sea <span class="math">x</span> una llave. La función <code>binaria(A, x)</code> termina, y devuelve un índice <span class="math">m</span> con <span class="math">A[m] = x</span> si <span class="math">x</span> aparece en <span class="math">A</span>, o <span class="math">-1</span> si no aparece.</p></div><div class="prose"><p>La idea de la demostración: el invariante dice que todo lo que queda fuera de <span class="math">[lo, hi)</span> ya se descartó con razón, y el tamaño de esa zona, <span class="math">hi - lo</span>, baja en cada vuelta.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#a1-binaria">Teorema 1.1</a></summary><p>Sea el invariante</p><div class="math-display">I:\quad 0 \le lo \le hi \le n,\qquad A[i] &lt; x \text{ para todo } i &lt; lo,\qquad A[i] &gt; x \text{ para todo } i \ge hi.</div><p><b>Inicio.</b> Con <span class="math">lo = 0</span> y <span class="math">hi = n</span> no hay índices <span class="math">i &lt; 0</span> ni <span class="math">i \ge n</span> en la lista: las dos afirmaciones sobre <span class="math">A</span> son vacías y valen.</p><p><b>Mantenimiento.</b> Supongamos que <span class="math">I</span> vale y que <span class="math">lo &lt; hi</span>. Entonces <span class="math">m = \lfloor (lo + hi)/2 \rfloor</span> cumple <span class="math">lo \le m &lt; hi</span>. Hay tres casos. - Si <span class="math">A[m] &lt; x</span>, por el orden <span class="math">A[i] \le A[m] &lt; x</span> para todo <span class="math">i \le m</span>, y el programa hace <span class="math">lo \leftarrow m + 1</span>: todos los índices menores que el nuevo <span class="math">lo</span> tienen <span class="math">A[i] &lt; x</span>. Además <span class="math">m + 1 \le hi</span>. La parte de <span class="math">hi</span> no cambia, así que <span class="math">I</span> sigue valiendo. - Si <span class="math">A[m] &gt; x</span>, por el mismo argumento <span class="math">A[i] \ge A[m] &gt; x</span> para todo <span class="math">i \ge m</span>, y el programa hace <span class="math">hi \leftarrow m</span>, con <span class="math">lo \le m</span>: <span class="math">I</span> sigue valiendo. - Si <span class="math">A[m] = x</span>, el programa devuelve <span class="math">m</span>, que es una respuesta correcta.</p><p><b>Terminación.</b> Sea <span class="math">v = hi - lo</span>, un natural por <span class="math">I</span>. En el primer caso el nuevo valor es <span class="math">hi - m - 1 &lt; hi - lo</span> porque <span class="math">m \ge lo</span>; en el segundo, <span class="math">m - lo &lt; hi - lo</span> porque <span class="math">m &lt; hi</span>. La variante baja estrictamente en cada vuelta que no devuelve, así que el ciclo termina. Si termina sin devolver, es porque <span class="math">lo \ge hi</span>, y con <span class="math">I</span>, <span class="math">lo = hi</span>. Entonces todo índice <span class="math">i</span> cumple <span class="math">i &lt; lo</span> o <span class="math">i \ge hi</span>, y en los dos casos <span class="math">A[i] \ne x</span>: <span class="math">x</span> no aparece y devolver <span class="math">-1</span> es correcto. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Fíjate en cuánto pesa cada detalle. Si el programa hiciera <code>lo = mid</code> en lugar de <code>lo = mid + 1</code>, el mantenimiento seguiría valiendo, pero la variante no bajaría cuando <span class="math">hi = lo + 1</span>: el ciclo se quedaría girando para siempre. El laboratorio deja provocar ese error.</p></div><div class="lab" id="01-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Invariante en vivo: ejecuta la búsqueda binaria y mira la propiedad que se mantiene en cada vuelta</h3></div><p class="hint">Elige un precio para buscar en la lista ordenada y avanza vuelta por vuelta. Las zonas verde y rosa de la lista son las del invariante, y los dos indicadores de abajo se comprueban en cada paso. Mira también la variante <span class="math">hi - lo</span>. Después activa el error <code>lo = mid</code> y busca un precio que no esté: verás la variante quedarse quieta.</p><style>
+[id="01-lab-3"] .a1l3-fila{display:flex;flex-wrap:wrap;gap:4px 3px;margin:10px 0 4px}
+[id="01-lab-3"] .a1l3-c{display:grid;justify-items:center;gap:1px;min-width:42px}
+[id="01-lab-3"] .a1l3-c b{display:block;width:100%;text-align:center;padding:6px 2px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);font:600 .78rem var(--f-mono)}
+[id="01-lab-3"] .a1l3-c.men b{background:var(--good-soft);border-color:var(--good)}
+[id="01-lab-3"] .a1l3-c.may b{background:var(--warm-soft);border-color:var(--warm)}
+[id="01-lab-3"] .a1l3-c.cand b{background:var(--accent-soft);border-color:var(--accent)}
+[id="01-lab-3"] .a1l3-c.mid b{outline:3px solid var(--ink);outline-offset:-1px}
+[id="01-lab-3"] .a1l3-c.hit b{background:var(--good);color:var(--card);border-color:var(--good)}
+[id="01-lab-3"] .a1l3-c small{font:500 .66rem var(--f-mono);color:var(--muted)}
+[id="01-lab-3"] .a1l3-c em{font:700 .7rem var(--f-mono);font-style:normal;color:var(--accent);min-height:1em}
+[id="01-lab-3"] .a1l3-chk{display:grid;gap:4px;margin:8px 0;font:500 .86rem var(--f-display)}
+[id="01-lab-3"] .a1l3-chk span b{display:inline-block;width:1.4em;text-align:center;font-weight:800}
+[id="01-lab-3"] .a1l3-chk .si b{color:var(--good)}
+[id="01-lab-3"] .a1l3-chk .no b{color:var(--warm)}
+[id="01-lab-3"] .a1l3-sel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px;font:500 .86rem var(--f-display)}
+[id="01-lab-3"] select{font:500 .86rem var(--f-display);padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+[id="01-lab-3"] canvas{width:100%;display:block}
+</style>
+<div class="a1l3-sel">
+  <label>Lista <select id="a1l3-lista"><option value="m">Muestra de 8 productos, por precio</option><option value="h" selected>Hogar: 35 productos, por precio</option></select></label>
+  <label>Buscar x = <select id="a1l3-x"></select></label>
+  <label><input type="checkbox" id="a1l3-bug"> Con el error <code>lo = mid</code></label>
+</div>
+<div class="a1l3-fila" id="a1l3-fila" aria-hidden="true"></div>
+<div class="btns" role="group" aria-label="Controles de la animación">
+  <button type="button" id="a1l3-ini">⏮ Inicio</button><button type="button" id="a1l3-atras">◀ Atrás</button><button type="button" class="primary" id="a1l3-paso">Paso ▶</button><button type="button" id="a1l3-play" aria-pressed="false">▶ Reproducir</button><button type="button" id="a1l3-fin">Fin ⏭</button>
+</div>
+<div class="a1l3-chk" id="a1l3-chk" aria-live="polite"></div>
+<canvas id="a1l3-v" role="img" aria-label="La variante hi menos lo en cada vuelta: baja hasta cero, o se queda quieta con el error"></canvas>
+<div class="readout texto" id="a1l3-out" aria-live="polite"></div></div></section>
+<section><h2>El modelo RAM: contar operaciones en lugar de segundos</h2><div class="prose"><p>¿Cuánto tarda la búsqueda binaria? En segundos, depende: del procesador, del lenguaje, de qué más esté corriendo en la máquina. Para comparar algoritmos y no computadoras hace falta una medida que no dependa de nada de eso. La solución es contar <b>operaciones</b> en un modelo de computadora idealizado.</p><p>El modelo estándar es la <b>máquina de acceso aleatorio</b> o <b>modelo RAM</b> (<i>Random Access Machine</i>), formalizado por Stephen Cook y Robert Reckhow en 1973. Supone una memoria de celdas numeradas, cada una con una <b>palabra</b> (<i>word</i>), y un procesador que ejecuta instrucciones de una en una. Cada operación elemental cuesta una unidad de tiempo:</p><ul><li>aritmética con enteros y números reales de una palabra: sumar, restar, multiplicar, dividir, tomar la parte entera;</li><li>comparar dos palabras;</li><li>leer o escribir cualquier celda, conociendo su dirección (de ahí lo de «acceso aleatorio»: leer la celda 7 cuesta lo mismo que leer la celda 7 millones);</li><li>saltar a otra instrucción o llamar a una función.</li></ul></div><figure class="fig fig-esquema" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:680px" role="img" aria-label="El modelo RAM: un procesador con registros que ejecuta una instrucción por vez y una memoria de celdas numeradas que se leen o escriben en un paso; abajo, la tabla de operaciones elementales que cuestan una unidad">
+<defs><marker id="a01d4-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-b k-tra">PROCESADOR</text>
+<rect x="20" y="36" width="250" height="190" rx="10" class="c-tra"/>
+<rect x="40" y="54" width="210" height="28" rx="5" class="caja"/>
+<text x="54" y="73" class="t t-s t-b t-mono">lo</text>
+<text x="236" y="73" class="t t-s t-mono" text-anchor="end">101</text>
+<rect x="40" y="92" width="210" height="28" rx="5" class="caja"/>
+<text x="54" y="111" class="t t-s t-b t-mono">hi</text>
+<text x="236" y="111" class="t t-s t-mono" text-anchor="end">150</text>
+<rect x="40" y="130" width="210" height="28" rx="5" class="caja"/>
+<text x="54" y="149" class="t t-s t-b t-mono">mid</text>
+<text x="236" y="149" class="t t-s t-mono" text-anchor="end">125</text>
+<rect x="40" y="168" width="210" height="28" rx="5" class="caja"/>
+<text x="54" y="187" class="t t-s t-b t-mono">x</text>
+<text x="236" y="187" class="t t-s t-mono" text-anchor="end">SKU-00136</text>
+<text x="145" y="214" class="t t-s t-m" text-anchor="middle">una instrucción por vez</text>
+<text x="470" y="26" class="t t-xs t-b k-red">MEMORIA: CELDAS NUMERADAS, UNA PALABRA CADA UNA</text>
+<text x="462" y="58" class="t t-s t-m t-mono" text-anchor="end">0</text>
+<rect x="470" y="40" width="200" height="24" rx="4" class="caja"/>
+<text x="480" y="57" class="t t-s t-mono">SKU-00001</text>
+<text x="462" y="85" class="t t-s t-m t-mono" text-anchor="end">1</text>
+<rect x="470" y="67" width="200" height="24" rx="4" class="caja"/>
+<text x="480" y="84" class="t t-s t-mono">SKU-00002</text>
+<text x="462" y="112" class="t t-s t-m t-mono" text-anchor="end">2</text>
+<rect x="470" y="94" width="200" height="24" rx="4" class="caja"/>
+<text x="480" y="111" class="t t-s t-mono">SKU-00003</text>
+<text x="462" y="139" class="t t-s t-m t-mono" text-anchor="end">⋮</text>
+<text x="462" y="166" class="t t-s t-m t-mono" text-anchor="end">125</text>
+<rect x="470" y="148" width="200" height="24" rx="4" class="c-red"/>
+<text x="480" y="165" class="t t-s t-mono">SKU-00126</text>
+<text x="462" y="193" class="t t-s t-m t-mono" text-anchor="end">⋮</text>
+<text x="462" y="220" class="t t-s t-m t-mono" text-anchor="end">199</text>
+<rect x="470" y="202" width="200" height="24" rx="4" class="caja"/>
+<text x="480" y="219" class="t t-s t-mono">SKU-00200</text>
+<path d="M272 130C420 110 560 100 570 144" class="ln" marker-end="url(#a01d4-red)" style="stroke:var(--c-red);stroke-width:2"/>
+<text x="360" y="104" class="t t-s t-b k-red" text-anchor="middle">leer A[125]: 1 paso</text>
+<text x="690" y="160" class="t t-s t-m">Leer la celda 7 cuesta</text>
+<text x="690" y="178" class="t t-s t-m">lo mismo que la celda</text>
+<text x="690" y="196" class="t t-s t-m">7 millones.</text>
+<text x="20" y="264" class="t t-xs t-b k-enl">COSTO 1 CADA UNA</text>
+<rect x="20" y="274" width="192" height="62" rx="8" class="c-enl"/>
+<text x="32" y="298" class="t t-b">aritmética</text>
+<text x="32" y="320" class="t t-s t-mono">+  −  ×  ÷  ⌊ ⌋</text>
+<rect x="225" y="274" width="192" height="62" rx="8" class="c-enl"/>
+<text x="237" y="298" class="t t-b">comparar</text>
+<text x="237" y="320" class="t t-s t-mono">&lt;  =  &gt;</text>
+<rect x="430" y="274" width="192" height="62" rx="8" class="c-enl"/>
+<text x="442" y="298" class="t t-b">memoria</text>
+<text x="442" y="320" class="t t-s t-mono">leer o escribir una celda</text>
+<rect x="635" y="274" width="192" height="62" rx="8" class="c-enl"/>
+<text x="647" y="298" class="t t-b">control</text>
+<text x="647" y="320" class="t t-s t-mono">saltar, llamar, volver</text>
+<text x="20" y="368" class="t t-s">No es elemental (se cuenta lo que hace por dentro): x in lista, lista.sort(), lista.insert(0, x), copiar una lista.</text>
+<text x="20" y="392" class="t t-s t-m">Juego limpio: una palabra tiene Θ(log n) bits, lo justo para guardar un índice de la entrada.</text>
+</svg></div><figcaption><b>El modelo RAM.</b> A la izquierda, un procesador con unos pocos registros (<i>registers</i>), sus celdas de trabajo internas, que ejecuta una instrucción por vez. A la derecha, la memoria: celdas numeradas, cada una con una palabra. La flecha muestra que cualquier celda se lee o se escribe en un paso, sin recorrer las anteriores. Abajo, la tabla de costos: cada operación elemental cuesta 1, y lo que no está en la tabla (ordenar una lista, copiarla, buscar en ella) no es elemental: se cuenta como las operaciones que hace por dentro.</figcaption></figure><div class="prose"><p>El modelo tiene una regla de juego limpio: una palabra tiene <span class="math">\Theta(\log n)</span> bits, lo justo para guardar un índice de la entrada. Sin esa regla, se podría meter toda la entrada en un número enorme y «ordenarla» en una operación. Y tiene una consecuencia importante para el lector que programa en Python: una línea de código no es una operación. <code>x in lista</code> recorre la lista; <code>lista.sort()</code> la ordena; <code>lista.insert(0, x)</code> mueve todos los elementos. Cada una cuesta lo que hace por dentro.</p><p>Con el modelo, el costo de un algoritmo es una función <span class="math">T(n)</span> del <b>tamaño de la entrada</b> (<i>input size</i>) <span class="math">n</span>, aquí el número de productos. En la búsqueda lineal, cada vuelta hace una comparación del SKU, un incremento y un salto. Si el SKU está en la posición <span class="math">k</span> (contando desde 1), el costo es <span class="math">T = a\,k + b</span>, con <span class="math">a</span> el costo de una vuelta y <span class="math">b</span> el de preparar y devolver. Contar cada constante exacta es tedioso y depende de la máquina; por eso, en adelante, se cuenta una sola operación representativa, la <b>comparación de llaves</b> (<i>key comparison</i>), y el resto se agrupa en las constantes.</p></div></section>
+<section><h2>Peor caso, mejor caso y caso medio</h2><div class="prose"><p>Para un mismo <span class="math">n</span> hay muchas entradas, y el costo cambia de una a otra. Buscar <code>SKU-00001</code> cuesta 1 comparación; buscar <code>SKU-00200</code>, 200. Para resumir esa variedad en una función de <span class="math">n</span> hay tres maneras:</p><ul><li><b>Peor caso</b> (<i>worst case</i>): el máximo costo entre todas las entradas de tamaño <span class="math">n</span>. Es una garantía: el algoritmo nunca tarda más.</li><li><b>Mejor caso</b> (<i>best case</i>): el mínimo. Casi nunca dice algo útil, salvo para mostrar que un algoritmo no puede ser más rápido que eso.</li><li><b>Caso medio</b> (<i>average case</i>): el costo esperado cuando las entradas siguen una distribución de probabilidad. Es el más realista, pero solo si la distribución supuesta se parece a la real.</li></ul><p>Para la búsqueda lineal: el mejor caso es 1, el peor es <span class="math">n</span> (el último producto o uno que no existe) y, si el SKU está y todas las posiciones son igual de probables, el caso medio es</p><div class="math-display">\frac{1}{n}\sum_{k=1}^{n} k = \frac{1}{n}\cdot\frac{n(n+1)}{2} = \frac{n+1}{2}.</div><p>Con el catálogo de 200, son 100,5 comparaciones en promedio. Para la búsqueda binaria hace falta un poco más de trabajo.</p></div><div class="enunciado enunciado-teorema" id="a1-binaria-costo"><p class="enunciado-t"><b>Teorema 1.2</b> <span class="nombre">(costo de la búsqueda binaria)</span></p><p>Con una lista de <span class="math">n \ge 1</span> elementos, la búsqueda binaria hace a lo sumo <span class="math">\lfloor \log_2 n \rfloor + 1</span> vueltas, cada una con una comparación de tres vías (menor, mayor o igual). La cota se alcanza: buscar una llave menor que todas hace exactamente esa cantidad.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#a1-binaria-costo">Teorema 1.2</a></summary><p>Sea <span class="math">s = hi - lo</span> el tamaño de la zona de candidatos y <span class="math">m = \lfloor (lo + hi)/2 \rfloor</span>. Si la vuelta no devuelve, la nueva zona es <span class="math">[lo, m)</span>, de tamaño <span class="math">m - lo = \lfloor s/2 \rfloor</span>, o <span class="math">[m+1, hi)</span>, de tamaño <span class="math">s - \lfloor s/2 \rfloor - 1 = \lceil s/2 \rceil - 1 \le \lfloor s/2 \rfloor</span>. En los dos casos el tamaño nuevo es a lo sumo <span class="math">\lfloor s/2 \rfloor</span>.</p><p>Por inducción, después de <span class="math">k</span> vueltas el tamaño es a lo sumo <span class="math">\lfloor n/2^k \rfloor</span> (se usa que <span class="math">\lfloor \lfloor n/2^k \rfloor / 2 \rfloor = \lfloor n/2^{k+1} \rfloor</span>). La vuelta <span class="math">k+1</span> solo se hace si el tamaño es al menos 1, es decir, si <span class="math">2^k \le n</span>, o sea <span class="math">k \le \log_2 n</span>. Entonces la última vuelta posible tiene número <span class="math">k + 1</span> con <span class="math">k = \lfloor \log_2 n \rfloor</span>.</p><p>Si la llave es menor que todos los elementos, cada vuelta toma la zona izquierda, de tamaño exactamente <span class="math">\lfloor s/2 \rfloor</span>: tras <span class="math">k</span> vueltas queda <span class="math">\lfloor n/2^k \rfloor</span>, que es positivo mientras <span class="math">2^k \le n</span>. Se hacen exactamente <span class="math">\lfloor \log_2 n \rfloor + 1</span> vueltas. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Para <span class="math">n = 200</span>, <span class="math">\lfloor \log_2 200 \rfloor + 1 = 7 + 1 = 8</span>. Si la tienda creciera a un millón de productos, la búsqueda lineal necesitaría hasta un millón de comparaciones y la binaria, 20. Ese es el poder de descartar la mitad en cada paso, y la razón de que valga la pena mantener el catálogo ordenado.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Prepara la carpeta del curso y cuenta comparaciones en el catálogo</h3></div><p>Vas a crear la carpeta <code>algoritmos</code>, con un entorno virtual (<i>virtual environment</i>) de Python, una instalación aparte que no toca la del sistema, y el archivo <code>catalogo.py</code> con los 200 productos de Tienda Ejemplo, que usan las prácticas de todo el curso. Después vas a contar las comparaciones de las dos búsquedas y a medir su tiempo. Necesitas Python 3.10 o más reciente.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install numpy matplotlib</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install numpy matplotlib</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este módulo como <code>catalogo.py</code>. Los precios salen de una semilla, así que son los mismos del curso <a href="https://aaramirez.github.io/ingenieria-de-datos/01-el-trabajo-de-los-datos.html" target="_blank" rel="noopener">Ingeniería de datos</a>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El catálogo de Tienda Ejemplo para el curso «Algoritmos y estructuras de datos».</span>
+<span class="ln"></span>
+<span class="ln">Son los 200 productos de la tienda (SKU-00001 a SKU-00200), los mismos del curso Ingeniería de datos:</span>
+<span class="ln">salen de la misma semilla, así que los precios coinciden. Todo es inventado.</span>
+<span class="ln">Uso: from catalogo import catalogo, MUESTRA</span>
+<span class="ln">"""</span>
+<span class="ln">import random</span>
+<span class="ln"></span>
+<span class="ln">CATEGORIAS = {"Hogar": (8, 90), "Cocina": (5, 70), "Electrónica": (15, 400),</span>
+<span class="ln">              "Papelería": (2, 25), "Deportes": (10, 150), "Juguetes": (6, 80)}</span>
+<span class="ln">ARTICULOS = {"Hogar": ["Lámpara de mesa", "Cojín", "Cortina", "Espejo", "Reloj de pared", "Alfombra"],</span>
+<span class="ln">             "Cocina": ["Sartén", "Olla", "Juego de cuchillos", "Tabla de picar", "Cafetera", "Licuadora"],</span>
+<span class="ln">             "Electrónica": ["Audífonos", "Parlante", "Cargador", "Teclado", "Mouse", "Cámara web"],</span>
+<span class="ln">             "Papelería": ["Cuaderno", "Set de lápices", "Agenda", "Marcadores", "Carpeta", "Calculadora"],</span>
+<span class="ln">             "Deportes": ["Balón", "Mat de yoga", "Botella", "Mancuernas", "Cuerda", "Mochila"],</span>
+<span class="ln">             "Juguetes": ["Rompecabezas", "Bloques", "Peluche", "Juego de mesa", "Pelota", "Muñeco"]}</span>
+<span class="ln"></span>
+<span class="ln"># La muestra de 8 productos que se ordena y se busca en los capítulos (en orden de SKU).</span>
+<span class="ln">MUESTRA = ["SKU-00017", "SKU-00040", "SKU-00061", "SKU-00072",</span>
+<span class="ln">           "SKU-00088", "SKU-00102", "SKU-00136", "SKU-00175"]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def catalogo(semilla=42):</span>
+<span class="ln">    """Devuelve la lista de productos (sku, nombre, categoria, precio), ordenada por SKU."""</span>
+<span class="ln">    rng = random.Random(semilla)</span>
+<span class="ln">    productos, n = [], 1</span>
+<span class="ln">    for cat, (lo, hi) in CATEGORIAS.items():</span>
+<span class="ln">        for k in range(200 // len(CATEGORIAS) + (2 if cat == "Hogar" else 0)):</span>
+<span class="ln">            nombre = f"{ARTICULOS[cat][k % 6]} modelo {chr(65 + k // 6)}"</span>
+<span class="ln">            precio = round(round(lo * (hi / lo) ** rng.random()) - 0.10, 2)</span>
+<span class="ln">            productos.append((f"SKU-{n:05d}", nombre, cat, max(precio, 1.90)))</span>
+<span class="ln">            n += 1</span>
+<span class="ln">    return productos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    productos = catalogo()</span>
+<span class="ln">    print(len(productos), "productos; los primeros tres:")</span>
+<span class="ln">    for p in productos[:3]:</span>
+<span class="ln">        print(" ", p)</span>
+<span class="ln">    por_sku = dict((p[0], p) for p in productos)</span>
+<span class="ln">    print("La muestra:")</span>
+<span class="ln">    for sku in MUESTRA:</span>
+<span class="ln">        print(" ", por_sku[sku])</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 44 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Guarda este programa como <code>busqueda.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Búsqueda lineal frente a búsqueda binaria en el catálogo de Tienda Ejemplo.</span>
+<span class="ln"></span>
+<span class="ln">Cuenta comparaciones (el costo del modelo RAM) y mide el tiempo con timeit.</span>
+<span class="ln">Uso: python busqueda.py</span>
+<span class="ln">"""</span>
+<span class="ln">import bisect</span>
+<span class="ln">import timeit</span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def lineal(skus, x):</span>
+<span class="ln">    """Devuelve (posición o -1, comparaciones)."""</span>
+<span class="ln">    for i, s in enumerate(skus):</span>
+<span class="ln">        if s == x:</span>
+<span class="ln">            return i, i + 1</span>
+<span class="ln">    return -1, len(skus)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def binaria(skus, x):</span>
+<span class="ln">    """skus ordenada. Invariante: si x está, está en skus[lo:hi]."""</span>
+<span class="ln">    lo, hi, comps = 0, len(skus), 0</span>
+<span class="ln">    while lo &lt; hi:</span>
+<span class="ln">        mid = (lo + hi) // 2</span>
+<span class="ln">        comps += 1</span>
+<span class="ln">        if skus[mid] &lt; x:</span>
+<span class="ln">            lo = mid + 1</span>
+<span class="ln">        elif skus[mid] &gt; x:</span>
+<span class="ln">            hi = mid</span>
+<span class="ln">        else:</span>
+<span class="ln">            return mid, comps</span>
+<span class="ln">    return -1, comps</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">miles = lambda n: f"{n:_}".replace("_", ".")</span>
+<span class="ln">skus = [p[0] for p in catalogo()]</span>
+<span class="ln">print("Catálogo:", len(skus), "productos")</span>
+<span class="ln">for x in ["SKU-00017", "SKU-00136", "SKU-00999"]:</span>
+<span class="ln">    print(f"  {x}: lineal {lineal(skus, x)[1]:3} comparaciones, binaria {binaria(skus, x)[1]}")</span>
+<span class="ln">peor_lin = max(lineal(skus, x)[1] for x in skus)</span>
+<span class="ln">peor_bin = max(binaria(skus, x)[1] for x in skus + ["SKU-00000", "SKU-99999"])</span>
+<span class="ln">medio_lin = sum(lineal(skus, x)[1] for x in skus) / len(skus)</span>
+<span class="ln">print(f"Peor caso: lineal {peor_lin}, binaria {peor_bin}. Caso medio de la lineal: {medio_lin}")</span>
+<span class="ln"></span>
+<span class="ln">print("\n        n    lineal  binaria  ⌊log2 n⌋+1   tiempo lineal   tiempo binaria")</span>
+<span class="ln">for n in [1_000, 10_000, 100_000, 1_000_000]:</span>
+<span class="ln">    grande = [f"SKU-{i:07d}" for i in range(1, n + 1)]</span>
+<span class="ln">    falta = "SKU-0000000"                       # menor que todos: no está</span>
+<span class="ln">    t_lin = min(timeit.repeat(lambda: falta in grande, number=5, repeat=3)) / 5</span>
+<span class="ln">    t_bin = min(timeit.repeat(lambda: bisect.bisect_left(grande, falta), number=20000, repeat=3)) / 20000</span>
+<span class="ln">    print(f"{miles(n):&gt;9}  {miles(lineal(grande, falta)[1]):&gt;8}  {binaria(grande, falta)[1]:&gt;7}  {n.bit_length():&gt;10}"</span>
+<span class="ln">          f"   {t_lin * 1e6:10.1f} µs   {t_bin * 1e6:10.3f} µs")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 51 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Corre los dos programas:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python catalogo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python busqueda.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 catalogo.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 busqueda.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> <code>catalogo.py</code> muestra el «Reloj de pared modelo C» (<code>SKU-00017</code>) a 13,9 USD y los otros siete productos de la muestra. En <code>busqueda.py</code>, <code>SKU-00136</code> cuesta 136 comparaciones a la lineal y 6 a la binaria, como en la figura; el peor caso es 200 contra 8 y el caso medio de la lineal, 100,5. En la tabla, la columna de la lineal crece como <span class="math">n</span> y la de la binaria coincide con <span class="math">\lfloor \log_2 n \rfloor + 1</span>: 10, 14, 17 y 20. Los tiempos dependen de tu máquina, pero el de la lineal se multiplica por unos 10 en cada fila y el de <code>bisect</code> casi no cambia.</p></div></section>
+<section><h2>Notación asintótica: O, Ω, Θ, o pequeña y ω, con sus definiciones formales</h2><div class="prose"><p>Decir «la búsqueda lineal cuesta <span class="math">a\,n + b</span>» es exacto pero incómodo: <span class="math">a</span> y <span class="math">b</span> dependen de la máquina, y lo que importa es la forma del crecimiento. La <b>notación asintótica</b> (<i>asymptotic notation</i>) guarda la forma y descarta dos cosas: las constantes que multiplican y lo que pasa con <span class="math">n</span> pequeños. La introdujeron Paul Bachmann (1894) y Edmund Landau (1909) en teoría de números, y Knuth fijó en 1976 su uso en computación, con la Ω y la Θ que siguen.</p><p>En lo que sigue, <span class="math">f</span> y <span class="math">g</span> son funciones de los naturales en los reales, positivas a partir de algún <span class="math">n</span>.</p></div><div class="enunciado enunciado-definicion" id="a1-asintotica"><p class="enunciado-t"><b>Definición 1.3</b> <span class="nombre">(las cinco notaciones)</span></p><ul><li><span class="math">f(n) = O(g(n))</span>, <b>O grande</b> (<i>big O</i>), si existen <span class="math">c &gt; 0</span> y <span class="math">n_0</span> tales que <span class="math">0 \le f(n) \le c\,g(n)</span> para todo <span class="math">n \ge n_0</span>. Es una cota superior.</li><li><span class="math">f(n) = \Omega(g(n))</span>, <b>omega grande</b> (<i>big Omega</i>), si existen <span class="math">c &gt; 0</span> y <span class="math">n_0</span> tales que <span class="math">0 \le c\,g(n) \le f(n)</span> para todo <span class="math">n \ge n_0</span>. Es una cota inferior.</li><li><span class="math">f(n) = \Theta(g(n))</span>, <b>theta</b> (<i>big Theta</i>), si existen <span class="math">c_1, c_2 &gt; 0</span> y <span class="math">n_0</span> tales que <span class="math">c_1 g(n) \le f(n) \le c_2 g(n)</span> para todo <span class="math">n \ge n_0</span>. Es una cota ajustada: <span class="math">f</span> y <span class="math">g</span> crecen al mismo ritmo.</li><li><span class="math">f(n) = o(g(n))</span>, <b>o pequeña</b> (<i>little o</i>), si para <b>todo</b> <span class="math">c &gt; 0</span> existe <span class="math">n_0</span> tal que <span class="math">0 \le f(n) &lt; c\,g(n)</span> para todo <span class="math">n \ge n_0</span>. <span class="math">f</span> crece estrictamente más despacio.</li><li><span class="math">f(n) = \omega(g(n))</span>, <b>omega pequeña</b> (<i>little omega</i>), si para todo <span class="math">c &gt; 0</span> existe <span class="math">n_0</span> tal que <span class="math">0 \le c\,g(n) &lt; f(n)</span> para todo <span class="math">n \ge n_0</span>. <span class="math">f</span> crece estrictamente más rápido.</li></ul></div><div class="prose"><p>La diferencia entre <span class="math">O</span> y <span class="math">o</span> está en el cuantificador: en <span class="math">O</span> basta <b>una</b> constante; en <span class="math">o</span>, la desigualdad vale para <b>todas</b>, por pequeñas que sean. Así, <span class="math">2n = O(n)</span> pero <span class="math">2n \ne o(n)</span>; en cambio <span class="math">n = o(n^2)</span>.</p></div><figure class="fig fig-comparacion" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:680px" role="img" aria-label="La definición de theta: la curva f de n igual a 3 n al cuadrado más 10 n más 5 queda entre 3 n al cuadrado y 18 n al cuadrado a partir de n0 igual a 1; a la derecha, las cinco notaciones comparadas con menor o igual, mayor o igual, igual, menor y mayor">
+<path d="M60 330L500 330" class="ln"/>
+<path d="M60 330L60 40" class="ln"/>
+<text x="60.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">0</text>
+<text x="170.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">1</text>
+<text x="280.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">2</text>
+<text x="390.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">3</text>
+<text x="500.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">4</text>
+<text x="52" y="334.0" class="t t-s t-m t-mono" text-anchor="end">0</text>
+<text x="52" y="237.33333333333331" class="t t-s t-m t-mono" text-anchor="end">100</text>
+<text x="52" y="140.66666666666666" class="t t-s t-m t-mono" text-anchor="end">200</text>
+<text x="52" y="44.0" class="t t-s t-m t-mono" text-anchor="end">300</text>
+<text x="500" y="366" class="t t-s t-m" text-anchor="end">n</text>
+<path d="M60.0 330.0L62.2 330.0L64.4 330.0L66.6 329.9L68.8 329.9L71.0 329.8L73.2 329.7L75.4 329.7L77.6 329.6L79.8 329.4L82.0 329.3L84.2 329.2L86.4 329.0L88.6 328.8L90.8 328.6L93.0 328.4L95.2 328.2L97.4 328.0L99.6 327.7L101.8 327.5L104.0 327.2L106.2 326.9L108.4 326.6L110.6 326.3L112.8 326.0L115.0 325.6L117.2 325.3L119.4 324.9L121.6 324.5L123.8 324.1L126.0 323.7L128.2 323.3L130.4 322.9L132.6 322.4L134.8 322.0L137.0 321.5L139.2 321.0L141.4 320.5L143.6 319.9L145.8 319.4L148.0 318.9L150.2 318.3L152.4 317.7L154.6 317.1L156.8 316.5L159.0 315.9L161.2 315.3L163.4 314.6L165.6 314.0L167.8 313.3L170.0 312.6L172.2 311.9L174.4 311.2L176.6 310.4L178.8 309.7L181.0 308.9L183.2 308.2L185.4 307.4L187.6 306.6L189.8 305.8L192.0 304.9L194.2 304.1L196.4 303.2L198.6 302.4L200.8 301.5L203.0 300.6L205.2 299.7L207.4 298.8L209.6 297.8L211.8 296.9L214.0 295.9L216.2 294.9L218.4 293.9L220.6 292.9L222.8 291.9L225.0 290.9L227.2 289.8L229.4 288.7L231.6 287.7L233.8 286.6L236.0 285.5L238.2 284.3L240.4 283.2L242.6 282.1L244.8 280.9L247.0 279.7L249.2 278.5L251.4 277.3L253.6 276.1L255.8 274.9L258.0 273.6L260.2 272.4L262.4 271.1L264.6 269.8L266.8 268.5L269.0 267.2L271.2 265.9L273.4 264.5L275.6 263.2L277.8 261.8L280.0 260.4L282.2 259.0L284.4 257.6L286.6 256.2L288.8 254.7L291.0 253.3L293.2 251.8L295.4 250.3L297.6 248.8L299.8 247.3L302.0 245.8L304.2 244.2L306.4 242.7L308.6 241.1L310.8 239.5L313.0 238.0L315.2 236.3L317.4 234.7L319.6 233.1L321.8 231.4L324.0 229.8L326.2 228.1L328.4 226.4L330.6 224.7L332.8 223.0L335.0 221.2L337.2 219.5L339.4 217.7L341.6 216.0L343.8 214.2L346.0 212.4L348.2 210.6L350.4 208.7L352.6 206.9L354.8 205.0L357.0 203.2L359.2 201.3L361.4 199.4L363.6 197.5L365.8 195.5L368.0 193.6L370.2 191.6L372.4 189.7L374.6 187.7L376.8 185.7L379.0 183.7L381.2 181.6L383.4 179.6L385.6 177.5L387.8 175.5L390.0 173.4L392.2 171.3L394.4 169.2L396.6 167.1L398.8 164.9L401.0 162.8L403.2 160.6L405.4 158.4L407.6 156.3L409.8 154.0L412.0 151.8L414.2 149.6L416.4 147.3L418.6 145.1L420.8 142.8L423.0 140.5L425.2 138.2L427.4 135.9L429.6 133.6L431.8 131.2L434.0 128.9L436.2 126.5L438.4 124.1L440.6 121.7L442.8 119.3L445.0 116.8L447.2 114.4L449.4 112.0L451.6 109.5L453.8 107.0L456.0 104.5L458.2 102.0L460.4 99.5L462.6 96.9L464.8 94.4L467.0 91.8L469.2 89.2L471.4 86.6L473.6 84.0L475.8 81.4L478.0 78.7L480.2 76.1L482.4 73.4L484.6 70.7L486.8 68.1L489.0 65.3L491.2 62.6L493.4 59.9L495.6 57.1L497.8 54.4L500.0 51.6" class="ln" style="stroke:var(--c-red);stroke-width:2"/>
+<path d="M60.0 330.0L62.2 330.0L64.4 330.0L66.6 330.0L68.8 330.0L71.0 330.0L73.2 330.0L75.4 329.9L77.6 329.9L79.8 329.9L82.0 329.9L84.2 329.9L86.4 329.8L88.6 329.8L90.8 329.8L93.0 329.7L95.2 329.7L97.4 329.7L99.6 329.6L101.8 329.6L104.0 329.5L106.2 329.5L108.4 329.4L110.6 329.4L112.8 329.3L115.0 329.3L117.2 329.2L119.4 329.2L121.6 329.1L123.8 329.0L126.0 329.0L128.2 328.9L130.4 328.8L132.6 328.7L134.8 328.7L137.0 328.6L139.2 328.5L141.4 328.4L143.6 328.3L145.8 328.2L148.0 328.1L150.2 328.1L152.4 328.0L154.6 327.9L156.8 327.8L159.0 327.7L161.2 327.5L163.4 327.4L165.6 327.3L167.8 327.2L170.0 327.1L172.2 327.0L174.4 326.9L176.6 326.7L178.8 326.6L181.0 326.5L183.2 326.4L185.4 326.2L187.6 326.1L189.8 326.0L192.0 325.8L194.2 325.7L196.4 325.5L198.6 325.4L200.8 325.2L203.0 325.1L205.2 324.9L207.4 324.8L209.6 324.6L211.8 324.5L214.0 324.3L216.2 324.2L218.4 324.0L220.6 323.8L222.8 323.6L225.0 323.5L227.2 323.3L229.4 323.1L231.6 322.9L233.8 322.8L236.0 322.6L238.2 322.4L240.4 322.2L242.6 322.0L244.8 321.8L247.0 321.6L249.2 321.4L251.4 321.2L253.6 321.0L255.8 320.8L258.0 320.6L260.2 320.4L262.4 320.2L264.6 320.0L266.8 319.8L269.0 319.5L271.2 319.3L273.4 319.1L275.6 318.9L277.8 318.6L280.0 318.4L282.2 318.2L284.4 317.9L286.6 317.7L288.8 317.5L291.0 317.2L293.2 317.0L295.4 316.7L297.6 316.5L299.8 316.2L302.0 316.0L304.2 315.7L306.4 315.4L308.6 315.2L310.8 314.9L313.0 314.7L315.2 314.4L317.4 314.1L319.6 313.8L321.8 313.6L324.0 313.3L326.2 313.0L328.4 312.7L330.6 312.5L332.8 312.2L335.0 311.9L337.2 311.6L339.4 311.3L341.6 311.0L343.8 310.7L346.0 310.4L348.2 310.1L350.4 309.8L352.6 309.5L354.8 309.2L357.0 308.9L359.2 308.5L361.4 308.2L363.6 307.9L365.8 307.6L368.0 307.3L370.2 306.9L372.4 306.6L374.6 306.3L376.8 305.9L379.0 305.6L381.2 305.3L383.4 304.9L385.6 304.6L387.8 304.2L390.0 303.9L392.2 303.6L394.4 303.2L396.6 302.8L398.8 302.5L401.0 302.1L403.2 301.8L405.4 301.4L407.6 301.0L409.8 300.7L412.0 300.3L414.2 299.9L416.4 299.6L418.6 299.2L420.8 298.8L423.0 298.4L425.2 298.0L427.4 297.6L429.6 297.3L431.8 296.9L434.0 296.5L436.2 296.1L438.4 295.7L440.6 295.3L442.8 294.9L445.0 294.5L447.2 294.1L449.4 293.7L451.6 293.2L453.8 292.8L456.0 292.4L458.2 292.0L460.4 291.6L462.6 291.2L464.8 290.7L467.0 290.3L469.2 289.9L471.4 289.4L473.6 289.0L475.8 288.6L478.0 288.1L480.2 287.7L482.4 287.2L484.6 286.8L486.8 286.3L489.0 285.9L491.2 285.4L493.4 285.0L495.6 284.5L497.8 284.1L500.0 283.6" class="ln" style="stroke:var(--c-red);stroke-width:2"/>
+<path d="M60.0 325.2L62.2 325.0L64.4 324.8L66.6 324.6L68.8 324.4L71.0 324.2L73.2 324.0L75.4 323.8L77.6 323.5L79.8 323.3L82.0 323.1L84.2 322.9L86.4 322.7L88.6 322.5L90.8 322.2L93.0 322.0L95.2 321.8L97.4 321.5L99.6 321.3L101.8 321.1L104.0 320.8L106.2 320.6L108.4 320.4L110.6 320.1L112.8 319.9L115.0 319.6L117.2 319.4L119.4 319.1L121.6 318.8L123.8 318.6L126.0 318.3L128.2 318.1L130.4 317.8L132.6 317.5L134.8 317.3L137.0 317.0L139.2 316.7L141.4 316.4L143.6 316.1L145.8 315.9L148.0 315.6L150.2 315.3L152.4 315.0L154.6 314.7L156.8 314.4L159.0 314.1L161.2 313.8L163.4 313.5L165.6 313.2L167.8 312.9L170.0 312.6L172.2 312.3L174.4 312.0L176.6 311.7L178.8 311.3L181.0 311.0L183.2 310.7L185.4 310.4L187.6 310.1L189.8 309.7L192.0 309.4L194.2 309.1L196.4 308.7L198.6 308.4L200.8 308.0L203.0 307.7L205.2 307.4L207.4 307.0L209.6 306.7L211.8 306.3L214.0 305.9L216.2 305.6L218.4 305.2L220.6 304.9L222.8 304.5L225.0 304.1L227.2 303.8L229.4 303.4L231.6 303.0L233.8 302.7L236.0 302.3L238.2 301.9L240.4 301.5L242.6 301.1L244.8 300.7L247.0 300.4L249.2 300.0L251.4 299.6L253.6 299.2L255.8 298.8L258.0 298.4L260.2 298.0L262.4 297.6L264.6 297.2L266.8 296.7L269.0 296.3L271.2 295.9L273.4 295.5L275.6 295.1L277.8 294.7L280.0 294.2L282.2 293.8L284.4 293.4L286.6 292.9L288.8 292.5L291.0 292.1L293.2 291.6L295.4 291.2L297.6 290.8L299.8 290.3L302.0 289.9L304.2 289.4L306.4 289.0L308.6 288.5L310.8 288.1L313.0 287.6L315.2 287.1L317.4 286.7L319.6 286.2L321.8 285.7L324.0 285.3L326.2 284.8L328.4 284.3L330.6 283.8L332.8 283.4L335.0 282.9L337.2 282.4L339.4 281.9L341.6 281.4L343.8 280.9L346.0 280.4L348.2 279.9L350.4 279.4L352.6 278.9L354.8 278.4L357.0 277.9L359.2 277.4L361.4 276.9L363.6 276.4L365.8 275.9L368.0 275.4L370.2 274.8L372.4 274.3L374.6 273.8L376.8 273.3L379.0 272.7L381.2 272.2L383.4 271.7L385.6 271.1L387.8 270.6L390.0 270.1L392.2 269.5L394.4 269.0L396.6 268.4L398.8 267.9L401.0 267.3L403.2 266.8L405.4 266.2L407.6 265.7L409.8 265.1L412.0 264.5L414.2 264.0L416.4 263.4L418.6 262.8L420.8 262.3L423.0 261.7L425.2 261.1L427.4 260.5L429.6 259.9L431.8 259.4L434.0 258.8L436.2 258.2L438.4 257.6L440.6 257.0L442.8 256.4L445.0 255.8L447.2 255.2L449.4 254.6L451.6 254.0L453.8 253.4L456.0 252.8L458.2 252.2L460.4 251.6L462.6 250.9L464.8 250.3L467.0 249.7L469.2 249.1L471.4 248.4L473.6 247.8L475.8 247.2L478.0 246.6L480.2 245.9L482.4 245.3L484.6 244.6L486.8 244.0L489.0 243.4L491.2 242.7L493.4 242.1L495.6 241.4L497.8 240.8L500.0 240.1" class="ln" style="stroke:var(--c-tra);stroke-width:3"/>
+<path d="M170.0 330L170.0 40" class="ln ln-d"/>
+<text x="176.0" y="52" class="t t-s t-b">n₀ = 1</text>
+<text x="489.0" y="303.891" class="t t-s t-b k-red" text-anchor="end">c₁·g(n) = 3n²</text>
+<text x="379.0" y="260.7443333333333" class="t t-s t-b k-tra" text-anchor="end">f(n) = 3n² + 10n + 5</text>
+<text x="442.0" y="73.0" class="t t-s t-b k-red">c₂·g(n) = 18n²</text>
+<text x="530" y="40" class="t t-xs t-b">LAS CINCO NOTACIONES</text>
+<rect x="530" y="60" width="310" height="40" rx="8" class="caja"/>
+<text x="546" y="85" class="t t-b t-mono">f = O(g)</text>
+<text x="650" y="86" class="t t-b k-tra" text-anchor="middle">≤</text>
+<text x="676" y="85" class="t t-s">cota superior</text>
+<rect x="530" y="110" width="310" height="40" rx="8" class="caja"/>
+<text x="546" y="135" class="t t-b t-mono">f = Ω(g)</text>
+<text x="650" y="136" class="t t-b k-tra" text-anchor="middle">≥</text>
+<text x="676" y="135" class="t t-s">cota inferior</text>
+<rect x="530" y="160" width="310" height="40" rx="8" class="caja"/>
+<text x="546" y="185" class="t t-b t-mono">f = Θ(g)</text>
+<text x="650" y="186" class="t t-b k-tra" text-anchor="middle">=</text>
+<text x="676" y="185" class="t t-s">mismo ritmo</text>
+<rect x="530" y="210" width="310" height="40" rx="8" class="caja"/>
+<text x="546" y="235" class="t t-b t-mono">f = o(g)</text>
+<text x="650" y="236" class="t t-b k-tra" text-anchor="middle">&lt;</text>
+<text x="676" y="235" class="t t-s">estrictamente más lenta</text>
+<rect x="530" y="260" width="310" height="40" rx="8" class="caja"/>
+<text x="546" y="285" class="t t-b t-mono">f = ω(g)</text>
+<text x="650" y="286" class="t t-b k-tra" text-anchor="middle">&gt;</text>
+<text x="676" y="285" class="t t-s">estrictamente más rápida</text>
+<text x="530" y="326" class="t t-s t-m">Como comparar números,</text>
+<text x="530" y="344" class="t t-s t-m">pero entre ritmos de crecimiento.</text>
+</svg></div><figcaption><b>Qué dice <span class="math">f(n) = \Theta(g(n))</span>.</b> La curva <span class="math">f(n) = 3n^2 + 10n + 5</span> (morada) queda atrapada entre <span class="math">c_1 g(n) = 3n^2</span> (azul, abajo) y <span class="math">c_2 g(n) = 18n^2</span> (azul, arriba) a partir de <span class="math">n_0 = 1</span>, la línea punteada. Antes de <span class="math">n_0</span> puede pasar cualquier cosa; la notación solo habla de lo que ocurre de ahí en adelante. A la derecha, las cinco notaciones como comparaciones entre ritmos de crecimiento: <span class="math">O</span> es como <span class="math">\le</span>, <span class="math">\Omega</span> como <span class="math">\ge</span>, <span class="math">\Theta</span> como <span class="math">=</span>, <span class="math">o</span> como <span class="math">&lt;</span> y <span class="math">\omega</span> como <span class="math">&gt;</span>.</figcaption></figure><div class="enunciado enunciado-ejemplo" id="a1-ej-theta"><p class="enunciado-t"><b>Ejemplo 1.4</b></p><p><span class="math">T(n) = 3n^2 + 10n + 5 = \Theta(n^2)</span>. Para <span class="math">n \ge 1</span> vale <span class="math">n \le n^2</span> y <span class="math">1 \le n^2</span>, así que</p><div class="math-display">3n^2 \;\le\; 3n^2 + 10n + 5 \;\le\; 3n^2 + 10n^2 + 5n^2 = 18n^2.</div><p>Sirven <span class="math">c_1 = 3</span>, <span class="math">c_2 = 18</span> y <span class="math">n_0 = 1</span>. En cambio <span class="math">T(n) \ne O(n)</span>: si existiera <span class="math">c</span> con <span class="math">3n^2 \le T(n) \le c\,n</span> para <span class="math">n</span> grande, sería <span class="math">3n \le c</span> para todo <span class="math">n</span> grande, lo que es falso.</p></div><div class="prose"><p>El signo <span class="math">=</span> en <span class="math">f(n) = O(g(n))</span> es un abuso de notación: <span class="math">O(g(n))</span> es en realidad un <b>conjunto</b> de funciones, y lo correcto sería <span class="math">f \in O(g)</span>. La costumbre se mantiene porque es cómoda, pero tiene una consecuencia: la igualdad no es simétrica. <span class="math">n = O(n^2)</span> es cierto y <span class="math">n^2 = O(n)</span>, falso.</p><p>En la práctica, muchas comparaciones se resuelven con límites.</p></div><div class="enunciado enunciado-proposicion" id="a1-limites"><p class="enunciado-t"><b>Proposición 1.5</b> <span class="nombre">(criterio del límite)</span></p><p>Si existe <span class="math">L = \lim_{n\to\infty} f(n)/g(n)</span> (finito o infinito), entonces: si <span class="math">0 &lt; L &lt; \infty</span>, <span class="math">f = \Theta(g)</span>; si <span class="math">L = 0</span>, <span class="math">f = o(g)</span>; si <span class="math">L = \infty</span>, <span class="math">f = \omega(g)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#a1-limites">Proposición 1.5</a></summary><p>Si <span class="math">0 &lt; L &lt; \infty</span>, por la definición de límite con <span class="math">\varepsilon = L/2</span> hay un <span class="math">n_0</span> a partir del cual <span class="math">L/2 \le f(n)/g(n) \le 3L/2</span>; multiplicando por <span class="math">g(n) &gt; 0</span> se obtiene <span class="math">\Theta</span> con <span class="math">c_1 = L/2</span> y <span class="math">c_2 = 3L/2</span>. Si <span class="math">L = 0</span>, para cada <span class="math">c &gt; 0</span> hay un <span class="math">n_0</span> a partir del cual <span class="math">f(n)/g(n) &lt; c</span>, que es la definición de <span class="math">o</span>. Si <span class="math">L = \infty</span>, para cada <span class="math">c &gt; 0</span> hay un <span class="math">n_0</span> a partir del cual <span class="math">f(n)/g(n) &gt; c</span>, que es la de <span class="math">\omega</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Dos consecuencias que se usan todo el tiempo. Primera, <b>la base del logaritmo no importa</b>: como <span class="math">\log_a n = \log_b n / \log_b a</span>, el cociente es la constante <span class="math">1/\log_b a</span> y <span class="math">\log_a n = \Theta(\log_b n)</span>. Por eso se escribe <span class="math">O(\log n)</span> sin base. Segunda, para cualquier <span class="math">k</span> y cualquier <span class="math">\varepsilon &gt; 0</span>, <span class="math">\log^k n = o(n^\varepsilon)</span> y <span class="math">n^k = o(2^n)</span>: los logaritmos pierden contra cualquier potencia, y las potencias, contra cualquier exponencial (se ve aplicando la regla de L'Hôpital <span class="math">k</span> veces al cociente).</p><p>Con esta notación, la búsqueda lineal es <span class="math">\Theta(n)</span> en el peor caso y la binaria, <span class="math">\Theta(\log n)</span>. Decir «la búsqueda lineal es <span class="math">O(n^2)</span>» también es cierto, pero no sirve: una cota superior holgada no informa. Cuando se pueda, se da la cota ajustada.</p></div></section>
+<section><h2>Las clases de crecimiento: constante, logarítmica, lineal, n log n, cuadrática y exponencial</h2><div class="prose"><p>Casi todos los algoritmos del curso caen en una de seis familias. Conviene conocerlas por su nombre y por un ejemplo de la tienda:</p><div class="tbl"><table><thead><tr><th>Clase</th><th>Nombre</th><th>Ejemplo en la tienda</th></tr></thead><tbody><tr><td><span class="math">\Theta(1)</span></td><td>constante</td><td>leer el precio del producto en la posición <span class="math">i</span></td></tr><tr><td><span class="math">\Theta(\log n)</span></td><td>logarítmica</td><td>búsqueda binaria de un SKU</td></tr><tr><td><span class="math">\Theta(n)</span></td><td>lineal</td><td>sumar el valor del inventario; búsqueda lineal</td></tr><tr><td><span class="math">\Theta(n \log n)</span></td><td>casi lineal</td><td>ordenar el catálogo por precio (capítulos 2 y 3)</td></tr><tr><td><span class="math">\Theta(n^2)</span></td><td>cuadrática</td><td>comparar cada producto con todos para hallar duplicados</td></tr><tr><td><span class="math">\Theta(2^n)</span></td><td>exponencial</td><td>probar todos los subconjuntos de productos para un combo (capítulo 14)</td></tr></tbody></table></div><p>Los números muestran por qué la clase importa más que cualquier constante. Suponiendo <span class="math">10^9</span> operaciones por segundo, un orden de magnitud razonable para una computadora actual:</p><div class="tbl"><table><thead><tr><th><span class="math">n</span></th><th><span class="math">\log_2 n</span></th><th><span class="math">n \log_2 n</span></th><th><span class="math">n^2</span></th><th><span class="math">2^n</span></th></tr></thead><tbody><tr><td>10</td><td>3,3</td><td>33</td><td>100</td><td>1.024</td></tr><tr><td>200</td><td>7,6</td><td>1.529</td><td>40.000</td><td><span class="math">1{,}6 \times 10^{60}</span></td></tr><tr><td>1.000.000</td><td>19,9</td><td><span class="math">2 \times 10^7</span> (0,02 s)</td><td><span class="math">10^{12}</span> (17 minutos)</td><td>un número de 301.030 cifras</td></tr></tbody></table></div><p>Con 200 productos, el algoritmo exponencial ya necesitaría más operaciones que átomos hay en la Tierra (unos <span class="math">10^{50}</span>). Con un millón, el cuadrático tarda 17 minutos y el <span class="math">n \log n</span>, dos centésimas de segundo.</p></div><figure class="fig fig-comparacion" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:720px" role="img" aria-label="Seis clases de crecimiento: a la izquierda 1, log n, n, n log n, n al cuadrado y 2 a la n para n de 1 a 16 en escala normal; a la derecha en escala logarítmica hasta un millón, con la franja de un segundo de trabajo a mil millones de operaciones por segundo">
+<text x="20" y="26" class="t t-xs t-b">ESCALA NORMAL, n DE 1 A 16</text>
+<path d="M50 330L410 330" class="ln"/>
+<path d="M50 330L50 60" class="ln"/>
+<text x="44" y="334.0" class="t t-s t-m t-mono" text-anchor="end">0</text>
+<text x="44" y="230.15384615384616" class="t t-s t-m t-mono" text-anchor="end">100</text>
+<text x="44" y="126.30769230769232" class="t t-s t-m t-mono" text-anchor="end">200</text>
+<text x="50.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">1</text>
+<text x="122.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">4</text>
+<text x="218.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">8</text>
+<text x="314.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">12</text>
+<text x="410.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">16</text>
+<path d="M50.0 329.0L51.2 329.0L52.4 329.0L53.6 329.0L54.8 329.0L56.0 329.0L57.2 329.0L58.4 329.0L59.6 329.0L60.8 329.0L62.0 329.0L63.2 329.0L64.4 329.0L65.6 329.0L66.8 329.0L68.0 329.0L69.2 329.0L70.4 329.0L71.6 329.0L72.8 329.0L74.0 329.0L75.2 329.0L76.4 329.0L77.6 329.0L78.8 329.0L80.0 329.0L81.2 329.0L82.4 329.0L83.6 329.0L84.8 329.0L86.0 329.0L87.2 329.0L88.4 329.0L89.6 329.0L90.8 329.0L92.0 329.0L93.2 329.0L94.4 329.0L95.6 329.0L96.8 329.0L98.0 329.0L99.2 329.0L100.4 329.0L101.6 329.0L102.8 329.0L104.0 329.0L105.2 329.0L106.4 329.0L107.6 329.0L108.8 329.0L110.0 329.0L111.2 329.0L112.4 329.0L113.6 329.0L114.8 329.0L116.0 329.0L117.2 329.0L118.4 329.0L119.6 329.0L120.8 329.0L122.0 329.0L123.2 329.0L124.4 329.0L125.6 329.0L126.8 329.0L128.0 329.0L129.2 329.0L130.4 329.0L131.6 329.0L132.8 329.0L134.0 329.0L135.2 329.0L136.4 329.0L137.6 329.0L138.8 329.0L140.0 329.0L141.2 329.0L142.4 329.0L143.6 329.0L144.8 329.0L146.0 329.0L147.2 329.0L148.4 329.0L149.6 329.0L150.8 329.0L152.0 329.0L153.2 329.0L154.4 329.0L155.6 329.0L156.8 329.0L158.0 329.0L159.2 329.0L160.4 329.0L161.6 329.0L162.8 329.0L164.0 329.0L165.2 329.0L166.4 329.0L167.6 329.0L168.8 329.0L170.0 329.0L171.2 329.0L172.4 329.0L173.6 329.0L174.8 329.0L176.0 329.0L177.2 329.0L178.4 329.0L179.6 329.0L180.8 329.0L182.0 329.0L183.2 329.0L184.4 329.0L185.6 329.0L186.8 329.0L188.0 329.0L189.2 329.0L190.4 329.0L191.6 329.0L192.8 329.0L194.0 329.0L195.2 329.0L196.4 329.0L197.6 329.0L198.8 329.0L200.0 329.0L201.2 329.0L202.4 329.0L203.6 329.0L204.8 329.0L206.0 329.0L207.2 329.0L208.4 329.0L209.6 329.0L210.8 329.0L212.0 329.0L213.2 329.0L214.4 329.0L215.6 329.0L216.8 329.0L218.0 329.0L219.2 329.0L220.4 329.0L221.6 329.0L222.8 329.0L224.0 329.0L225.2 329.0L226.4 329.0L227.6 329.0L228.8 329.0L230.0 329.0L231.2 329.0L232.4 329.0L233.6 329.0L234.8 329.0L236.0 329.0L237.2 329.0L238.4 329.0L239.6 329.0L240.8 329.0L242.0 329.0L243.2 329.0L244.4 329.0L245.6 329.0L246.8 329.0L248.0 329.0L249.2 329.0L250.4 329.0L251.6 329.0L252.8 329.0L254.0 329.0L255.2 329.0L256.4 329.0L257.6 329.0L258.8 329.0L260.0 329.0L261.2 329.0L262.4 329.0L263.6 329.0L264.8 329.0L266.0 329.0L267.2 329.0L268.4 329.0L269.6 329.0L270.8 329.0L272.0 329.0L273.2 329.0L274.4 329.0L275.6 329.0L276.8 329.0L278.0 329.0L279.2 329.0L280.4 329.0L281.6 329.0L282.8 329.0L284.0 329.0L285.2 329.0L286.4 329.0L287.6 329.0L288.8 329.0L290.0 329.0L291.2 329.0L292.4 329.0L293.6 329.0L294.8 329.0L296.0 329.0L297.2 329.0L298.4 329.0L299.6 329.0L300.8 329.0L302.0 329.0L303.2 329.0L304.4 329.0L305.6 329.0L306.8 329.0L308.0 329.0L309.2 329.0L310.4 329.0L311.6 329.0L312.8 329.0L314.0 329.0L315.2 329.0L316.4 329.0L317.6 329.0L318.8 329.0L320.0 329.0L321.2 329.0L322.4 329.0L323.6 329.0L324.8 329.0L326.0 329.0L327.2 329.0L328.4 329.0L329.6 329.0L330.8 329.0L332.0 329.0L333.2 329.0L334.4 329.0L335.6 329.0L336.8 329.0L338.0 329.0L339.2 329.0L340.4 329.0L341.6 329.0L342.8 329.0L344.0 329.0L345.2 329.0L346.4 329.0L347.6 329.0L348.8 329.0L350.0 329.0L351.2 329.0L352.4 329.0L353.6 329.0L354.8 329.0L356.0 329.0L357.2 329.0L358.4 329.0L359.6 329.0L360.8 329.0L362.0 329.0L363.2 329.0L364.4 329.0L365.6 329.0L366.8 329.0L368.0 329.0L369.2 329.0L370.4 329.0L371.6 329.0L372.8 329.0L374.0 329.0L375.2 329.0L376.4 329.0L377.6 329.0L378.8 329.0L380.0 329.0L381.2 329.0L382.4 329.0L383.6 329.0L384.8 329.0L386.0 329.0L387.2 329.0L388.4 329.0L389.6 329.0L390.8 329.0L392.0 329.0L393.2 329.0L394.4 329.0L395.6 329.0L396.8 329.0L398.0 329.0L399.2 329.0L400.4 329.0L401.6 329.0L402.8 329.0L404.0 329.0L405.2 329.0L406.4 329.0L407.6 329.0L408.8 329.0L410.0 329.0" class="ln" style="stroke:var(--muted);stroke-width:2.5"/>
+<text x="408" y="322.96153846153845" class="t t-s t-b" style="fill:var(--muted)">1</text>
+<path d="M50.0 330.0L51.2 329.9L52.4 329.9L53.6 329.8L54.8 329.7L56.0 329.7L57.2 329.6L58.4 329.6L59.6 329.5L60.8 329.4L62.0 329.4L63.2 329.3L64.4 329.3L65.6 329.2L66.8 329.2L68.0 329.2L69.2 329.1L70.4 329.1L71.6 329.0L72.8 329.0L74.0 329.0L75.2 328.9L76.4 328.9L77.6 328.9L78.8 328.8L80.0 328.8L81.2 328.8L82.4 328.7L83.6 328.7L84.8 328.7L86.0 328.6L87.2 328.6L88.4 328.6L89.6 328.5L90.8 328.5L92.0 328.5L93.2 328.5L94.4 328.4L95.6 328.4L96.8 328.4L98.0 328.4L99.2 328.3L100.4 328.3L101.6 328.3L102.8 328.3L104.0 328.2L105.2 328.2L106.4 328.2L107.6 328.2L108.8 328.1L110.0 328.1L111.2 328.1L112.4 328.1L113.6 328.1L114.8 328.0L116.0 328.0L117.2 328.0L118.4 328.0L119.6 328.0L120.8 327.9L122.0 327.9L123.2 327.9L124.4 327.9L125.6 327.9L126.8 327.8L128.0 327.8L129.2 327.8L130.4 327.8L131.6 327.8L132.8 327.8L134.0 327.7L135.2 327.7L136.4 327.7L137.6 327.7L138.8 327.7L140.0 327.7L141.2 327.6L142.4 327.6L143.6 327.6L144.8 327.6L146.0 327.6L147.2 327.6L148.4 327.6L149.6 327.5L150.8 327.5L152.0 327.5L153.2 327.5L154.4 327.5L155.6 327.5L156.8 327.5L158.0 327.4L159.2 327.4L160.4 327.4L161.6 327.4L162.8 327.4L164.0 327.4L165.2 327.4L166.4 327.4L167.6 327.3L168.8 327.3L170.0 327.3L171.2 327.3L172.4 327.3L173.6 327.3L174.8 327.3L176.0 327.3L177.2 327.2L178.4 327.2L179.6 327.2L180.8 327.2L182.0 327.2L183.2 327.2L184.4 327.2L185.6 327.2L186.8 327.2L188.0 327.1L189.2 327.1L190.4 327.1L191.6 327.1L192.8 327.1L194.0 327.1L195.2 327.1L196.4 327.1L197.6 327.1L198.8 327.0L200.0 327.0L201.2 327.0L202.4 327.0L203.6 327.0L204.8 327.0L206.0 327.0L207.2 327.0L208.4 327.0L209.6 327.0L210.8 326.9L212.0 326.9L213.2 326.9L214.4 326.9L215.6 326.9L216.8 326.9L218.0 326.9L219.2 326.9L220.4 326.9L221.6 326.9L222.8 326.8L224.0 326.8L225.2 326.8L226.4 326.8L227.6 326.8L228.8 326.8L230.0 326.8L231.2 326.8L232.4 326.8L233.6 326.8L234.8 326.8L236.0 326.8L237.2 326.7L238.4 326.7L239.6 326.7L240.8 326.7L242.0 326.7L243.2 326.7L244.4 326.7L245.6 326.7L246.8 326.7L248.0 326.7L249.2 326.7L250.4 326.7L251.6 326.6L252.8 326.6L254.0 326.6L255.2 326.6L256.4 326.6L257.6 326.6L258.8 326.6L260.0 326.6L261.2 326.6L262.4 326.6L263.6 326.6L264.8 326.6L266.0 326.6L267.2 326.5L268.4 326.5L269.6 326.5L270.8 326.5L272.0 326.5L273.2 326.5L274.4 326.5L275.6 326.5L276.8 326.5L278.0 326.5L279.2 326.5L280.4 326.5L281.6 326.5L282.8 326.4L284.0 326.4L285.2 326.4L286.4 326.4L287.6 326.4L288.8 326.4L290.0 326.4L291.2 326.4L292.4 326.4L293.6 326.4L294.8 326.4L296.0 326.4L297.2 326.4L298.4 326.4L299.6 326.4L300.8 326.3L302.0 326.3L303.2 326.3L304.4 326.3L305.6 326.3L306.8 326.3L308.0 326.3L309.2 326.3L310.4 326.3L311.6 326.3L312.8 326.3L314.0 326.3L315.2 326.3L316.4 326.3L317.6 326.3L318.8 326.3L320.0 326.2L321.2 326.2L322.4 326.2L323.6 326.2L324.8 326.2L326.0 326.2L327.2 326.2L328.4 326.2L329.6 326.2L330.8 326.2L332.0 326.2L333.2 326.2L334.4 326.2L335.6 326.2L336.8 326.2L338.0 326.2L339.2 326.2L340.4 326.1L341.6 326.1L342.8 326.1L344.0 326.1L345.2 326.1L346.4 326.1L347.6 326.1L348.8 326.1L350.0 326.1L351.2 326.1L352.4 326.1L353.6 326.1L354.8 326.1L356.0 326.1L357.2 326.1L358.4 326.1L359.6 326.1L360.8 326.1L362.0 326.0L363.2 326.0L364.4 326.0L365.6 326.0L366.8 326.0L368.0 326.0L369.2 326.0L370.4 326.0L371.6 326.0L372.8 326.0L374.0 326.0L375.2 326.0L376.4 326.0L377.6 326.0L378.8 326.0L380.0 326.0L381.2 326.0L382.4 326.0L383.6 326.0L384.8 325.9L386.0 325.9L387.2 325.9L388.4 325.9L389.6 325.9L390.8 325.9L392.0 325.9L393.2 325.9L394.4 325.9L395.6 325.9L396.8 325.9L398.0 325.9L399.2 325.9L400.4 325.9L401.6 325.9L402.8 325.9L404.0 325.9L405.2 325.9L406.4 325.9L407.6 325.9L408.8 325.9L410.0 325.8" class="ln" style="stroke:var(--c-enl);stroke-width:2.5"/>
+<text x="408" y="319.84615384615387" class="t t-s t-b" style="fill:var(--c-enl)">log₂ n</text>
+<path d="M50.0 329.0L51.2 328.9L52.4 328.9L53.6 328.8L54.8 328.8L56.0 328.7L57.2 328.6L58.4 328.6L59.6 328.5L60.8 328.5L62.0 328.4L63.2 328.4L64.4 328.3L65.6 328.3L66.8 328.2L68.0 328.2L69.2 328.1L70.4 328.1L71.6 328.0L72.8 328.0L74.0 327.9L75.2 327.9L76.4 327.8L77.6 327.8L78.8 327.7L80.0 327.7L81.2 327.6L82.4 327.6L83.6 327.5L84.8 327.5L86.0 327.4L87.2 327.4L88.4 327.3L89.6 327.2L90.8 327.2L92.0 327.1L93.2 327.1L94.4 327.0L95.6 327.0L96.8 326.9L98.0 326.9L99.2 326.8L100.4 326.8L101.6 326.7L102.8 326.7L104.0 326.6L105.2 326.6L106.4 326.5L107.6 326.5L108.8 326.4L110.0 326.4L111.2 326.3L112.4 326.3L113.6 326.2L114.8 326.2L116.0 326.1L117.2 326.1L118.4 326.0L119.6 325.9L120.8 325.9L122.0 325.8L123.2 325.8L124.4 325.7L125.6 325.7L126.8 325.6L128.0 325.6L129.2 325.5L130.4 325.5L131.6 325.4L132.8 325.4L134.0 325.3L135.2 325.3L136.4 325.2L137.6 325.2L138.8 325.1L140.0 325.1L141.2 325.0L142.4 325.0L143.6 324.9L144.8 324.9L146.0 324.8L147.2 324.8L148.4 324.7L149.6 324.7L150.8 324.6L152.0 324.5L153.2 324.5L154.4 324.4L155.6 324.4L156.8 324.3L158.0 324.3L159.2 324.2L160.4 324.2L161.6 324.1L162.8 324.1L164.0 324.0L165.2 324.0L166.4 323.9L167.6 323.9L168.8 323.8L170.0 323.8L171.2 323.7L172.4 323.7L173.6 323.6L174.8 323.6L176.0 323.5L177.2 323.5L178.4 323.4L179.6 323.4L180.8 323.3L182.0 323.2L183.2 323.2L184.4 323.1L185.6 323.1L186.8 323.0L188.0 323.0L189.2 322.9L190.4 322.9L191.6 322.8L192.8 322.8L194.0 322.7L195.2 322.7L196.4 322.6L197.6 322.6L198.8 322.5L200.0 322.5L201.2 322.4L202.4 322.4L203.6 322.3L204.8 322.3L206.0 322.2L207.2 322.2L208.4 322.1L209.6 322.1L210.8 322.0L212.0 322.0L213.2 321.9L214.4 321.8L215.6 321.8L216.8 321.7L218.0 321.7L219.2 321.6L220.4 321.6L221.6 321.5L222.8 321.5L224.0 321.4L225.2 321.4L226.4 321.3L227.6 321.3L228.8 321.2L230.0 321.2L231.2 321.1L232.4 321.1L233.6 321.0L234.8 321.0L236.0 320.9L237.2 320.9L238.4 320.8L239.6 320.8L240.8 320.7L242.0 320.7L243.2 320.6L244.4 320.6L245.6 320.5L246.8 320.4L248.0 320.4L249.2 320.3L250.4 320.3L251.6 320.2L252.8 320.2L254.0 320.1L255.2 320.1L256.4 320.0L257.6 320.0L258.8 319.9L260.0 319.9L261.2 319.8L262.4 319.8L263.6 319.7L264.8 319.7L266.0 319.6L267.2 319.6L268.4 319.5L269.6 319.5L270.8 319.4L272.0 319.4L273.2 319.3L274.4 319.3L275.6 319.2L276.8 319.1L278.0 319.1L279.2 319.0L280.4 319.0L281.6 318.9L282.8 318.9L284.0 318.8L285.2 318.8L286.4 318.7L287.6 318.7L288.8 318.6L290.0 318.6L291.2 318.5L292.4 318.5L293.6 318.4L294.8 318.4L296.0 318.3L297.2 318.3L298.4 318.2L299.6 318.2L300.8 318.1L302.0 318.1L303.2 318.0L304.4 318.0L305.6 317.9L306.8 317.9L308.0 317.8L309.2 317.7L310.4 317.7L311.6 317.6L312.8 317.6L314.0 317.5L315.2 317.5L316.4 317.4L317.6 317.4L318.8 317.3L320.0 317.3L321.2 317.2L322.4 317.2L323.6 317.1L324.8 317.1L326.0 317.0L327.2 317.0L328.4 316.9L329.6 316.9L330.8 316.8L332.0 316.8L333.2 316.7L334.4 316.7L335.6 316.6L336.8 316.6L338.0 316.5L339.2 316.4L340.4 316.4L341.6 316.3L342.8 316.3L344.0 316.2L345.2 316.2L346.4 316.1L347.6 316.1L348.8 316.0L350.0 316.0L351.2 315.9L352.4 315.9L353.6 315.8L354.8 315.8L356.0 315.7L357.2 315.7L358.4 315.6L359.6 315.6L360.8 315.5L362.0 315.5L363.2 315.4L364.4 315.4L365.6 315.3L366.8 315.3L368.0 315.2L369.2 315.1L370.4 315.1L371.6 315.0L372.8 315.0L374.0 314.9L375.2 314.9L376.4 314.8L377.6 314.8L378.8 314.7L380.0 314.7L381.2 314.6L382.4 314.6L383.6 314.5L384.8 314.5L386.0 314.4L387.2 314.4L388.4 314.3L389.6 314.3L390.8 314.2L392.0 314.2L393.2 314.1L394.4 314.1L395.6 314.0L396.8 314.0L398.0 313.9L399.2 313.9L400.4 313.8L401.6 313.7L402.8 313.7L404.0 313.6L405.2 313.6L406.4 313.5L407.6 313.5L408.8 313.4L410.0 313.4" class="ln" style="stroke:var(--c-red);stroke-width:2.5"/>
+<text x="408" y="307.38461538461536" class="t t-s t-b" style="fill:var(--c-red)">n</text>
+<path d="M50.0 330.0L51.2 329.9L52.4 329.8L53.6 329.8L54.8 329.7L56.0 329.6L57.2 329.5L58.4 329.4L59.6 329.3L60.8 329.2L62.0 329.1L63.2 329.0L64.4 328.9L65.6 328.8L66.8 328.6L68.0 328.5L69.2 328.4L70.4 328.3L71.6 328.2L72.8 328.0L74.0 327.9L75.2 327.8L76.4 327.7L77.6 327.5L78.8 327.4L80.0 327.3L81.2 327.1L82.4 327.0L83.6 326.9L84.8 326.7L86.0 326.6L87.2 326.4L88.4 326.3L89.6 326.1L90.8 326.0L92.0 325.8L93.2 325.7L94.4 325.5L95.6 325.4L96.8 325.2L98.0 325.1L99.2 324.9L100.4 324.7L101.6 324.6L102.8 324.4L104.0 324.3L105.2 324.1L106.4 323.9L107.6 323.8L108.8 323.6L110.0 323.4L111.2 323.3L112.4 323.1L113.6 322.9L114.8 322.7L116.0 322.6L117.2 322.4L118.4 322.2L119.6 322.0L120.8 321.9L122.0 321.7L123.2 321.5L124.4 321.3L125.6 321.2L126.8 321.0L128.0 320.8L129.2 320.6L130.4 320.4L131.6 320.2L132.8 320.0L134.0 319.9L135.2 319.7L136.4 319.5L137.6 319.3L138.8 319.1L140.0 318.9L141.2 318.7L142.4 318.5L143.6 318.3L144.8 318.1L146.0 317.9L147.2 317.7L148.4 317.6L149.6 317.4L150.8 317.2L152.0 317.0L153.2 316.8L154.4 316.6L155.6 316.4L156.8 316.2L158.0 316.0L159.2 315.7L160.4 315.5L161.6 315.3L162.8 315.1L164.0 314.9L165.2 314.7L166.4 314.5L167.6 314.3L168.8 314.1L170.0 313.9L171.2 313.7L172.4 313.5L173.6 313.3L174.8 313.1L176.0 312.8L177.2 312.6L178.4 312.4L179.6 312.2L180.8 312.0L182.0 311.8L183.2 311.6L184.4 311.3L185.6 311.1L186.8 310.9L188.0 310.7L189.2 310.5L190.4 310.3L191.6 310.0L192.8 309.8L194.0 309.6L195.2 309.4L196.4 309.2L197.6 308.9L198.8 308.7L200.0 308.5L201.2 308.3L202.4 308.0L203.6 307.8L204.8 307.6L206.0 307.4L207.2 307.1L208.4 306.9L209.6 306.7L210.8 306.5L212.0 306.2L213.2 306.0L214.4 305.8L215.6 305.5L216.8 305.3L218.0 305.1L219.2 304.8L220.4 304.6L221.6 304.4L222.8 304.2L224.0 303.9L225.2 303.7L226.4 303.5L227.6 303.2L228.8 303.0L230.0 302.7L231.2 302.5L232.4 302.3L233.6 302.0L234.8 301.8L236.0 301.6L237.2 301.3L238.4 301.1L239.6 300.9L240.8 300.6L242.0 300.4L243.2 300.1L244.4 299.9L245.6 299.7L246.8 299.4L248.0 299.2L249.2 298.9L250.4 298.7L251.6 298.4L252.8 298.2L254.0 298.0L255.2 297.7L256.4 297.5L257.6 297.2L258.8 297.0L260.0 296.7L261.2 296.5L262.4 296.2L263.6 296.0L264.8 295.8L266.0 295.5L267.2 295.3L268.4 295.0L269.6 294.8L270.8 294.5L272.0 294.3L273.2 294.0L274.4 293.8L275.6 293.5L276.8 293.3L278.0 293.0L279.2 292.8L280.4 292.5L281.6 292.3L282.8 292.0L284.0 291.8L285.2 291.5L286.4 291.2L287.6 291.0L288.8 290.7L290.0 290.5L291.2 290.2L292.4 290.0L293.6 289.7L294.8 289.5L296.0 289.2L297.2 288.9L298.4 288.7L299.6 288.4L300.8 288.2L302.0 287.9L303.2 287.7L304.4 287.4L305.6 287.1L306.8 286.9L308.0 286.6L309.2 286.4L310.4 286.1L311.6 285.8L312.8 285.6L314.0 285.3L315.2 285.1L316.4 284.8L317.6 284.5L318.8 284.3L320.0 284.0L321.2 283.8L322.4 283.5L323.6 283.2L324.8 283.0L326.0 282.7L327.2 282.4L328.4 282.2L329.6 281.9L330.8 281.6L332.0 281.4L333.2 281.1L334.4 280.8L335.6 280.6L336.8 280.3L338.0 280.0L339.2 279.8L340.4 279.5L341.6 279.2L342.8 279.0L344.0 278.7L345.2 278.4L346.4 278.2L347.6 277.9L348.8 277.6L350.0 277.4L351.2 277.1L352.4 276.8L353.6 276.5L354.8 276.3L356.0 276.0L357.2 275.7L358.4 275.5L359.6 275.2L360.8 274.9L362.0 274.6L363.2 274.4L364.4 274.1L365.6 273.8L366.8 273.6L368.0 273.3L369.2 273.0L370.4 272.7L371.6 272.5L372.8 272.2L374.0 271.9L375.2 271.6L376.4 271.4L377.6 271.1L378.8 270.8L380.0 270.5L381.2 270.3L382.4 270.0L383.6 269.7L384.8 269.4L386.0 269.1L387.2 268.9L388.4 268.6L389.6 268.3L390.8 268.0L392.0 267.8L393.2 267.5L394.4 267.2L395.6 266.9L396.8 266.6L398.0 266.4L399.2 266.1L400.4 265.8L401.6 265.5L402.8 265.2L404.0 264.9L405.2 264.7L406.4 264.4L407.6 264.1L408.8 263.8L410.0 263.5" class="ln" style="stroke:var(--c-tra);stroke-width:2.5"/>
+<text x="408" y="257.53846153846155" class="t t-s t-b" style="fill:var(--c-tra)">n log₂ n</text>
+<path d="M50.0 329.0L51.2 328.9L52.4 328.7L53.6 328.6L54.8 328.5L56.0 328.4L57.2 328.2L58.4 328.1L59.6 328.0L60.8 327.8L62.0 327.7L63.2 327.5L64.4 327.3L65.6 327.2L66.8 327.0L68.0 326.8L69.2 326.6L70.4 326.4L71.6 326.3L72.8 326.1L74.0 325.8L75.2 325.6L76.4 325.4L77.6 325.2L78.8 325.0L80.0 324.7L81.2 324.5L82.4 324.3L83.6 324.0L84.8 323.8L86.0 323.5L87.2 323.2L88.4 323.0L89.6 322.7L90.8 322.4L92.0 322.1L93.2 321.9L94.4 321.6L95.6 321.3L96.8 321.0L98.0 320.7L99.2 320.3L100.4 320.0L101.6 319.7L102.8 319.4L104.0 319.0L105.2 318.7L106.4 318.3L107.6 318.0L108.8 317.6L110.0 317.3L111.2 316.9L112.4 316.5L113.6 316.2L114.8 315.8L116.0 315.4L117.2 315.0L118.4 314.6L119.6 314.2L120.8 313.8L122.0 313.4L123.2 313.0L124.4 312.5L125.6 312.1L126.8 311.7L128.0 311.2L129.2 310.8L130.4 310.3L131.6 309.9L132.8 309.4L134.0 309.0L135.2 308.5L136.4 308.0L137.6 307.5L138.8 307.1L140.0 306.6L141.2 306.1L142.4 305.6L143.6 305.1L144.8 304.6L146.0 304.0L147.2 303.5L148.4 303.0L149.6 302.5L150.8 301.9L152.0 301.4L153.2 300.8L154.4 300.3L155.6 299.7L156.8 299.2L158.0 298.6L159.2 298.0L160.4 297.4L161.6 296.8L162.8 296.3L164.0 295.7L165.2 295.1L166.4 294.5L167.6 293.9L168.8 293.2L170.0 292.6L171.2 292.0L172.4 291.4L173.6 290.7L174.8 290.1L176.0 289.4L177.2 288.8L178.4 288.1L179.6 287.5L180.8 286.8L182.0 286.1L183.2 285.4L184.4 284.8L185.6 284.1L186.8 283.4L188.0 282.7L189.2 282.0L190.4 281.3L191.6 280.6L192.8 279.8L194.0 279.1L195.2 278.4L196.4 277.7L197.6 276.9L198.8 276.2L200.0 275.4L201.2 274.7L202.4 273.9L203.6 273.1L204.8 272.4L206.0 271.6L207.2 270.8L208.4 270.0L209.6 269.2L210.8 268.4L212.0 267.6L213.2 266.8L214.4 266.0L215.6 265.2L216.8 264.4L218.0 263.5L219.2 262.7L220.4 261.9L221.6 261.0L222.8 260.2L224.0 259.3L225.2 258.5L226.4 257.6L227.6 256.7L228.8 255.9L230.0 255.0L231.2 254.1L232.4 253.2L233.6 252.3L234.8 251.4L236.0 250.5L237.2 249.6L238.4 248.7L239.6 247.7L240.8 246.8L242.0 245.9L243.2 244.9L244.4 244.0L245.6 243.1L246.8 242.1L248.0 241.1L249.2 240.2L250.4 239.2L251.6 238.2L252.8 237.3L254.0 236.3L255.2 235.3L256.4 234.3L257.6 233.3L258.8 232.3L260.0 231.3L261.2 230.3L262.4 229.2L263.6 228.2L264.8 227.2L266.0 226.2L267.2 225.1L268.4 224.1L269.6 223.0L270.8 222.0L272.0 220.9L273.2 219.8L274.4 218.8L275.6 217.7L276.8 216.6L278.0 215.5L279.2 214.4L280.4 213.3L281.6 212.2L282.8 211.1L284.0 210.0L285.2 208.9L286.4 207.7L287.6 206.6L288.8 205.5L290.0 204.3L291.2 203.2L292.4 202.1L293.6 200.9L294.8 199.7L296.0 198.6L297.2 197.4L298.4 196.2L299.6 195.0L300.8 193.9L302.0 192.7L303.2 191.5L304.4 190.3L305.6 189.1L306.8 187.8L308.0 186.6L309.2 185.4L310.4 184.2L311.6 182.9L312.8 181.7L314.0 180.5L315.2 179.2L316.4 178.0L317.6 176.7L318.8 175.4L320.0 174.2L321.2 172.9L322.4 171.6L323.6 170.3L324.8 169.0L326.0 167.7L327.2 166.4L328.4 165.1L329.6 163.8L330.8 162.5L332.0 161.2L333.2 159.9L334.4 158.5L335.6 157.2L336.8 155.8L338.0 154.5L339.2 153.1L340.4 151.8L341.6 150.4L342.8 149.1L344.0 147.7L345.2 146.3L346.4 144.9L347.6 143.5L348.8 142.1L350.0 140.7L351.2 139.3L352.4 137.9L353.6 136.5L354.8 135.1L356.0 133.7L357.2 132.2L358.4 130.8L359.6 129.4L360.8 127.9L362.0 126.5L363.2 125.0L364.4 123.5L365.6 122.1L366.8 120.6L368.0 119.1L369.2 117.6L370.4 116.2L371.6 114.7L372.8 113.2L374.0 111.7L375.2 110.2L376.4 108.6L377.6 107.1L378.8 105.6L380.0 104.1L381.2 102.5L382.4 101.0L383.6 99.5L384.8 97.9L386.0 96.3L387.2 94.8L388.4 93.2L389.6 91.6L390.8 90.1L392.0 88.5L393.2 86.9L394.4 85.3L395.6 83.7L396.8 82.1L398.0 80.5L399.2 78.9L400.4 77.3L401.6 75.7L402.8 74.0L404.0 72.4L405.2 70.8L406.4 69.1L407.6 67.5L408.8 65.8L410.0 64.2" class="ln" style="stroke:var(--c-fis);stroke-width:2.5"/>
+<text x="408" y="58.15384615384613" class="t t-s t-b" style="fill:var(--c-fis)">n²</text>
+<path d="M50.0 327.9L51.2 327.8L52.4 327.8L53.6 327.7L54.8 327.6L56.0 327.5L57.2 327.4L58.4 327.4L59.6 327.3L60.8 327.2L62.0 327.1L63.2 327.0L64.4 326.9L65.6 326.7L66.8 326.6L68.0 326.5L69.2 326.4L70.4 326.3L71.6 326.1L72.8 326.0L74.0 325.8L75.2 325.7L76.4 325.5L77.6 325.4L78.8 325.2L80.0 325.1L81.2 324.9L82.4 324.7L83.6 324.5L84.8 324.3L86.0 324.1L87.2 323.9L88.4 323.7L89.6 323.5L90.8 323.3L92.0 323.0L93.2 322.8L94.4 322.5L95.6 322.2L96.8 322.0L98.0 321.7L99.2 321.4L100.4 321.1L101.6 320.8L102.8 320.5L104.0 320.1L105.2 319.8L106.4 319.4L107.6 319.0L108.8 318.7L110.0 318.3L111.2 317.8L112.4 317.4L113.6 317.0L114.8 316.5L116.0 316.0L117.2 315.5L118.4 315.0L119.6 314.5L120.8 314.0L122.0 313.4L123.2 312.8L124.4 312.2L125.6 311.6L126.8 310.9L128.0 310.2L129.2 309.5L130.4 308.8L131.6 308.1L132.8 307.3L134.0 306.5L135.2 305.7L136.4 304.8L137.6 303.9L138.8 303.0L140.0 302.1L141.2 301.1L142.4 300.1L143.6 299.0L144.8 297.9L146.0 296.8L147.2 295.6L148.4 294.4L149.6 293.1L150.8 291.8L152.0 290.5L153.2 289.1L154.4 287.6L155.6 286.2L156.8 284.6L158.0 283.0L159.2 281.3L160.4 279.6L161.6 277.9L162.8 276.0L164.0 274.1L165.2 272.1L166.4 270.1L167.6 268.0L168.8 265.8L170.0 263.5L171.2 261.2L172.4 258.8L173.6 256.3L174.8 253.7L176.0 251.0L177.2 248.2L178.4 245.3L179.6 242.3L180.8 239.2L182.0 236.0L183.2 232.7L184.4 229.3L185.6 225.7L186.8 222.0L188.0 218.2L189.2 214.3L190.4 210.2L191.6 206.0L192.8 201.6L194.0 197.1L195.2 192.4L196.4 187.5L197.6 182.5L198.8 177.3L200.0 171.9L201.2 166.4L202.4 160.6L203.6 154.6L204.8 148.4L206.0 142.0L207.2 135.4L208.4 128.5L209.6 121.4L210.8 114.1L212.0 106.5L213.2 98.6L214.4 90.4L215.6 82.0L216.8 73.2L218.0 64.2L219.2 60.0" class="ln" style="stroke:var(--c-apl);stroke-width:2.5"/>
+<text x="223.20000000000002" y="74" class="t t-s t-b" style="fill:var(--c-apl)">2ⁿ</text>
+<text x="480" y="26" class="t t-xs t-b">ESCALA LOGARÍTMICA, n HASTA 10⁶</text>
+<path d="M520 330L860 330" class="ln"/>
+<path d="M520 330L520 60" class="ln"/>
+<text x="520.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">1</text>
+<text x="633.3333333333334" y="348" class="t t-s t-m t-mono" text-anchor="middle">10²</text>
+<text x="746.6666666666666" y="348" class="t t-s t-m t-mono" text-anchor="middle">10⁴</text>
+<text x="860.0" y="348" class="t t-s t-m t-mono" text-anchor="middle">10⁶</text>
+<text x="514" y="334.0" class="t t-s t-m t-mono" text-anchor="end">1</text>
+<text x="514" y="199.0" class="t t-s t-m t-mono" text-anchor="end">10⁷</text>
+<text x="514" y="64.0" class="t t-s t-m t-mono" text-anchor="end">10¹⁴</text>
+<rect x="520" y="153.4" width="340" height="6" rx="2" class="c-fis"/>
+<text x="860" y="148.42857142857142" class="t t-s t-b k-fis" text-anchor="end">10⁹ operaciones ≈ 1 segundo</text>
+<path d="M520.0 330.0L521.1 330.0L522.3 330.0L523.4 330.0L524.5 330.0L525.7 330.0L526.8 330.0L527.9 330.0L529.1 330.0L530.2 330.0L531.3 330.0L532.5 330.0L533.6 330.0L534.7 330.0L535.9 330.0L537.0 330.0L538.1 330.0L539.3 330.0L540.4 330.0L541.5 330.0L542.7 330.0L543.8 330.0L544.9 330.0L546.1 330.0L547.2 330.0L548.3 330.0L549.5 330.0L550.6 330.0L551.7 330.0L552.9 330.0L554.0 330.0L555.1 330.0L556.3 330.0L557.4 330.0L558.5 330.0L559.7 330.0L560.8 330.0L561.9 330.0L563.1 330.0L564.2 330.0L565.3 330.0L566.5 330.0L567.6 330.0L568.7 330.0L569.9 330.0L571.0 330.0L572.1 330.0L573.3 330.0L574.4 330.0L575.5 330.0L576.7 330.0L577.8 330.0L578.9 330.0L580.1 330.0L581.2 330.0L582.3 330.0L583.5 330.0L584.6 330.0L585.7 330.0L586.9 330.0L588.0 330.0L589.1 330.0L590.3 330.0L591.4 330.0L592.5 330.0L593.7 330.0L594.8 330.0L595.9 330.0L597.1 330.0L598.2 330.0L599.3 330.0L600.5 330.0L601.6 330.0L602.7 330.0L603.9 330.0L605.0 330.0L606.1 330.0L607.3 330.0L608.4 330.0L609.5 330.0L610.7 330.0L611.8 330.0L612.9 330.0L614.1 330.0L615.2 330.0L616.3 330.0L617.5 330.0L618.6 330.0L619.7 330.0L620.9 330.0L622.0 330.0L623.1 330.0L624.3 330.0L625.4 330.0L626.5 330.0L627.7 330.0L628.8 330.0L629.9 330.0L631.1 330.0L632.2 330.0L633.3 330.0L634.5 330.0L635.6 330.0L636.7 330.0L637.9 330.0L639.0 330.0L640.1 330.0L641.3 330.0L642.4 330.0L643.5 330.0L644.7 330.0L645.8 330.0L646.9 330.0L648.1 330.0L649.2 330.0L650.3 330.0L651.5 330.0L652.6 330.0L653.7 330.0L654.9 330.0L656.0 330.0L657.1 330.0L658.3 330.0L659.4 330.0L660.5 330.0L661.7 330.0L662.8 330.0L663.9 330.0L665.1 330.0L666.2 330.0L667.3 330.0L668.5 330.0L669.6 330.0L670.7 330.0L671.9 330.0L673.0 330.0L674.1 330.0L675.3 330.0L676.4 330.0L677.5 330.0L678.7 330.0L679.8 330.0L680.9 330.0L682.1 330.0L683.2 330.0L684.3 330.0L685.5 330.0L686.6 330.0L687.7 330.0L688.9 330.0L690.0 330.0L691.1 330.0L692.3 330.0L693.4 330.0L694.5 330.0L695.7 330.0L696.8 330.0L697.9 330.0L699.1 330.0L700.2 330.0L701.3 330.0L702.5 330.0L703.6 330.0L704.7 330.0L705.9 330.0L707.0 330.0L708.1 330.0L709.3 330.0L710.4 330.0L711.5 330.0L712.7 330.0L713.8 330.0L714.9 330.0L716.1 330.0L717.2 330.0L718.3 330.0L719.5 330.0L720.6 330.0L721.7 330.0L722.9 330.0L724.0 330.0L725.1 330.0L726.3 330.0L727.4 330.0L728.5 330.0L729.7 330.0L730.8 330.0L731.9 330.0L733.1 330.0L734.2 330.0L735.3 330.0L736.5 330.0L737.6 330.0L738.7 330.0L739.9 330.0L741.0 330.0L742.1 330.0L743.3 330.0L744.4 330.0L745.5 330.0L746.7 330.0L747.8 330.0L748.9 330.0L750.1 330.0L751.2 330.0L752.3 330.0L753.5 330.0L754.6 330.0L755.7 330.0L756.9 330.0L758.0 330.0L759.1 330.0L760.3 330.0L761.4 330.0L762.5 330.0L763.7 330.0L764.8 330.0L765.9 330.0L767.1 330.0L768.2 330.0L769.3 330.0L770.5 330.0L771.6 330.0L772.7 330.0L773.9 330.0L775.0 330.0L776.1 330.0L777.3 330.0L778.4 330.0L779.5 330.0L780.7 330.0L781.8 330.0L782.9 330.0L784.1 330.0L785.2 330.0L786.3 330.0L787.5 330.0L788.6 330.0L789.7 330.0L790.9 330.0L792.0 330.0L793.1 330.0L794.3 330.0L795.4 330.0L796.5 330.0L797.7 330.0L798.8 330.0L799.9 330.0L801.1 330.0L802.2 330.0L803.3 330.0L804.5 330.0L805.6 330.0L806.7 330.0L807.9 330.0L809.0 330.0L810.1 330.0L811.3 330.0L812.4 330.0L813.5 330.0L814.7 330.0L815.8 330.0L816.9 330.0L818.1 330.0L819.2 330.0L820.3 330.0L821.5 330.0L822.6 330.0L823.7 330.0L824.9 330.0L826.0 330.0L827.1 330.0L828.3 330.0L829.4 330.0L830.5 330.0L831.7 330.0L832.8 330.0L833.9 330.0L835.1 330.0L836.2 330.0L837.3 330.0L838.5 330.0L839.6 330.0L840.7 330.0L841.9 330.0L843.0 330.0L844.1 330.0L845.3 330.0L846.4 330.0L847.5 330.0L848.7 330.0L849.8 330.0L850.9 330.0L852.1 330.0L853.2 330.0L854.3 330.0L855.5 330.0L856.6 330.0L857.7 330.0L858.9 330.0L860.0 330.0" class="ln" style="stroke:var(--muted);stroke-width:2.5"/>
+<text x="856.0" y="324.0" class="t t-s t-b" text-anchor="end" style="fill:var(--muted)">1</text>
+<path d="M520.0 330.0L521.1 330.0L522.3 330.0L523.4 330.0L524.5 330.0L525.7 330.0L526.8 330.0L527.9 330.0L529.1 330.0L530.2 330.0L531.3 330.0L532.5 330.0L533.6 330.0L534.7 330.0L535.9 330.0L537.0 330.0L538.1 329.5L539.3 329.0L540.4 328.5L541.5 328.0L542.7 327.6L543.8 327.2L544.9 326.8L546.1 326.4L547.2 326.1L548.3 325.8L549.5 325.4L550.6 325.1L551.7 324.8L552.9 324.5L554.0 324.2L555.1 323.9L556.3 323.7L557.4 323.4L558.5 323.2L559.7 322.9L560.8 322.7L561.9 322.5L563.1 322.2L564.2 322.0L565.3 321.8L566.5 321.6L567.6 321.4L568.7 321.2L569.9 321.0L571.0 320.8L572.1 320.6L573.3 320.5L574.4 320.3L575.5 320.1L576.7 319.9L577.8 319.8L578.9 319.6L580.1 319.5L581.2 319.3L582.3 319.1L583.5 319.0L584.6 318.8L585.7 318.7L586.9 318.6L588.0 318.4L589.1 318.3L590.3 318.1L591.4 318.0L592.5 317.9L593.7 317.7L594.8 317.6L595.9 317.5L597.1 317.4L598.2 317.2L599.3 317.1L600.5 317.0L601.6 316.9L602.7 316.8L603.9 316.7L605.0 316.5L606.1 316.4L607.3 316.3L608.4 316.2L609.5 316.1L610.7 316.0L611.8 315.9L612.9 315.8L614.1 315.7L615.2 315.6L616.3 315.5L617.5 315.4L618.6 315.3L619.7 315.2L620.9 315.1L622.0 315.0L623.1 314.9L624.3 314.8L625.4 314.7L626.5 314.7L627.7 314.6L628.8 314.5L629.9 314.4L631.1 314.3L632.2 314.2L633.3 314.1L634.5 314.1L635.6 314.0L636.7 313.9L637.9 313.8L639.0 313.7L640.1 313.7L641.3 313.6L642.4 313.5L643.5 313.4L644.7 313.3L645.8 313.3L646.9 313.2L648.1 313.1L649.2 313.0L650.3 313.0L651.5 312.9L652.6 312.8L653.7 312.8L654.9 312.7L656.0 312.6L657.1 312.5L658.3 312.5L659.4 312.4L660.5 312.3L661.7 312.3L662.8 312.2L663.9 312.1L665.1 312.1L666.2 312.0L667.3 311.9L668.5 311.9L669.6 311.8L670.7 311.8L671.9 311.7L673.0 311.6L674.1 311.6L675.3 311.5L676.4 311.4L677.5 311.4L678.7 311.3L679.8 311.3L680.9 311.2L682.1 311.1L683.2 311.1L684.3 311.0L685.5 311.0L686.6 310.9L687.7 310.9L688.9 310.8L690.0 310.7L691.1 310.7L692.3 310.6L693.4 310.6L694.5 310.5L695.7 310.5L696.8 310.4L697.9 310.4L699.1 310.3L700.2 310.3L701.3 310.2L702.5 310.2L703.6 310.1L704.7 310.0L705.9 310.0L707.0 309.9L708.1 309.9L709.3 309.8L710.4 309.8L711.5 309.7L712.7 309.7L713.8 309.6L714.9 309.6L716.1 309.5L717.2 309.5L718.3 309.5L719.5 309.4L720.6 309.4L721.7 309.3L722.9 309.3L724.0 309.2L725.1 309.2L726.3 309.1L727.4 309.1L728.5 309.0L729.7 309.0L730.8 308.9L731.9 308.9L733.1 308.9L734.2 308.8L735.3 308.8L736.5 308.7L737.6 308.7L738.7 308.6L739.9 308.6L741.0 308.5L742.1 308.5L743.3 308.5L744.4 308.4L745.5 308.4L746.7 308.3L747.8 308.3L748.9 308.3L750.1 308.2L751.2 308.2L752.3 308.1L753.5 308.1L754.6 308.0L755.7 308.0L756.9 308.0L758.0 307.9L759.1 307.9L760.3 307.8L761.4 307.8L762.5 307.8L763.7 307.7L764.8 307.7L765.9 307.7L767.1 307.6L768.2 307.6L769.3 307.5L770.5 307.5L771.6 307.5L772.7 307.4L773.9 307.4L775.0 307.3L776.1 307.3L777.3 307.3L778.4 307.2L779.5 307.2L780.7 307.2L781.8 307.1L782.9 307.1L784.1 307.1L785.2 307.0L786.3 307.0L787.5 306.9L788.6 306.9L789.7 306.9L790.9 306.8L792.0 306.8L793.1 306.8L794.3 306.7L795.4 306.7L796.5 306.7L797.7 306.6L798.8 306.6L799.9 306.6L801.1 306.5L802.2 306.5L803.3 306.5L804.5 306.4L805.6 306.4L806.7 306.4L807.9 306.3L809.0 306.3L810.1 306.3L811.3 306.2L812.4 306.2L813.5 306.2L814.7 306.1L815.8 306.1L816.9 306.1L818.1 306.0L819.2 306.0L820.3 306.0L821.5 305.9L822.6 305.9L823.7 305.9L824.9 305.9L826.0 305.8L827.1 305.8L828.3 305.8L829.4 305.7L830.5 305.7L831.7 305.7L832.8 305.6L833.9 305.6L835.1 305.6L836.2 305.5L837.3 305.5L838.5 305.5L839.6 305.5L840.7 305.4L841.9 305.4L843.0 305.4L844.1 305.3L845.3 305.3L846.4 305.3L847.5 305.3L848.7 305.2L849.8 305.2L850.9 305.2L852.1 305.1L853.2 305.1L854.3 305.1L855.5 305.0L856.6 305.0L857.7 305.0L858.9 305.0L860.0 304.9" class="ln" style="stroke:var(--c-enl);stroke-width:2.5"/>
+<text x="856.0" y="298.9374143521249" class="t t-s t-b" text-anchor="end" style="fill:var(--c-enl)">log₂ n</text>
+<path d="M520.0 330.0L521.1 329.6L522.3 329.2L523.4 328.8L524.5 328.5L525.7 328.1L526.8 327.7L527.9 327.3L529.1 326.9L530.2 326.5L531.3 326.1L532.5 325.8L533.6 325.4L534.7 325.0L535.9 324.6L537.0 324.2L538.1 323.8L539.3 323.4L540.4 323.1L541.5 322.7L542.7 322.3L543.8 321.9L544.9 321.5L546.1 321.1L547.2 320.7L548.3 320.4L549.5 320.0L550.6 319.6L551.7 319.2L552.9 318.8L554.0 318.4L555.1 318.0L556.3 317.7L557.4 317.3L558.5 316.9L559.7 316.5L560.8 316.1L561.9 315.7L563.1 315.3L564.2 315.0L565.3 314.6L566.5 314.2L567.6 313.8L568.7 313.4L569.9 313.0L571.0 312.6L572.1 312.3L573.3 311.9L574.4 311.5L575.5 311.1L576.7 310.7L577.8 310.3L578.9 309.9L580.1 309.6L581.2 309.2L582.3 308.8L583.5 308.4L584.6 308.0L585.7 307.6L586.9 307.2L588.0 306.9L589.1 306.5L590.3 306.1L591.4 305.7L592.5 305.3L593.7 304.9L594.8 304.5L595.9 304.2L597.1 303.8L598.2 303.4L599.3 303.0L600.5 302.6L601.6 302.2L602.7 301.8L603.9 301.5L605.0 301.1L606.1 300.7L607.3 300.3L608.4 299.9L609.5 299.5L610.7 299.1L611.8 298.8L612.9 298.4L614.1 298.0L615.2 297.6L616.3 297.2L617.5 296.8L618.6 296.4L619.7 296.1L620.9 295.7L622.0 295.3L623.1 294.9L624.3 294.5L625.4 294.1L626.5 293.7L627.7 293.4L628.8 293.0L629.9 292.6L631.1 292.2L632.2 291.8L633.3 291.4L634.5 291.0L635.6 290.7L636.7 290.3L637.9 289.9L639.0 289.5L640.1 289.1L641.3 288.7L642.4 288.3L643.5 288.0L644.7 287.6L645.8 287.2L646.9 286.8L648.1 286.4L649.2 286.0L650.3 285.6L651.5 285.3L652.6 284.9L653.7 284.5L654.9 284.1L656.0 283.7L657.1 283.3L658.3 282.9L659.4 282.6L660.5 282.2L661.7 281.8L662.8 281.4L663.9 281.0L665.1 280.6L666.2 280.2L667.3 279.9L668.5 279.5L669.6 279.1L670.7 278.7L671.9 278.3L673.0 277.9L674.1 277.5L675.3 277.2L676.4 276.8L677.5 276.4L678.7 276.0L679.8 275.6L680.9 275.2L682.1 274.8L683.2 274.5L684.3 274.1L685.5 273.7L686.6 273.3L687.7 272.9L688.9 272.5L690.0 272.1L691.1 271.8L692.3 271.4L693.4 271.0L694.5 270.6L695.7 270.2L696.8 269.8L697.9 269.4L699.1 269.1L700.2 268.7L701.3 268.3L702.5 267.9L703.6 267.5L704.7 267.1L705.9 266.7L707.0 266.4L708.1 266.0L709.3 265.6L710.4 265.2L711.5 264.8L712.7 264.4L713.8 264.0L714.9 263.7L716.1 263.3L717.2 262.9L718.3 262.5L719.5 262.1L720.6 261.7L721.7 261.3L722.9 261.0L724.0 260.6L725.1 260.2L726.3 259.8L727.4 259.4L728.5 259.0L729.7 258.6L730.8 258.3L731.9 257.9L733.1 257.5L734.2 257.1L735.3 256.7L736.5 256.3L737.6 255.9L738.7 255.6L739.9 255.2L741.0 254.8L742.1 254.4L743.3 254.0L744.4 253.6L745.5 253.2L746.7 252.9L747.8 252.5L748.9 252.1L750.1 251.7L751.2 251.3L752.3 250.9L753.5 250.5L754.6 250.2L755.7 249.8L756.9 249.4L758.0 249.0L759.1 248.6L760.3 248.2L761.4 247.8L762.5 247.5L763.7 247.1L764.8 246.7L765.9 246.3L767.1 245.9L768.2 245.5L769.3 245.1L770.5 244.8L771.6 244.4L772.7 244.0L773.9 243.6L775.0 243.2L776.1 242.8L777.3 242.4L778.4 242.1L779.5 241.7L780.7 241.3L781.8 240.9L782.9 240.5L784.1 240.1L785.2 239.7L786.3 239.4L787.5 239.0L788.6 238.6L789.7 238.2L790.9 237.8L792.0 237.4L793.1 237.0L794.3 236.7L795.4 236.3L796.5 235.9L797.7 235.5L798.8 235.1L799.9 234.7L801.1 234.3L802.2 234.0L803.3 233.6L804.5 233.2L805.6 232.8L806.7 232.4L807.9 232.0L809.0 231.6L810.1 231.3L811.3 230.9L812.4 230.5L813.5 230.1L814.7 229.7L815.8 229.3L816.9 228.9L818.1 228.6L819.2 228.2L820.3 227.8L821.5 227.4L822.6 227.0L823.7 226.6L824.9 226.2L826.0 225.9L827.1 225.5L828.3 225.1L829.4 224.7L830.5 224.3L831.7 223.9L832.8 223.5L833.9 223.2L835.1 222.8L836.2 222.4L837.3 222.0L838.5 221.6L839.6 221.2L840.7 220.8L841.9 220.5L843.0 220.1L844.1 219.7L845.3 219.3L846.4 218.9L847.5 218.5L848.7 218.1L849.8 217.8L850.9 217.4L852.1 217.0L853.2 216.6L854.3 216.2L855.5 215.8L856.6 215.4L857.7 215.1L858.9 214.7L860.0 214.3" class="ln" style="stroke:var(--c-red);stroke-width:2.5"/>
+<text x="856.0" y="208.28571428571428" class="t t-s t-b" text-anchor="end" style="fill:var(--c-red)">n</text>
+<path d="M520.0 330.0L521.1 330.0L522.3 330.0L523.4 330.0L524.5 330.0L525.7 330.0L526.8 330.0L527.9 330.0L529.1 330.0L530.2 330.0L531.3 329.6L532.5 328.4L533.6 327.3L534.7 326.2L535.9 325.2L537.0 324.2L538.1 323.3L539.3 322.4L540.4 321.6L541.5 320.7L542.7 319.9L543.8 319.1L544.9 318.3L546.1 317.6L547.2 316.8L548.3 316.1L549.5 315.4L550.6 314.7L551.7 314.0L552.9 313.3L554.0 312.7L555.1 312.0L556.3 311.3L557.4 310.7L558.5 310.1L559.7 309.4L560.8 308.8L561.9 308.2L563.1 307.6L564.2 307.0L565.3 306.4L566.5 305.8L567.6 305.2L568.7 304.6L569.9 304.0L571.0 303.5L572.1 302.9L573.3 302.3L574.4 301.8L575.5 301.2L576.7 300.7L577.8 300.1L578.9 299.6L580.1 299.0L581.2 298.5L582.3 297.9L583.5 297.4L584.6 296.9L585.7 296.3L586.9 295.8L588.0 295.3L589.1 294.8L590.3 294.2L591.4 293.7L592.5 293.2L593.7 292.7L594.8 292.2L595.9 291.7L597.1 291.1L598.2 290.6L599.3 290.1L600.5 289.6L601.6 289.1L602.7 288.6L603.9 288.1L605.0 287.6L606.1 287.1L607.3 286.6L608.4 286.1L609.5 285.6L610.7 285.2L611.8 284.7L612.9 284.2L614.1 283.7L615.2 283.2L616.3 282.7L617.5 282.2L618.6 281.7L619.7 281.3L620.9 280.8L622.0 280.3L623.1 279.8L624.3 279.4L625.4 278.9L626.5 278.4L627.7 277.9L628.8 277.5L629.9 277.0L631.1 276.5L632.2 276.0L633.3 275.6L634.5 275.1L635.6 274.6L636.7 274.2L637.9 273.7L639.0 273.2L640.1 272.8L641.3 272.3L642.4 271.8L643.5 271.4L644.7 270.9L645.8 270.5L646.9 270.0L648.1 269.5L649.2 269.1L650.3 268.6L651.5 268.2L652.6 267.7L653.7 267.2L654.9 266.8L656.0 266.3L657.1 265.9L658.3 265.4L659.4 265.0L660.5 264.5L661.7 264.1L662.8 263.6L663.9 263.2L665.1 262.7L666.2 262.2L667.3 261.8L668.5 261.3L669.6 260.9L670.7 260.5L671.9 260.0L673.0 259.6L674.1 259.1L675.3 258.7L676.4 258.2L677.5 257.8L678.7 257.3L679.8 256.9L680.9 256.4L682.1 256.0L683.2 255.5L684.3 255.1L685.5 254.7L686.6 254.2L687.7 253.8L688.9 253.3L690.0 252.9L691.1 252.4L692.3 252.0L693.4 251.6L694.5 251.1L695.7 250.7L696.8 250.2L697.9 249.8L699.1 249.4L700.2 248.9L701.3 248.5L702.5 248.1L703.6 247.6L704.7 247.2L705.9 246.7L707.0 246.3L708.1 245.9L709.3 245.4L710.4 245.0L711.5 244.6L712.7 244.1L713.8 243.7L714.9 243.3L716.1 242.8L717.2 242.4L718.3 242.0L719.5 241.5L720.6 241.1L721.7 240.7L722.9 240.2L724.0 239.8L725.1 239.4L726.3 238.9L727.4 238.5L728.5 238.1L729.7 237.6L730.8 237.2L731.9 236.8L733.1 236.3L734.2 235.9L735.3 235.5L736.5 235.0L737.6 234.6L738.7 234.2L739.9 233.8L741.0 233.3L742.1 232.9L743.3 232.5L744.4 232.0L745.5 231.6L746.7 231.2L747.8 230.8L748.9 230.3L750.1 229.9L751.2 229.5L752.3 229.1L753.5 228.6L754.6 228.2L755.7 227.8L756.9 227.4L758.0 226.9L759.1 226.5L760.3 226.1L761.4 225.6L762.5 225.2L763.7 224.8L764.8 224.4L765.9 224.0L767.1 223.5L768.2 223.1L769.3 222.7L770.5 222.3L771.6 221.8L772.7 221.4L773.9 221.0L775.0 220.6L776.1 220.1L777.3 219.7L778.4 219.3L779.5 218.9L780.7 218.4L781.8 218.0L782.9 217.6L784.1 217.2L785.2 216.8L786.3 216.3L787.5 215.9L788.6 215.5L789.7 215.1L790.9 214.7L792.0 214.2L793.1 213.8L794.3 213.4L795.4 213.0L796.5 212.6L797.7 212.1L798.8 211.7L799.9 211.3L801.1 210.9L802.2 210.5L803.3 210.0L804.5 209.6L805.6 209.2L806.7 208.8L807.9 208.4L809.0 207.9L810.1 207.5L811.3 207.1L812.4 206.7L813.5 206.3L814.7 205.9L815.8 205.4L816.9 205.0L818.1 204.6L819.2 204.2L820.3 203.8L821.5 203.3L822.6 202.9L823.7 202.5L824.9 202.1L826.0 201.7L827.1 201.3L828.3 200.8L829.4 200.4L830.5 200.0L831.7 199.6L832.8 199.2L833.9 198.8L835.1 198.3L836.2 197.9L837.3 197.5L838.5 197.1L839.6 196.7L840.7 196.3L841.9 195.9L843.0 195.4L844.1 195.0L845.3 194.6L846.4 194.2L847.5 193.8L848.7 193.4L849.8 192.9L850.9 192.5L852.1 192.1L853.2 191.7L854.3 191.3L855.5 190.9L856.6 190.5L857.7 190.1L858.9 189.6L860.0 189.2" class="ln" style="stroke:var(--c-tra);stroke-width:2.5"/>
+<text x="856.0" y="183.22312863783915" class="t t-s t-b" text-anchor="end" style="fill:var(--c-tra)">n log₂ n</text>
+<path d="M520.0 330.0L521.1 329.2L522.3 328.5L523.4 327.7L524.5 326.9L525.7 326.1L526.8 325.4L527.9 324.6L529.1 323.8L530.2 323.1L531.3 322.3L532.5 321.5L533.6 320.7L534.7 320.0L535.9 319.2L537.0 318.4L538.1 317.7L539.3 316.9L540.4 316.1L541.5 315.3L542.7 314.6L543.8 313.8L544.9 313.0L546.1 312.3L547.2 311.5L548.3 310.7L549.5 309.9L550.6 309.2L551.7 308.4L552.9 307.6L554.0 306.9L555.1 306.1L556.3 305.3L557.4 304.5L558.5 303.8L559.7 303.0L560.8 302.2L561.9 301.5L563.1 300.7L564.2 299.9L565.3 299.1L566.5 298.4L567.6 297.6L568.7 296.8L569.9 296.1L571.0 295.3L572.1 294.5L573.3 293.7L574.4 293.0L575.5 292.2L576.7 291.4L577.8 290.7L578.9 289.9L580.1 289.1L581.2 288.3L582.3 287.6L583.5 286.8L584.6 286.0L585.7 285.3L586.9 284.5L588.0 283.7L589.1 282.9L590.3 282.2L591.4 281.4L592.5 280.6L593.7 279.9L594.8 279.1L595.9 278.3L597.1 277.5L598.2 276.8L599.3 276.0L600.5 275.2L601.6 274.5L602.7 273.7L603.9 272.9L605.0 272.1L606.1 271.4L607.3 270.6L608.4 269.8L609.5 269.1L610.7 268.3L611.8 267.5L612.9 266.7L614.1 266.0L615.2 265.2L616.3 264.4L617.5 263.7L618.6 262.9L619.7 262.1L620.9 261.3L622.0 260.6L623.1 259.8L624.3 259.0L625.4 258.3L626.5 257.5L627.7 256.7L628.8 255.9L629.9 255.2L631.1 254.4L632.2 253.6L633.3 252.9L634.5 252.1L635.6 251.3L636.7 250.5L637.9 249.8L639.0 249.0L640.1 248.2L641.3 247.5L642.4 246.7L643.5 245.9L644.7 245.1L645.8 244.4L646.9 243.6L648.1 242.8L649.2 242.1L650.3 241.3L651.5 240.5L652.6 239.7L653.7 239.0L654.9 238.2L656.0 237.4L657.1 236.7L658.3 235.9L659.4 235.1L660.5 234.3L661.7 233.6L662.8 232.8L663.9 232.0L665.1 231.3L666.2 230.5L667.3 229.7L668.5 228.9L669.6 228.2L670.7 227.4L671.9 226.6L673.0 225.9L674.1 225.1L675.3 224.3L676.4 223.5L677.5 222.8L678.7 222.0L679.8 221.2L680.9 220.5L682.1 219.7L683.2 218.9L684.3 218.1L685.5 217.4L686.6 216.6L687.7 215.8L688.9 215.1L690.0 214.3L691.1 213.5L692.3 212.7L693.4 212.0L694.5 211.2L695.7 210.4L696.8 209.7L697.9 208.9L699.1 208.1L700.2 207.3L701.3 206.6L702.5 205.8L703.6 205.0L704.7 204.3L705.9 203.5L707.0 202.7L708.1 201.9L709.3 201.2L710.4 200.4L711.5 199.6L712.7 198.9L713.8 198.1L714.9 197.3L716.1 196.5L717.2 195.8L718.3 195.0L719.5 194.2L720.6 193.5L721.7 192.7L722.9 191.9L724.0 191.1L725.1 190.4L726.3 189.6L727.4 188.8L728.5 188.1L729.7 187.3L730.8 186.5L731.9 185.7L733.1 185.0L734.2 184.2L735.3 183.4L736.5 182.7L737.6 181.9L738.7 181.1L739.9 180.3L741.0 179.6L742.1 178.8L743.3 178.0L744.4 177.3L745.5 176.5L746.7 175.7L747.8 174.9L748.9 174.2L750.1 173.4L751.2 172.6L752.3 171.9L753.5 171.1L754.6 170.3L755.7 169.5L756.9 168.8L758.0 168.0L759.1 167.2L760.3 166.5L761.4 165.7L762.5 164.9L763.7 164.1L764.8 163.4L765.9 162.6L767.1 161.8L768.2 161.1L769.3 160.3L770.5 159.5L771.6 158.7L772.7 158.0L773.9 157.2L775.0 156.4L776.1 155.7L777.3 154.9L778.4 154.1L779.5 153.3L780.7 152.6L781.8 151.8L782.9 151.0L784.1 150.3L785.2 149.5L786.3 148.7L787.5 147.9L788.6 147.2L789.7 146.4L790.9 145.6L792.0 144.9L793.1 144.1L794.3 143.3L795.4 142.5L796.5 141.8L797.7 141.0L798.8 140.2L799.9 139.5L801.1 138.7L802.2 137.9L803.3 137.1L804.5 136.4L805.6 135.6L806.7 134.8L807.9 134.1L809.0 133.3L810.1 132.5L811.3 131.7L812.4 131.0L813.5 130.2L814.7 129.4L815.8 128.7L816.9 127.9L818.1 127.1L819.2 126.3L820.3 125.6L821.5 124.8L822.6 124.0L823.7 123.3L824.9 122.5L826.0 121.7L827.1 120.9L828.3 120.2L829.4 119.4L830.5 118.6L831.7 117.9L832.8 117.1L833.9 116.3L835.1 115.5L836.2 114.8L837.3 114.0L838.5 113.2L839.6 112.5L840.7 111.7L841.9 110.9L843.0 110.1L844.1 109.4L845.3 108.6L846.4 107.8L847.5 107.1L848.7 106.3L849.8 105.5L850.9 104.7L852.1 104.0L853.2 103.2L854.3 102.4L855.5 101.7L856.6 100.9L857.7 100.1L858.9 99.3L860.0 98.6" class="ln" style="stroke:var(--c-fis);stroke-width:2.5"/>
+<text x="856.0" y="92.57142857142858" class="t t-s t-b" text-anchor="end" style="fill:var(--c-fis)">n²</text>
+<path d="M520.0 324.2L521.1 323.9L522.3 323.6L523.4 323.3L524.5 323.0L525.7 322.7L526.8 322.3L527.9 322.0L529.1 321.6L530.2 321.2L531.3 320.8L532.5 320.4L533.6 319.9L534.7 319.4L535.9 318.9L537.0 318.4L538.1 317.9L539.3 317.3L540.4 316.7L541.5 316.1L542.7 315.4L543.8 314.7L544.9 314.0L546.1 313.3L547.2 312.5L548.3 311.6L549.5 310.8L550.6 309.9L551.7 308.9L552.9 307.9L554.0 306.9L555.1 305.8L556.3 304.7L557.4 303.5L558.5 302.2L559.7 300.9L560.8 299.5L561.9 298.1L563.1 296.6L564.2 295.0L565.3 293.4L566.5 291.6L567.6 289.8L568.7 287.9L569.9 286.0L571.0 283.9L572.1 281.7L573.3 279.4L574.4 277.1L575.5 274.6L576.7 271.9L577.8 269.2L578.9 266.3L580.1 263.3L581.2 260.2L582.3 256.9L583.5 253.5L584.6 249.9L585.7 246.1L586.9 242.1L588.0 238.0L589.1 233.7L590.3 229.1L591.4 224.4L592.5 219.4L593.7 214.2L594.8 208.7L595.9 203.0L597.1 197.0L598.2 190.7L599.3 184.2L600.5 177.3L601.6 170.1L602.7 162.6L603.9 154.7L605.0 146.4L606.1 137.8L607.3 128.7L608.4 119.2L609.5 109.3L610.7 98.9L611.8 88.0L612.9 76.6L614.1 64.6L615.2 60.0" class="ln" style="stroke:var(--c-apl);stroke-width:2.5"/>
+<text x="619.2" y="74" class="t t-s t-b" style="fill:var(--c-apl)">2ⁿ</text>
+<text x="20" y="380" class="t t-s t-m">La exponencial cruza el segundo antes de n = 30; la cuadrática, cerca de n = 31.600; n log n no lo alcanza con un millón.</text>
+</svg></div><figcaption><b>Seis clases de crecimiento.</b> A la izquierda, las curvas de <span class="math">1</span>, <span class="math">\log_2 n</span>, <span class="math">n</span>, <span class="math">n\log_2 n</span>, <span class="math">n^2</span> y <span class="math">2^n</span> para <span class="math">n</span> de 1 a 16, en escala normal: la exponencial se dispara enseguida. A la derecha, las mismas funciones en escala logarítmica para <span class="math">n</span> hasta un millón, con una franja que marca un segundo de trabajo a <span class="math">10^9</span> operaciones por segundo: la exponencial la cruza antes de <span class="math">n = 30</span>; la cuadrática, cerca de <span class="math">n = 31.600</span>; <span class="math">n\log n</span> y las demás no la alcanzan.</figcaption></figure><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Carrera de curvas: mueve n y mira cómo n², n log n y 2ⁿ se separan; superpón el tiempo medido en tu navegador</h3></div><p class="hint">Mueve <span class="math">n</span> y mira la cuenta de operaciones de cada clase; cambia a escala logarítmica para ver todas a la vez. Después pulsa «Medir en mi navegador»: tu navegador corre de verdad un algoritmo de cada clase para varios <span class="math">n</span>, y sus tiempos se dibujan como puntos sobre la curva que predice el análisis.</p><style>
+[id="01-lab-2"] .a1l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0}
+[id="01-lab-2"] canvas{width:100%;display:block;border-radius:8px;background:var(--paper)}
+[id="01-lab-2"] .a1l2-tabla{width:100%;border-collapse:collapse;font:500 .82rem var(--f-mono);margin-top:6px}
+[id="01-lab-2"] .a1l2-tabla td,[id="01-lab-2"] .a1l2-tabla th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+[id="01-lab-2"] .a1l2-tabla th{font:700 .75rem var(--f-display);color:var(--muted)}
+[id="01-lab-2"] .a1l2-tabla td:first-child,[id="01-lab-2"] .a1l2-tabla th:first-child{text-align:left}
+[id="01-lab-2"] .a1l2-tabla i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<div class="ctls">
+  <label class="ctl">Tamaño de la entrada, n <output id="a1l2-n-o"></output><input id="a1l2-n" type="range" min="0" max="600" step="1" value="130"></label>
+</div>
+<div class="btns" role="group" aria-label="Escala del eje vertical"><button type="button" id="a1l2-lin" aria-pressed="true">Escala normal</button><button type="button" id="a1l2-log" aria-pressed="false">Escala logarítmica</button></div>
+<canvas id="a1l2-c" role="img" aria-label="Las curvas de 1, log n, n, n log n, n al cuadrado y 2 a la n desde 1 hasta el n elegido"></canvas>
+<div class="tbl"><table class="a1l2-tabla"><thead><tr><th>Clase</th><th>operaciones en n</th><th>a 10⁹ por segundo</th></tr></thead><tbody id="a1l2-t"></tbody></table></div>
+<span class="a1l2-rot">Medido en tu navegador: un algoritmo de verdad de cada clase</span>
+<div class="btns" role="group" aria-label="Clase que se mide">
+  <button type="button" data-k="1" aria-pressed="false">log n</button><button type="button" data-k="2" aria-pressed="true">n</button><button type="button" data-k="3" aria-pressed="false">n log n</button><button type="button" data-k="4" aria-pressed="false">n²</button><button type="button" data-k="5" aria-pressed="false">2ⁿ</button>
+  <button type="button" class="primary" id="a1l2-medir">Medir en mi navegador</button>
+</div>
+<canvas id="a1l2-m" role="img" aria-label="Tiempos medidos en el navegador como puntos, sobre la curva que predice el análisis"></canvas>
+<div class="readout texto" id="a1l2-out" aria-live="polite"></div></div></section>
+<section><h2>Medir de verdad: cuándo la constante y la caché pesan más que la O (la caché por dentro está en Arquitectura del computador)</h2><div class="prose"><p>La notación asintótica descarta constantes a propósito, y a veces esas constantes deciden. Un algoritmo que hace <span class="math">100\,n</span> operaciones es <span class="math">\Theta(n)</span> y uno que hace <span class="math">n^2</span> es <span class="math">\Theta(n^2)</span>, pero para <span class="math">n &lt; 100</span> el cuadrático hace menos trabajo. Por eso las bibliotecas de ordenamiento cambian a un algoritmo cuadrático, la inserción, cuando el trozo a ordenar es pequeño (capítulo 3), y por eso Python multiplica enteros con el método de la escuela hasta que pasan de cierto tamaño (capítulo 2).</p><p>La otra gran diferencia entre el modelo y la realidad es la memoria. El modelo RAM supone que leer cualquier celda cuesta lo mismo. En un procesador real, leer un dato que está en la <b>memoria caché</b> (<i>cache</i>), una memoria pequeña y rápida pegada al procesador, cuesta del orden de un nanosegundo; traerlo de la memoria principal cuesta del orden de cien. Y la caché no trae un dato suelto, sino una <b>línea de caché</b> (<i>cache line</i>) entera, típicamente de 64 bytes con los vecinos: recorrer un arreglo en orden aprovecha cada línea que se trae; saltar al azar la desperdicia. Cómo está construida la caché y por qué funciona así es tema de <a href="https://aaramirez.github.io/arquitectura-del-computador/temario.html" target="_blank" rel="noopener">Arquitectura del computador</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mismas operaciones, distinto tiempo: la caché en acción</h3></div><p>Vas a sumar los mismos números de dos maneras: leyéndolos en orden y en un orden al azar. Las dos hacen <span class="math">n</span> lecturas y <span class="math">n</span> sumas, así que para el modelo RAM cuestan lo mismo. Entra a <code>algoritmos</code> y activa el entorno, como en la práctica anterior.</p><ol class="steps"><li><span>Guarda este programa como <code>cache.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""La misma cantidad de operaciones, distinto tiempo: recorrer la memoria en orden o saltando.</span>
+<span class="ln"></span>
+<span class="ln">Suma n números leyéndolos en orden y en un orden al azar. Las dos sumas hacen n lecturas y n sumas:</span>
+<span class="ln">el modelo RAM dice que cuestan lo mismo. Uso: python cache.py</span>
+<span class="ln">"""</span>
+<span class="ln">import time</span>
+<span class="ln">import numpy as np</span>
+<span class="ln"></span>
+<span class="ln">rng = np.random.default_rng(42)</span>
+<span class="ln">print("         n   en orden   al azar   al azar / en orden")</span>
+<span class="ln">for n in [10_000, 100_000, 1_000_000, 10_000_000, 30_000_000]:</span>
+<span class="ln">    a = rng.random(n)</span>
+<span class="ln">    en_orden = np.arange(n)</span>
+<span class="ln">    al_azar = rng.permutation(n)</span>
+<span class="ln">    tiempos = []</span>
+<span class="ln">    for indices in (en_orden, al_azar):</span>
+<span class="ln">        mejor = float("inf")</span>
+<span class="ln">        for _ in range(5):</span>
+<span class="ln">            t0 = time.perf_counter()</span>
+<span class="ln">            a[indices].sum()                      # n lecturas y n sumas, en uno u otro orden</span>
+<span class="ln">            mejor = min(mejor, time.perf_counter() - t0)</span>
+<span class="ln">        tiempos.append(mejor / n * 1e9)           # nanosegundos por elemento</span>
+<span class="ln">    print(f"{n:&gt;10_}".replace("_", ".") + f"   {tiempos[0]:5.2f} ns   {tiempos[1]:5.2f} ns   {tiempos[1] / tiempos[0]:8.1f}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 23 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (usa alrededor de 1 GB de memoria en la última fila; si tu equipo tiene poca, borra el <code>30_000_000</code>):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python cache.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 cache.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con 10.000 números las dos columnas son casi iguales: todo cabe en la caché. A medida que <span class="math">n</span> crece, el orden al azar se vuelve más lento por elemento, y con decenas de millones suele tardar entre 3 y 5 veces más (en la máquina donde se probó, 3,9 veces). El número exacto depende del procesador. Los dos recorridos son <span class="math">\Theta(n)</span> y hacen exactamente las mismas operaciones: la diferencia es una constante que el modelo RAM no ve, y que en la práctica puede pesar más que pasar de <span class="math">n</span> a <span class="math">n \log n</span>.</p></div><div class="prose"><p>La lección no es que el análisis asintótico falle, sino que responde a una pregunta precisa: cómo crece el costo cuando <span class="math">n</span> crece. Para elegir entre dos algoritmos de la misma clase, o para <span class="math">n</span> pequeños, hay que medir. El buen hábito es el de la práctica: analizar primero, medir después, y explicar la diferencia cuando la haya.</p></div><div class="caso"><b>Un caso real</b><p>En 2006, Joshua Bloch, entonces en Google, contó que la búsqueda binaria de la biblioteca estándar de Java, <code>Arrays.binarySearch</code>, tenía un error que había pasado nueve años sin detectarse. La línea <code>int mid = (low + high) / 2;</code> es correcta en el papel, pero con listas de más de unos mil millones de elementos la suma <code>low + high</code> desborda (<i>overflow</i>) el máximo de un entero de 32 bits y se vuelve negativa. El mismo error estaba en el ordenamiento por mezcla (<i>mergesort</i>, capítulo 2) de la biblioteca y en el libro <i>Programming Pearls</i> de Jon Bentley, de donde salió el código. La corrección es calcular <code>low + (high - low) / 2</code>. En Python no pasa, porque sus enteros no tienen tamaño fijo, pero en C, C++, Java o Go sí. La demostración del <a class="ref" href="#a1-binaria">Teorema 1.1</a> trabaja con números matemáticos; el programa, con enteros de máquina, y la prueba solo vale si el modelo coincide con la máquina.</p></div><div class="ml"><b>En la práctica</b><p><b>El equipo del buscador de la tienda.</b> Cuando el catálogo pasó de unas decenas a 200 productos, el equipo del buscador midió la búsqueda lineal y decidió no cambiar nada: 200 comparaciones tardan microsegundos. Lo que sí cambió fue la regla de trabajo: toda búsqueda nueva se analiza antes de programarse («¿cuántas comparaciones hace en el peor caso si el catálogo llega a un millón?») y se mide después con datos reales. En bases de datos, la búsqueda binaria vive dentro de los índices (en <a href="https://aaramirez.github.io/bases-de-datos/temario.html" target="_blank" rel="noopener">Bases de datos</a>); en Python, en el módulo <code>bisect</code>; en C++, en <code>std::lower_bound</code>, y en <code>git bisect</code>, que busca qué versión guardada del historial (<i>commit</i>) introdujo un error partiendo el historial por la mitad.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un algoritmo es una receta precisa que resuelve <b>todas</b> las instancias de un problema, y se juzga por dos preguntas. ¿Es correcto? Se demuestra con un <b>invariante de ciclo</b>: vale al inicio, se mantiene en cada vuelta y, junto con la condición de salida, implica el resultado; una variante que baja garantiza que termina. ¿Cuánto tarda? Se cuenta en el <b>modelo RAM</b>, en el peor caso, y se expresa con la notación asintótica, que guarda la forma del crecimiento y descarta las constantes. La búsqueda binaria, <span class="math">\Theta(\log n)</span>, encuentra un SKU entre 200 en 8 comparaciones y entre un millón en 20; la lineal, <span class="math">\Theta(n)</span>, necesita hasta 200 y un millón. Y cuando dos algoritmos están en la misma clase, o <span class="math">n</span> es pequeño, deciden las constantes y la caché: hay que medir.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un problema y una instancia?</summary><p>El problema es la relación pedida entre entradas y salidas para todos los casos («dado un catálogo y un SKU, devolver su posición»); una instancia es un caso concreto (este catálogo y <code>SKU-00136</code>). Un algoritmo resuelve el problema si acierta en todas las instancias.</p></details><details><summary>¿Por qué la búsqueda binaria necesita que la lista esté ordenada?</summary><p>Porque descarta la mitad izquierda cuando el elemento del medio es menor que <span class="math">x</span>, y eso solo es válido si todo lo que está a su izquierda es aún menor. En la demostración, es el paso de mantenimiento el que usa el orden.</p></details><details><summary>¿Qué tres cosas se prueban con un invariante de ciclo, y para qué sirve la variante?</summary><p>Que vale al inicio, que se mantiene en cada vuelta y que al terminar implica el resultado. La variante, un natural que baja estrictamente en cada vuelta, garantiza que el ciclo termina.</p></details><details><summary>¿Cuántas comparaciones hace como máximo la búsqueda binaria con 1.000 elementos? ¿Y con 1.024?</summary><p><span class="math">\lfloor \log_2 1000 \rfloor + 1 = 9 + 1 = 10</span> y <span class="math">\lfloor \log_2 1024 \rfloor + 1 = 10 + 1 = 11</span>.</p></details><details><summary>¿Es cierto que <span class="math">5n + 3 = O(n^2)</span>? ¿Y que <span class="math">5n + 3 = \Theta(n^2)</span>?</summary><p>La primera sí (para <span class="math">n \ge 1</span>, <span class="math">5n + 3 \le 8n^2</span>); la segunda no, porque <span class="math">(5n+3)/n^2 \to 0</span>: es <span class="math">o(n^2)</span>, no <span class="math">\Theta(n^2)</span>.</p></details><details><summary>Si dos recorridos de un arreglo hacen las mismas operaciones, ¿por qué uno puede ser cuatro veces más lento?</summary><p>Porque el modelo RAM cuenta operaciones, no dónde están los datos: el recorrido en orden aprovecha las líneas de caché que trae la memoria, y el recorrido al azar las desperdicia y espera a la memoria principal en casi cada lectura.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la búsqueda por interpolación y en qué condiciones hace <span class="math">O(\log \log n)</span> comparaciones en promedio?<small>Pista: busca «interpolation search average case log log n».</small></li><li>¿Qué es la búsqueda exponencial (<i>galloping search</i>) y por qué conviene cuando no se sabe el tamaño de la lista?<small>Pista: busca «exponential search Bentley Yao 1976».</small></li><li>¿Qué diferencia hay entre el modelo RAM y el modelo de memoria externa de Aggarwal y Vitter, y qué costo cuenta cada uno?</li><li>¿Qué significa que un algoritmo sea <i>cache-oblivious</i> y quién propuso la idea?<small>Pista: busca «cache-oblivious algorithms Frigo Leiserson 1999».</small></li><li>¿Qué es la lógica de Hoare y qué significa la tripla <span class="math">\{P\}\,C\,\{Q\}</span>?<small>Pista: busca «Hoare logic triple precondition postcondition».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Algorithms, de Jeff Erickson <small>libro gratuito de la Universidad de Illinois, con capítulos sobre recursión, invariantes y análisis, en inglés</small></a><a class="vid" href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener">MIT 6.006, Introduction to Algorithms <small>el curso del MIT con videos y apuntes, en inglés</small></a><a class="vid" href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/" target="_blank" rel="noopener">Nearly All Binary Searches and Mergesorts are Broken <small>el artículo de Joshua Bloch sobre el error de la búsqueda binaria de Java, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/bisect.html" target="_blank" rel="noopener">El módulo bisect de Python <small>la búsqueda binaria de la biblioteca estándar, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-1"]');
+  const $=id=>raiz.querySelector('#a1l1-'+id);
+  /* Reproductor paso a paso común a los laboratorios del curso: la animación es una lista de cuadros
+     precalculados; los botones van al inicio, atrás, adelante, reproducen o pausan, y el deslizador cambia la velocidad.
+     Espera en el HTML los ids <pref>-ini, -atras, -paso, -play, -fin y -vel (opcional). */
+  function reproductor(raiz,pref,dibujar){
+    const b=id=>raiz.querySelector('#'+pref+'-'+id);
+    let F=[],i=0,t=null;
+    const ms=()=>{const v=b('vel');return v?[1000,600,320,150,50][+v.value-1]:400;};
+    function ir(k){if(!F.length)return;i=Math.max(0,Math.min(F.length-1,k));dibujar(F[i],i,F.length);
+      b('atras').disabled=b('ini').disabled=i<=0;b('paso').disabled=b('fin').disabled=i>=F.length-1;}
+    function parar(){if(t){clearInterval(t);t=null;}b('play').textContent='▶ Reproducir';b('play').setAttribute('aria-pressed','false');}
+    function arrancar(){if(t)clearInterval(t);t=setInterval(()=>{if(i>=F.length-1){parar();return;}ir(i+1);},ms());}
+    b('play').addEventListener('click',()=>{if(t){parar();return;}if(i>=F.length-1)ir(0);b('play').textContent='⏸ Pausa';b('play').setAttribute('aria-pressed','true');arrancar();});
+    b('paso').addEventListener('click',()=>{parar();ir(i+1);});
+    b('atras').addEventListener('click',()=>{parar();ir(i-1);});
+    b('ini').addEventListener('click',()=>{parar();ir(0);});
+    b('fin').addEventListener('click',()=>{parar();ir(F.length-1);});
+    if(b('vel'))b('vel').addEventListener('input',()=>{if(t)arrancar();});
+    return {cargar(fr,k){parar();F=fr;ir(k||0);},actual:()=>F[i],indice:()=>i,total:()=>F.length,ir,parar};
+  }
+  /* Números en español: punto de miles y coma decimal. */
+  const nf=(n,d=0)=>{if(!isFinite(n))return '∞';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'−':'')+s.join(',');};
+  const N=200,celdas=[];
+  for(let i=1;i<=N;i++){const c=document.createElement('i');c.title='SKU-'+String(i).padStart(5,'0');$('tira').appendChild(c);celdas.push(c);}
+  const sku=k=>'SKU-'+String(k).padStart(5,'0');
+  let meta,lo,hi,intentos,tuyos,modo='tu',cargando=false,resuelto=false,revelado=false;
+  /* La carrera: un cuadro por comparación, con la lineal y la binaria avanzando a la vez. */
+  function carrera(){
+    /* La binaria del capítulo: índices 0 a 199, intervalo semiabierto [lo, hi); el índice m es el SKU m+1. */
+    const F=[];let blo=0,bhi=N,bc=0,bfin=false,bmid=null;
+    for(let k=0;k<=meta;k++){
+      if(k>0&&!bfin){bc++;bmid=Math.floor((blo+bhi)/2);const v=bmid+1;if(v<meta)blo=bmid+1;else if(v>meta)bhi=bmid;else bfin=true;}
+      F.push({lin:k,blo,bhi,bmid,bc,bfin});
+    }
+    return F;
+  }
+  function pintarCarrera(f,i,n){
+    modo='maquina';if(!cargando&&!resuelto)revelado=true;
+    celdas.forEach((c,k)=>{const s=k+1;c.className='';
+      if(!f.bfin&&(s-1<f.blo||s-1>=f.bhi))c.classList.add('fuera');if(f.bfin&&s!==meta)c.classList.add('fuera');
+      if(s<=f.lin&&s!==meta)c.classList.add('lin');
+      if(f.bmid!==null&&f.bmid+1===s&&!f.bfin)c.classList.add('mid');
+      if(s===meta&&(f.bfin||f.lin>=meta))c.classList.add('ok');});
+    $('cl').textContent=f.lin;$('cb').textContent=f.bc;
+    let s='<span>Paso '+i+' de '+(n-1)+'. Buscado: '+sku(meta)+'.'+(resuelto?'':' Al jugar la máquina el SKU queda revelado: si vuelves a «Probar», la máquina elige otro.')+'</span>';
+    s+='<span>Lineal: '+(f.lin>=meta?'lo encontró en la comparación '+f.lin+'.':'ya miró '+f.lin+' SKU, uno por uno.')+'</span>';
+    s+='<span>Binaria: '+(f.bfin?'lo encontró en '+f.bc+' comparaciones; desde ahí, solo la lineal sigue trabajando.':(f.bc?'comparó con '+sku(f.bmid+1)+'; quedan '+(f.bhi-f.blo)+' candidatos.':'empieza con los 200 como candidatos.'))+'</span>';
+    $('out').innerHTML=s;
+  }
+  const R=reproductor(raiz,'a1l1',pintarCarrera);
+  function binariaComps(t){let a=0,b=N,c=0;while(a<b){c++;const m=Math.floor((a+b)/2);if(m+1<t)a=m+1;else if(m+1>t)b=m;else return c;}return c;}
+  function pintarTu(msg){
+    celdas.forEach((c,k)=>{const s=k+1;c.className='';if(s<lo||s>hi)c.classList.add('fuera');if(tuyos.includes(s))c.classList.add('tuyo');if(s===meta&&lo===hi&&tuyos.includes(s))c.classList.add('ok');});
+    $('ct').textContent=intentos;$('out').innerHTML=msg;
+  }
+  function nuevo(aviso){meta=1+Math.floor(Math.random()*N);lo=1;hi=N;intentos=0;tuyos=[];modo='tu';resuelto=false;revelado=false;
+    $('cl').textContent='?';$('cb').textContent='?';
+    cargando=true;R.cargar(carrera(),0);cargando=false;modo='tu';
+    pintarTu((aviso||'')+'<span>Escribe un número entre 1 y 200 y pulsa «Probar». Te diré si el SKU es mayor o menor.</span>');}
+  function probar(){
+    if(revelado){nuevo('<span class="warn">La máquina reveló el SKU anterior: elegí uno nuevo.</span>');return;}
+    if(modo!=='tu'){lo=1;hi=N;intentos=0;tuyos=[];modo='tu';}
+    const g=Math.round(+$('num').value);
+    if(!(g>=1&&g<=N)){pintarTu('<span class="warn">Escribe un número entero entre 1 y 200.</span>');return;}
+    intentos++;tuyos.push(g);
+    let msg;
+    if(g===meta){lo=hi=g;resuelto=true;const b=binariaComps(meta);$('cl').textContent=meta;$('cb').textContent=b;
+      msg='<span class="ok">¡Es '+sku(meta)+'! Lo encontraste en '+intentos+' intento'+(intentos>1?'s':'')+'.</span><span>La búsqueda lineal habría hecho '+meta+' comparaciones y la binaria, '+b+'. Ninguna búsqueda binaria entre 200 necesita más de 8.</span>';}
+    else if(g<meta){lo=Math.max(lo,g+1);msg='<span>El SKU es <b>mayor</b> que '+sku(g)+'. Quedan '+(hi-lo+1)+' candidatos: de '+sku(lo)+' a '+sku(hi)+'.</span>';}
+    else{hi=Math.min(hi,g-1);msg='<span>El SKU es <b>menor</b> que '+sku(g)+'. Quedan '+(hi-lo+1)+' candidatos: de '+sku(lo)+' a '+sku(hi)+'.</span>';}
+    if(g!==meta&&(g<lo-1||g>hi+1))msg+='<span class="warn">Ese intento estaba fuera de los candidatos: no descartó nada nuevo.</span>';
+    pintarTu(msg);
+  }
+  $('probar').addEventListener('click',probar);
+  $('num').addEventListener('keydown',e=>{if(e.key==='Enter')probar();});
+  $('nuevo').addEventListener('click',()=>nuevo());
+  $('vel').addEventListener('input',()=>{$('velo').textContent=$('vel').value;});
+  nuevo();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-3"]');
+  const $=id=>raiz.querySelector('#a1l3-'+id);
+  const {tok,canvasWidget}=window.Lab;
+  /* Reproductor paso a paso común a los laboratorios del curso: la animación es una lista de cuadros
+     precalculados; los botones van al inicio, atrás, adelante, reproducen o pausan, y el deslizador cambia la velocidad.
+     Espera en el HTML los ids <pref>-ini, -atras, -paso, -play, -fin y -vel (opcional). */
+  function reproductor(raiz,pref,dibujar){
+    const b=id=>raiz.querySelector('#'+pref+'-'+id);
+    let F=[],i=0,t=null;
+    const ms=()=>{const v=b('vel');return v?[1000,600,320,150,50][+v.value-1]:400;};
+    function ir(k){if(!F.length)return;i=Math.max(0,Math.min(F.length-1,k));dibujar(F[i],i,F.length);
+      b('atras').disabled=b('ini').disabled=i<=0;b('paso').disabled=b('fin').disabled=i>=F.length-1;}
+    function parar(){if(t){clearInterval(t);t=null;}b('play').textContent='▶ Reproducir';b('play').setAttribute('aria-pressed','false');}
+    function arrancar(){if(t)clearInterval(t);t=setInterval(()=>{if(i>=F.length-1){parar();return;}ir(i+1);},ms());}
+    b('play').addEventListener('click',()=>{if(t){parar();return;}if(i>=F.length-1)ir(0);b('play').textContent='⏸ Pausa';b('play').setAttribute('aria-pressed','true');arrancar();});
+    b('paso').addEventListener('click',()=>{parar();ir(i+1);});
+    b('atras').addEventListener('click',()=>{parar();ir(i-1);});
+    b('ini').addEventListener('click',()=>{parar();ir(0);});
+    b('fin').addEventListener('click',()=>{parar();ir(F.length-1);});
+    if(b('vel'))b('vel').addEventListener('input',()=>{if(t)arrancar();});
+    return {cargar(fr,k){parar();F=fr;ir(k||0);},actual:()=>F[i],indice:()=>i,total:()=>F.length,ir,parar};
+  }
+  /* Números en español: punto de miles y coma decimal. */
+  const nf=(n,d=0)=>{if(!isFinite(n))return '∞';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'−':'')+s.join(',');};
+  const LISTAS={m:[11.9,13.9,22.9,36.9,48.9,67.9,79.9,331.9],
+    h:[7.9,7.9,8.9,8.9,9.9,9.9,9.9,11.9,12.9,13.9,13.9,13.9,15.9,17.9,17.9,19.9,21.9,26.9,28.9,29.9,32.9,33.9,37.9,38.9,40.9,42.9,46.9,47.9,55.9,55.9,56.9,61.9,68.9,80.9,83.9]};
+  const p2=v=>nf(v,2);
+  let A=[],x=0,bug=false;
+  function opciones(){
+    const vals=[...new Set(A)];
+    const extra=[[30,'30,00 (no está)'],[1,'1,00 (menor que todos)'],[500,'500,00 (mayor que todos)']];
+    $('x').innerHTML=vals.map(v=>'<option value="'+v+'">'+p2(v)+'</option>').join('')+extra.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('');
+    $('x').value=String(A.length>10?29.9:36.9);
+  }
+  /* Cuadros: el estado antes de cada vuelta y la decisión que se tomó. */
+  function cuadros(){
+    const F=[];let lo=0,hi=A.length,comps=0,vueltas=0;
+    F.push({lo,hi,mid:null,comps,msg:'Inicio: lo = 0 y hi = '+A.length+'. No hay índices a la izquierda de lo ni desde hi: el invariante vale sin nada que comprobar.'});
+    while(lo<hi){
+      vueltas++;const mid=Math.floor((lo+hi)/2);comps++;
+      let msg,fin=false;
+      if(A[mid]<x){const nlo=bug?mid:mid+1;msg='Vuelta '+vueltas+': A['+mid+'] = '+p2(A[mid])+' < x, así que todo lo que está hasta '+mid+' es menor. '+(bug?'Con el error, lo = mid = '+mid+'.':'lo = mid + 1 = '+nlo+'.');lo=nlo;}
+      else if(A[mid]>x){msg='Vuelta '+vueltas+': A['+mid+'] = '+p2(A[mid])+' > x, así que todo lo que está desde '+mid+' es mayor. hi = mid = '+mid+'.';hi=mid;}
+      else{msg='Vuelta '+vueltas+': A['+mid+'] = '+p2(A[mid])+' = x. Se devuelve '+mid+' después de '+comps+' comparaciones.';F.push({lo,hi,mid,comps,hit:mid,msg});fin=true;}
+      if(fin)break;
+      F.push({lo,hi,mid,comps,msg});
+      if(vueltas>=12){F[F.length-1].colgado=true;F[F.length-1].msg+=' La variante hi − lo = '+(hi-lo)+' ya no baja: el ciclo no termina. Lo detuvimos en la vuelta 12.';break;}
+    }
+    const u=F[F.length-1];
+    if(u.hit===undefined&&!u.colgado)u.msg+=' Ahora lo = hi = '+lo+': no quedan candidatos y x no apareció, así que se devuelve −1 ('+comps+' comparaciones).';
+    return F;
+  }
+  let R=null;
+  const vv=canvasWidget($('v'),w=>w<520?0.32:0.18,(ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);const f=R?R.actual():null;if(!f)return;
+    const F=fr,i=R.indice(),n=A.length,p={l:40,r:10,t:10,b:20},pw=w-p.l-p.r,ph=h-p.t-p.b,max=Math.max(F.length-1,1);
+    ctx.font='11px '+tok('--f-mono');ctx.fillStyle=tok('--muted');ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(String(n),p.l-4,p.t);ctx.fillText('0',p.l-4,p.t+ph);ctx.textAlign='right';ctx.fillText('variante hi − lo, vuelta a vuelta',p.l+pw,p.t+4);
+    ctx.strokeStyle=tok('--grid');ctx.beginPath();ctx.moveTo(p.l,p.t+ph);ctx.lineTo(p.l+pw,p.t+ph);ctx.stroke();
+    ctx.strokeStyle=tok('--accent');ctx.lineWidth=2.5;ctx.beginPath();
+    for(let k=0;k<=i;k++){const X=p.l+pw*k/max,Y=p.t+ph-ph*(F[k].hi-F[k].lo)/n;k?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();
+    for(let k=0;k<=i;k++){ctx.beginPath();ctx.arc(p.l+pw*k/max,p.t+ph-ph*(F[k].hi-F[k].lo)/n,4,0,7);ctx.fillStyle=F[k].colgado?tok('--warm'):tok('--accent');ctx.fill();}
+  });
+  let fr=[];
+  function dibujar(f,i,n){
+    const fila=$('fila');fila.innerHTML='';
+    A.forEach((v,k)=>{const d=document.createElement('div');d.className='a1l3-c '+(f.hit===k?'hit':k<f.lo?'men':k>=f.hi?'may':'cand')+(f.mid===k?' mid':'');
+      const tags=[];if(k===f.lo)tags.push('lo');if(f.mid===k)tags.push('mid');if(k===f.hi)tags.push('hi');
+      d.innerHTML='<b>'+p2(v)+'</b><small>'+k+'</small><em>'+tags.join(' ')+'</em>';fila.appendChild(d);});
+    if(f.hi===A.length){const d=document.createElement('div');d.className='a1l3-c';d.innerHTML='<b style="visibility:hidden">0</b><small>'+A.length+'</small><em>hi</em>';fila.appendChild(d);}
+    const izq=A.slice(0,f.lo).every(v=>v<x),der=A.slice(f.hi).every(v=>v>x);
+    $('chk').innerHTML='<span class="'+(izq?'si':'no')+'"><b>'+(izq?'✔':'✘')+'</b>Todo A[i] con i &lt; lo = '+f.lo+' es menor que x = '+p2(x)+' (verde)</span>'+
+      '<span class="'+(der?'si':'no')+'"><b>'+(der?'✔':'✘')+'</b>Todo A[i] con i ≥ hi = '+f.hi+' es mayor que x (rosa)</span>'+
+      '<span class="'+(f.colgado?'no':'si')+'"><b>'+(f.colgado?'✘':'✔')+'</b>Variante hi − lo = '+(f.hi-f.lo)+(i>0?(fr[i-1].hi-fr[i-1].lo>f.hi-f.lo?' (bajó)':' (no bajó)'):'')+' · comparaciones: '+f.comps+'</span>';
+    $('out').innerHTML='<span>Paso '+i+' de '+(n-1)+'. '+f.msg+'</span>';
+    vv();
+  }
+  R=reproductor(raiz,'a1l3',dibujar);
+  function rehacer(){x=+$('x').value;bug=$('bug').checked;fr=cuadros();R.cargar(fr,0);}
+  $('lista').addEventListener('change',()=>{A=LISTAS[$('lista').value];opciones();rehacer();});
+  $('x').addEventListener('change',rehacer);
+  $('bug').addEventListener('change',rehacer);
+  A=LISTAS.h;opciones();rehacer();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-2"]');
+  const $=id=>raiz.querySelector('#a1l2-'+id);
+  const {tok,canvasWidget}=window.Lab;
+  const nf=(n,d=0)=>{if(!isFinite(n))return '∞';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'−':'')+s.join(',');};
+  const grande=x=>{if(!isFinite(x))return '∞';if(x<1e6)return nf(x,x<10&&x%1?1:0);const e=Math.floor(Math.log10(x));return nf(x/Math.pow(10,e),1)+'·10^'+e;};
+  const log2=Math.log2;
+  const C=[
+    {nom:'1',f:n=>1,col:'--muted'},
+    {nom:'log₂ n',f:n=>Math.max(log2(n),0),col:'--c-enl'},
+    {nom:'n',f:n=>n,col:'--c-red'},
+    {nom:'n log₂ n',f:n=>n*Math.max(log2(n),0),col:'--c-tra'},
+    {nom:'n²',f:n=>n*n,col:'--c-fis'},
+    {nom:'2ⁿ',f:n=>Math.pow(2,n),col:'--c-apl'}];
+  const nDe=v=>Math.max(1,Math.round(Math.pow(10,v/100)));
+  let escalaLog=false;
+  const fmtT=s=>{if(!isFinite(s)||s>1e300)return 'más que la edad del universo';if(s<1e-6)return nf(s*1e9,1)+' ns';if(s<1e-3)return nf(s*1e6,1)+' µs';if(s<1)return nf(s*1e3,1)+' ms';if(s<60)return nf(s,1)+' s';if(s<3600)return nf(s/60,1)+' min';if(s<86400*365)return nf(s/3600,1)+' h';const a=s/(86400*365);return a>4.3e17?'más que la edad del universo':grande(a)+' años';};
+  const curvas=canvasWidget($('c'),w=>w<520?0.75:0.45,(ctx,w,h)=>{
+    const n=nDe(+$('n').value);ctx.clearRect(0,0,w,h);
+    const p={l:52,r:12,t:12,b:26},pw=w-p.l-p.r,ph=h-p.t-p.b;
+    const ymax=escalaLog?Math.max(1,Math.log10(Math.max(2,Math.min(C[5].f(n),1e300)))):Math.max(n*Math.max(log2(n),1)*1.15,4);
+    const Y=v=>{if(escalaLog){const l=Math.log10(Math.max(v,1));return p.t+ph-ph*Math.min(l,ymax)/ymax;}return p.t+ph-ph*Math.min(v,ymax*1.02)/ymax;};
+    const X=x=>p.l+pw*(n<=1?0:(x-1)/(n-1));
+    ctx.strokeStyle=tok('--grid');ctx.lineWidth=1;ctx.font='11px '+tok('--f-mono');ctx.fillStyle=tok('--muted');ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let k=0;k<=4;k++){const y=p.t+ph*k/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+pw,y);ctx.stroke();
+      const v=escalaLog?Math.pow(10,ymax*(1-k/4)):ymax*(1-k/4);ctx.fillText(escalaLog?'10^'+Math.round(Math.log10(v)):grande(v),p.l-4,y);}
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('1',p.l,p.t+ph+6);ctx.fillText('n = '+nf(n),p.l+pw-24,p.t+ph+6);
+    C.forEach(c=>{ctx.strokeStyle=tok(c.col);ctx.lineWidth=2.5;ctx.beginPath();let pen=false;
+      for(let i=0;i<=300;i++){const x=1+(n-1)*i/300,v=c.f(x),y=Y(v);if(!isFinite(y))break;pen?ctx.lineTo(X(x),y):ctx.moveTo(X(x),y);pen=true;if(!escalaLog&&v>ymax*1.02)break;}
+      ctx.stroke();});
+  });
+  function tabla(){
+    const n=nDe(+$('n').value);$('n-o').textContent=nf(n);
+    $('t').innerHTML=C.map(c=>{const v=c.f(n);return '<tr><td><i style="background:var('+c.col+')"></i>'+c.nom+'</td><td>'+grande(v)+'</td><td>'+fmtT(v/1e9)+'</td></tr>';}).join('');
+    curvas();
+  }
+  $('n').addEventListener('input',tabla);
+  $('lin').addEventListener('click',()=>{escalaLog=false;$('lin').setAttribute('aria-pressed','true');$('log').setAttribute('aria-pressed','false');curvas();});
+  $('log').addEventListener('click',()=>{escalaLog=true;$('log').setAttribute('aria-pressed','true');$('lin').setAttribute('aria-pressed','false');curvas();});
+  tabla();
+
+  /* ---- Medición real: un algoritmo de cada clase ---- */
+  let sumidero=0;
+  const ALG={
+    1:{nom:'búsqueda binaria',ns:[1e3,1e4,1e5,1e6,4e6],prep:n=>Int32Array.from({length:n},(_,i)=>2*i),
+       run:(a,n)=>{let lo=0,hi=n;const x=2*Math.floor(n/3)+1;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m;}return lo;}},
+    2:{nom:'sumar los precios',ns:[1e4,1e5,3e5,1e6,2e6],prep:n=>Float64Array.from({length:n},(_,i)=>(i*7919)%1000/10),
+       run:(a,n)=>{let s=0;for(let i=0;i<n;i++)s+=a[i];return s;}},
+    3:{nom:'ordenar (mergesort)',ns:[1e3,1e4,3e4,1e5,2e5],prep:n=>Float64Array.from({length:n},(_,i)=>(i*7919)%n),
+       run:(a,n)=>{const b=a.slice(),t=new Float64Array(n);for(let w=1;w<n;w*=2){for(let i=0;i<n;i+=2*w){let p=i,q=Math.min(i+w,n),fin=Math.min(i+2*w,n),k=i;const m=q;while(p<m&&q<fin)t[k++]=b[p]<=b[q]?b[p++]:b[q++];while(p<m)t[k++]=b[p++];while(q<fin)t[k++]=b[q++];}b.set(t);}return b[0];}},
+    4:{nom:'buscar precios repetidos comparando todos con todos',ns:[250,500,1000,2000,3000],prep:n=>Float64Array.from({length:n},(_,i)=>i*1.5),
+       run:(a,n)=>{let c=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(a[i]===a[j])c++;return c;}},
+    5:{nom:'probar todos los subconjuntos de productos',ns:[10,13,16,18,20],prep:n=>Float64Array.from({length:n},(_,i)=>i+1),
+       run:(a,n)=>{let mejor=0;const tot=1<<n;for(let m=0;m<tot;m++){let s=0,x=m,i=0;while(x){if(x&1)s+=a[i];x>>=1;i++;}if(s<=50&&s>mejor)mejor=s;}return mejor;}}};
+  let clase=2,datos={};
+  function medirUno(k,n){const A=ALG[k],a=A.prep(n);let reps=0,t0=performance.now(),t=0;
+    do{sumidero+=+A.run(a,n)||0;reps++;t=performance.now()-t0;}while(t<25&&reps<1e6&&reps*C[k].f(n)<1e8);return t/reps;}
+  const graf=canvasWidget($('m'),w=>w<520?0.7:0.42,(ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);const d=datos[clase];const p={l:58,r:14,t:14,b:28},pw=w-p.l-p.r,ph=h-p.t-p.b;
+    ctx.font='12px '+tok('--f-body');ctx.fillStyle=tok('--muted');ctx.textAlign='center';ctx.textBaseline='middle';
+    if(!d){ctx.fillText('Pulsa «Medir en mi navegador» para medir: '+ALG[clase].nom+'.',w/2,h/2);return;}
+    const nmax=d.ns[d.ns.length-1],tmax=Math.max(...d.ts)*1.15,g=C[clase].f,c=d.ts[d.ts.length-1]/g(nmax);
+    const X=n=>p.l+pw*n/nmax,Y=t=>p.t+ph-ph*t/tmax;
+    ctx.strokeStyle=tok('--grid');ctx.lineWidth=1;ctx.font='11px '+tok('--f-mono');ctx.textAlign='right';
+    for(let k=0;k<=4;k++){const y=p.t+ph*k/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+pw,y);ctx.stroke();ctx.fillText(nf(tmax*(1-k/4),tmax<1?3:1)+' ms',p.l-4,y);}
+    ctx.textAlign='center';ctx.textBaseline='top';d.ns.forEach(n=>ctx.fillText(grande(n),X(n),p.t+ph+6));
+    ctx.strokeStyle=tok(C[clase].col);ctx.lineWidth=2.5;ctx.setLineDash([6,4]);ctx.beginPath();
+    for(let i=0;i<=200;i++){const n=Math.max(1,nmax*i/200),y=Y(c*g(n));i?ctx.lineTo(X(n),y):ctx.moveTo(X(n),y);}ctx.stroke();ctx.setLineDash([]);
+    d.ns.forEach((n,i)=>{ctx.beginPath();ctx.arc(X(n),Y(d.ts[i]),5.5,0,7);ctx.fillStyle=tok('--ink');ctx.fill();});
+  });
+  function informe(){const d=datos[clase];if(!d){$('out').innerHTML='<span>Elige una clase y pulsa «Medir en mi navegador».</span>';graf();return;}
+    const g=C[clase].f,nmax=d.ns[d.ns.length-1],c=d.ts[d.ts.length-1]/g(nmax);
+    let s='<span>'+ALG[clase].nom+': los puntos son tiempos medidos; la curva punteada es c·'+C[clase].nom+', con c ajustada al último punto.</span>';
+    s+='<span>'+d.ns.map((n,i)=>'n = '+grande(n)+': '+nf(d.ts[i],3)+' ms').join(' · ')+'</span>';
+    s+='<span>Constante: c ≈ '+nf(c*1e6,2)+' ns por operación de '+C[clase].nom+'. Si los puntos siguen la curva, el análisis acierta; la constante depende de tu máquina.</span>';
+    $('out').innerHTML=s;graf();}
+  raiz.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{clase=+b.dataset.k;raiz.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));informe();}));
+  $('medir').addEventListener('click',()=>{const k=clase,A=ALG[k],ts=[];$('medir').disabled=true;$('out').innerHTML='<span>Midiendo '+A.nom+'…</span>';
+    let i=0;const sig=()=>{if(i>=A.ns.length){datos[k]={ns:A.ns,ts};$('medir').disabled=false;informe();return;}medirUno(k,A.ns[i]);ts.push(medirUno(k,A.ns[i]));i++;setTimeout(sig,20);};setTimeout(sig,30);});
+  informe();
+})();
+</script>
+</body>
+</html>

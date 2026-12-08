@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estructuras lineales · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="estructuras-lineales">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 14</span><h1>Arreglos, listas, pilas y colas</h1><p class="lede">El carrito de compras, la cola de pedidos por preparar y el botón de deshacer del panel de la tienda guardan lo mismo, una secuencia, pero cada uno necesita que una operación distinta sea barata. Este capítulo separa lo que una estructura promete de cómo lo cumple, demuestra que el arreglo dinámico agrega al final en tiempo constante amortizado y arma con arreglos y listas enlazadas las pilas, las colas y las deques que usan todos los capítulos que siguen.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Tipo abstracto frente a implementación: qué promete y cómo lo cumple</h2><div class="prose"><p>Tienda Ejemplo guarda secuencias por todas partes: el carrito de cada cliente, los pedidos pagados que el área de reparto atiende en orden de llegada, los cambios que se pueden deshacer en el editor de fichas del panel interno. Las tres guardan «una cosa detrás de otra», pero el carrito se recorre entero, la cola saca siempre del frente y el historial, siempre del final.</p></div><div class="analogia"><b>Imagínalo así</b><p>El menú de un restaurante dice qué platos hay y qué trae cada uno, pero no cómo se cocinan. Dos cocinas pueden servir el mismo menú: una tiene la sopa siempre lista y tarda en las parrillas; la otra hace todo al momento. Para el cliente, el menú es el mismo; lo que cambia es cuánto espera según lo que pida.</p></div><div class="prose"><p>Un <b>tipo abstracto de datos</b> (<i>abstract data type</i>, ADT) es el menú: un conjunto de operaciones con lo que cada una promete, sin decir cómo. Una <b>estructura de datos</b> (<i>data structure</i>) es la cocina: una manera concreta de organizar los datos en la memoria para cumplir esas promesas. Barbara Liskov y Stephen Zilles formularon la idea en 1974: un programa que usa un tipo solo a través de sus operaciones no se rompe cuando cambia la implementación.</p><p>El tipo abstracto de este capítulo es la <b>secuencia</b> (<i>sequence</i>), o lista: elementos en orden, con operaciones para obtener el de la posición <span class="math">i</span>, insertar o borrar en una posición, buscar, agregar al final y contar. El arreglo y la lista enlazada cumplen ese contrato con costos muy distintos.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 500" style="min-width:680px" role="img" aria-label="Un tipo abstracto de datos, la secuencia, con sus seis operaciones, y dos implementaciones que cumplen el mismo contrato: un arreglo dinámico contiguo y una lista enlazada; abajo, la tabla de costos de cada operación en cada una">
+<defs><marker id="a04d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d1-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d1-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<rect x="20" y="14" width="820" height="96" rx="10" class="c-tra"/>
+<text x="36" y="38" class="t t-xs t-b k-tra" text-anchor="start">TIPO ABSTRACTO: SECUENCIA (LO QUE PROMETE)</text>
+<rect x="36" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="98" y="69" class="t t-s t-mono" text-anchor="middle">obtener(i)</text>
+<rect x="170" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="232" y="69" class="t t-s t-mono" text-anchor="middle">insertar(i, x)</text>
+<rect x="304" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="366" y="69" class="t t-s t-mono" text-anchor="middle">borrar(i)</text>
+<rect x="438" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="500" y="69" class="t t-s t-mono" text-anchor="middle">buscar(x)</text>
+<rect x="572" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="634" y="69" class="t t-s t-mono" text-anchor="middle">agregar(x)</text>
+<rect x="706" y="50" width="124" height="28" rx="6" class="caja"/>
+<text x="768" y="69" class="t t-s t-mono" text-anchor="middle">tamaño()</text>
+<text x="36" y="100" class="t t-s t-m" text-anchor="start">Dice qué hace cada operación y qué devuelve. No dice cómo se guardan los datos ni cuánto cuesta.</text>
+<path d="M230 112L230 146" class="ln" marker-end="url(#a04d1-g)"/>
+<path d="M630 112L630 146" class="ln" marker-end="url(#a04d1-g)"/>
+<rect x="20" y="150" width="400" height="150" rx="10" class="caja"/>
+<text x="36" y="174" class="t t-xs t-b k-red" text-anchor="start">IMPLEMENTACIÓN 1: ARREGLO DINÁMICO</text>
+<rect x="36" y="190" width="42" height="34" rx="4" class="c-red"/>
+<text x="57" y="212" class="t t-s t-mono" text-anchor="middle">17</text>
+<text x="57" y="238" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="82" y="190" width="42" height="34" rx="4" class="c-red"/>
+<text x="103" y="212" class="t t-s t-mono" text-anchor="middle">40</text>
+<text x="103" y="238" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="128" y="190" width="42" height="34" rx="4" class="c-red"/>
+<text x="149" y="212" class="t t-s t-mono" text-anchor="middle">61</text>
+<text x="149" y="238" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="174" y="190" width="42" height="34" rx="4" class="c-red"/>
+<text x="195" y="212" class="t t-s t-mono" text-anchor="middle">72</text>
+<text x="195" y="238" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="220" y="190" width="42" height="34" rx="4" class="c-red"/>
+<text x="241" y="212" class="t t-s t-mono" text-anchor="middle">88</text>
+<text x="241" y="238" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="266" y="190" width="42" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="287" y="238" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="312" y="190" width="42" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="333" y="238" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="358" y="190" width="42" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="379" y="238" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<text x="36" y="262" class="t t-s" text-anchor="start">Un bloque contiguo: tamaño 5, capacidad 8.</text>
+<text x="36" y="282" class="t t-s t-m" text-anchor="start">La casilla i está en base + i · 8 bytes.</text>
+<rect x="440" y="150" width="400" height="150" rx="10" class="caja"/>
+<text x="456" y="174" class="t t-xs t-b k-enl" text-anchor="start">IMPLEMENTACIÓN 2: LISTA ENLAZADA</text>
+<text x="456" y="212" class="t t-xs t-m" text-anchor="start">cabeza</text>
+<rect x="516" y="194" width="40" height="28" rx="4" class="c-enl"/>
+<text x="536" y="213" class="t t-s t-mono" text-anchor="middle">17</text>
+<path d="M556 208L576 208" class="ln" marker-end="url(#a04d1-v)"/>
+<rect x="578" y="194" width="40" height="28" rx="4" class="c-enl"/>
+<text x="598" y="213" class="t t-s t-mono" text-anchor="middle">40</text>
+<path d="M618 208L638 208" class="ln" marker-end="url(#a04d1-v)"/>
+<rect x="640" y="194" width="40" height="28" rx="4" class="c-enl"/>
+<text x="660" y="213" class="t t-s t-mono" text-anchor="middle">61</text>
+<path d="M680 208L700 208" class="ln" marker-end="url(#a04d1-v)"/>
+<rect x="702" y="194" width="40" height="28" rx="4" class="c-enl"/>
+<text x="722" y="213" class="t t-s t-mono" text-anchor="middle">72</text>
+<path d="M742 208L762 208" class="ln" marker-end="url(#a04d1-v)"/>
+<rect x="764" y="194" width="40" height="28" rx="4" class="c-enl"/>
+<text x="784" y="213" class="t t-s t-mono" text-anchor="middle">88</text>
+<path d="M496 208L514 208" class="ln" marker-end="url(#a04d1-g)"/>
+<text x="820" y="244" class="t t-xs t-m" text-anchor="end">el último apunta a None</text>
+<text x="456" y="262" class="t t-s" text-anchor="start">Nodos sueltos en la memoria, unidos por punteros.</text>
+<text x="456" y="282" class="t t-s t-m" text-anchor="start">Para llegar al nodo i hay que dar i saltos.</text>
+<text x="20" y="326" class="t t-xs t-b t-m" text-anchor="start">LO QUE CUESTA CADA OPERACIÓN (PEOR CASO, n ELEMENTOS)</text>
+<text x="400" y="352" class="t t-s t-b k-red" text-anchor="middle">arreglo dinámico</text>
+<text x="680" y="352" class="t t-s t-b k-enl" text-anchor="middle">lista enlazada</text>
+<rect x="20" y="362" width="820" height="26" rx="0" class="caja" style="stroke:none;opacity:.9"/>
+<text x="30" y="380" class="t t-s" text-anchor="start">obtener(i)</text>
+<text x="400" y="380" class="t t-s t-mono" text-anchor="middle">Θ(1)</text>
+<text x="680" y="380" class="t t-s t-mono" text-anchor="middle">Θ(i)</text>
+<text x="30" y="406" class="t t-s" text-anchor="start">insertar o borrar al principio</text>
+<text x="400" y="406" class="t t-s t-mono" text-anchor="middle">Θ(n): mueve todo</text>
+<text x="680" y="406" class="t t-s t-mono" text-anchor="middle">Θ(1)</text>
+<rect x="20" y="414" width="820" height="26" rx="0" class="caja" style="stroke:none;opacity:.9"/>
+<text x="30" y="432" class="t t-s" text-anchor="start">agregar al final</text>
+<text x="400" y="432" class="t t-s t-mono" text-anchor="middle">Θ(1) amortizado</text>
+<text x="680" y="432" class="t t-s t-mono" text-anchor="middle">Θ(1), con puntero a la cola</text>
+<text x="30" y="458" class="t t-s" text-anchor="start">insertar junto a un nodo que ya tienes</text>
+<text x="400" y="458" class="t t-s t-mono" text-anchor="middle">Θ(n): mueve lo de la derecha</text>
+<text x="680" y="458" class="t t-s t-mono" text-anchor="middle">Θ(1)</text>
+<rect x="20" y="466" width="820" height="26" rx="0" class="caja" style="stroke:none;opacity:.9"/>
+<text x="30" y="484" class="t t-s" text-anchor="start">buscar(x)</text>
+<text x="400" y="484" class="t t-s t-mono" text-anchor="middle">Θ(n)</text>
+<text x="680" y="484" class="t t-s t-mono" text-anchor="middle">Θ(n)</text>
+</svg></div><figcaption><b>Un tipo abstracto, dos implementaciones.</b> Arriba, el contrato de la secuencia: seis operaciones, sin una palabra sobre la memoria. En el medio, dos maneras de cumplirlo con los mismos cinco SKU: un arreglo dinámico, un bloque contiguo con casillas libres al final, y una lista enlazada, nodos sueltos unidos por <b>punteros</b> (<i>pointers</i>), cada uno con la dirección del nodo siguiente. Abajo, el costo de cada operación en el peor caso: el arreglo gana al obtener por posición; la lista, al insertar o borrar al principio o junto a un nodo que ya se tiene. Buscar un valor cuesta lo mismo en las dos.</figcaption></figure><div class="prose"><p>Los lenguajes reflejan esa separación. En Java, <code>List</code> es una <b>interfaz</b> (<i>interface</i>), un contrato sin código, que implementan <code>ArrayList</code> y <code>LinkedList</code>. En Python, <code>collections.abc.MutableSequence</code> describe el contrato y <code>list</code> es un arreglo dinámico, no una lista enlazada, pese a su nombre. No hay una estructura mejor que otra en general: hay una que hace barata la operación que más se usa.</p></div></section>
+<section><h2>El arreglo: acceso en tiempo constante y memoria contigua</h2><div class="prose"><p>Un <b>arreglo</b> (<i>array</i>) es un bloque de memoria <b>contiguo</b> (<i>contiguous</i>) dividido en <span class="math">n</span> casillas del mismo tamaño <span class="math">w</span>, numeradas desde 0. Si la primera casilla está en la dirección <span class="math">b</span>, la casilla <span class="math">i</span> está en</p><div class="math-display">\text{dirección}(A[i]) = b + i \cdot w.</div><p>Para leer <code>A[5]</code> el procesador no recorre nada: hace una multiplicación y una suma y va directo. Es el acceso en tiempo constante que el modelo RAM del capítulo 1 supone, y el arreglo es la estructura que lo hace realidad. La fórmula explica también por qué los índices empiezan en 0, la convención que Edsger Dijkstra defendió en 1982 en <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html" target="_blank" rel="noopener">«Why numbering should start at zero»</a>.</p><p>El precio del bloque contiguo aparece al insertar. Para meter un elemento en la posición <span class="math">k</span> hay que correr un lugar a la derecha los <span class="math">n - k</span> que están desde ahí, empezando por el último para no pisar ninguno; borrar los corre a la izquierda. Al principio, el peor caso, es <span class="math">\Theta(n)</span>. Y el tamaño se fija al pedir el bloque: si se llena, no hay dónde crecer.</p></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 520" style="min-width:680px" role="img" aria-label="El arreglo en memoria: cada casilla está en la dirección base más i por 8 bytes, así que A[5] se calcula sin recorrer; insertar 51 en la posición 2 obliga a correr cuatro elementos un lugar a la derecha; abajo, una lista de Python guarda referencias y un arreglo de NumPy guarda los valores seguidos">
+<defs><marker id="a04d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d2-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-b t-m" text-anchor="start">ACCESO: LA DIRECCIÓN SE CALCULA, NO SE BUSCA</text>
+<rect x="40" y="40" width="92" height="38" rx="4" class="caja"/>
+<text x="86" y="64" class="t t-s t-mono" text-anchor="middle">SKU 17</text>
+<text x="86" y="94" class="t t-xs t-mono" text-anchor="middle">A[0]</text>
+<text x="86" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1000</text>
+<rect x="136" y="40" width="92" height="38" rx="4" class="caja"/>
+<text x="182" y="64" class="t t-s t-mono" text-anchor="middle">SKU 40</text>
+<text x="182" y="94" class="t t-xs t-mono" text-anchor="middle">A[1]</text>
+<text x="182" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1008</text>
+<rect x="232" y="40" width="92" height="38" rx="4" class="caja"/>
+<text x="278" y="64" class="t t-s t-mono" text-anchor="middle">SKU 61</text>
+<text x="278" y="94" class="t t-xs t-mono" text-anchor="middle">A[2]</text>
+<text x="278" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1016</text>
+<rect x="328" y="40" width="92" height="38" rx="4" class="caja"/>
+<text x="374" y="64" class="t t-s t-mono" text-anchor="middle">SKU 72</text>
+<text x="374" y="94" class="t t-xs t-mono" text-anchor="middle">A[3]</text>
+<text x="374" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1024</text>
+<rect x="424" y="40" width="92" height="38" rx="4" class="caja"/>
+<text x="470" y="64" class="t t-s t-mono" text-anchor="middle">SKU 88</text>
+<text x="470" y="94" class="t t-xs t-mono" text-anchor="middle">A[4]</text>
+<text x="470" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1032</text>
+<rect x="520" y="40" width="92" height="38" rx="4" class="c-red"/>
+<text x="566" y="64" class="t t-s t-mono" text-anchor="middle">SKU 102</text>
+<text x="566" y="94" class="t t-xs t-mono" text-anchor="middle">A[5]</text>
+<text x="566" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1040</text>
+<rect x="616" y="40" width="92" height="38" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="662" y="94" class="t t-xs t-mono" text-anchor="middle">A[6]</text>
+<text x="662" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1048</text>
+<rect x="712" y="40" width="92" height="38" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="758" y="94" class="t t-xs t-mono" text-anchor="middle">A[7]</text>
+<text x="758" y="110" class="t t-xs t-m t-mono" text-anchor="middle">1056</text>
+<text x="20" y="110" class="t t-xs t-m" text-anchor="start">dir.</text>
+<text x="40" y="138" class="t t-s" text-anchor="start">A[5] está en 1000 + 8 · 5 = 1040: una multiplicación y una suma, sin mirar A[0] ni A[4]. Cuesta lo mismo con 8 que con 8 millones.</text>
+<text x="20" y="178" class="t t-xs t-b t-m" text-anchor="start">INSERTAR 51 EN LA POSICIÓN 2: TODO LO DE LA DERECHA SE CORRE UN LUGAR</text>
+<rect x="40" y="192" width="92" height="34" rx="4" class="caja"/>
+<text x="86" y="214" class="t t-s t-mono" text-anchor="middle">17</text>
+<rect x="40" y="290" width="92" height="34" rx="4" class="caja"/>
+<text x="86" y="312" class="t t-s t-mono" text-anchor="middle">17</text>
+<rect x="136" y="192" width="92" height="34" rx="4" class="caja"/>
+<text x="182" y="214" class="t t-s t-mono" text-anchor="middle">40</text>
+<rect x="136" y="290" width="92" height="34" rx="4" class="caja"/>
+<text x="182" y="312" class="t t-s t-mono" text-anchor="middle">40</text>
+<rect x="232" y="192" width="92" height="34" rx="4" class="c-fis"/>
+<text x="278" y="214" class="t t-s t-mono" text-anchor="middle">61</text>
+<rect x="232" y="290" width="92" height="34" rx="4" class="c-red"/>
+<text x="278" y="312" class="t t-s t-mono" text-anchor="middle">51</text>
+<rect x="328" y="192" width="92" height="34" rx="4" class="c-fis"/>
+<text x="374" y="214" class="t t-s t-mono" text-anchor="middle">72</text>
+<rect x="328" y="290" width="92" height="34" rx="4" class="c-fis"/>
+<text x="374" y="312" class="t t-s t-mono" text-anchor="middle">61</text>
+<rect x="424" y="192" width="92" height="34" rx="4" class="c-fis"/>
+<text x="470" y="214" class="t t-s t-mono" text-anchor="middle">88</text>
+<rect x="424" y="290" width="92" height="34" rx="4" class="c-fis"/>
+<text x="470" y="312" class="t t-s t-mono" text-anchor="middle">72</text>
+<rect x="520" y="192" width="92" height="34" rx="4" class="c-fis"/>
+<text x="566" y="214" class="t t-s t-mono" text-anchor="middle">102</text>
+<rect x="520" y="290" width="92" height="34" rx="4" class="c-fis"/>
+<text x="566" y="312" class="t t-s t-mono" text-anchor="middle">88</text>
+<rect x="616" y="192" width="92" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<rect x="616" y="290" width="92" height="34" rx="4" class="c-fis"/>
+<text x="662" y="312" class="t t-s t-mono" text-anchor="middle">102</text>
+<rect x="712" y="192" width="92" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<rect x="712" y="290" width="92" height="34" rx="4" class="caja" style="stroke-dasharray:4 3"/>
+<text x="20" y="214" class="t t-xs t-m" text-anchor="start" transform="rotate(-90 26 214)">antes</text>
+<text x="20" y="312" class="t t-xs t-m" text-anchor="start" transform="rotate(-90 26 312)">después</text>
+<path d="M278 228Q326.0 262 370 288" class="ln s-warm" marker-end="url(#a04d2-w)"/>
+<text x="338.0" y="262" class="t t-s t-b k-warm" text-anchor="middle">④</text>
+<path d="M374 228Q422.0 262 466 288" class="ln s-warm" marker-end="url(#a04d2-w)"/>
+<text x="434.0" y="262" class="t t-s t-b k-warm" text-anchor="middle">③</text>
+<path d="M470 228Q518.0 262 562 288" class="ln s-warm" marker-end="url(#a04d2-w)"/>
+<text x="530.0" y="262" class="t t-s t-b k-warm" text-anchor="middle">②</text>
+<path d="M566 228Q614.0 262 658 288" class="ln s-warm" marker-end="url(#a04d2-w)"/>
+<text x="626.0" y="262" class="t t-s t-b k-warm" text-anchor="middle">①</text>
+<path d="M206 262L262 288" class="ln s-red" marker-end="url(#a04d2-a)"/>
+<text x="200" y="260" class="t t-s t-b k-red" text-anchor="end">⑤ escribir 51</text>
+<text x="40" y="350" class="t t-s" text-anchor="start">Se mueve de derecha a izquierda (① a ④) para no pisar nada: n − k = 6 − 2 = 4 movimientos.</text>
+<text x="40" y="370" class="t t-s t-m" text-anchor="start">Al principio serían 6; al final, ninguno. Borrar hace lo mismo en sentido contrario.</text>
+<text x="20" y="410" class="t t-xs t-b t-m" text-anchor="start">QUÉ GUARDA CADA CASILLA</text>
+<rect x="20" y="422" width="400" height="88" rx="10" class="caja"/>
+<text x="36" y="444" class="t t-s t-b" text-anchor="start">list de Python: referencias de 8 bytes</text>
+<rect x="36" y="456" width="36" height="22" rx="3" class="c-red"/>
+<path d="M54 478L44 496" class="ln" marker-end="url(#a04d2-g)"/>
+<rect x="76" y="456" width="36" height="22" rx="3" class="c-red"/>
+<path d="M94 478L98 496" class="ln" marker-end="url(#a04d2-g)"/>
+<rect x="116" y="456" width="36" height="22" rx="3" class="c-red"/>
+<path d="M134 478L152 496" class="ln" marker-end="url(#a04d2-g)"/>
+<rect x="156" y="456" width="36" height="22" rx="3" class="c-red"/>
+<path d="M174 478L206 496" class="ln" marker-end="url(#a04d2-g)"/>
+<text x="206" y="472" class="t t-xs t-m" text-anchor="start">cada objeto vive en</text>
+<text x="206" y="486" class="t t-xs t-m" text-anchor="start">otra parte de la memoria</text>
+<rect x="440" y="422" width="400" height="88" rx="10" class="caja"/>
+<text x="456" y="444" class="t t-s t-b" text-anchor="start">array, NumPy, C: los valores mismos, seguidos</text>
+<rect x="456" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="474" y="471" class="t t-xs t-mono" text-anchor="middle">13,9</text>
+<rect x="496" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="514" y="471" class="t t-xs t-mono" text-anchor="middle">22,9</text>
+<rect x="536" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="554" y="471" class="t t-xs t-mono" text-anchor="middle">67,9</text>
+<rect x="576" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="594" y="471" class="t t-xs t-mono" text-anchor="middle">8,9</text>
+<rect x="616" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="634" y="471" class="t t-xs t-mono" text-anchor="middle">79,9</text>
+<rect x="656" y="456" width="36" height="22" rx="3" class="c-enl"/>
+<text x="674" y="471" class="t t-xs t-mono" text-anchor="middle">5,9</text>
+<text x="456" y="498" class="t t-xs t-m" text-anchor="start">una línea de caché trae 8 valores de una vez</text>
+</svg></div><figcaption><b>El arreglo en la memoria.</b> Arriba, ocho casillas de 8 bytes que empiezan en la dirección 1000: <code>A[5]</code> está en 1000 + 8 · 5 = 1040, y llegar ahí no requiere mirar las anteriores. En el medio, insertar el SKU 51 en la posición 2: los cuatro elementos de la derecha se corren un lugar, del último al primero (① a ④), y recién entonces se escribe el 51 (⑤). Abajo, lo que guarda cada casilla: en una <code>list</code> de Python, referencias a objetos que viven en otra parte; en un arreglo de NumPy o del módulo <code>array</code>, los valores mismos, uno detrás de otro.</figcaption></figure><div class="prose"><p>La contigüidad tiene además un premio que el modelo RAM no ve. La memoria le entrega al procesador <b>líneas de caché</b> (<i>cache lines</i>) de 64 bytes, así que al leer un valor de 8 bytes llegan también sus siete vecinos: recorrer un arreglo en orden usa todo lo que llega, y saltar de nodo en nodo por la memoria desperdicia casi todo. La práctica de la caché del capítulo 1 lo midió; el porqué está en <a href="https://aaramirez.github.io/arquitectura-del-computador/temario.html" target="_blank" rel="noopener">Arquitectura del computador</a>.</p></div></section>
+<section><h2>El arreglo dinámico: duplicar al llenarse y el costo amortizado constante (el análisis amortizado a fondo está en Algoritmos avanzados)</h2><div class="prose"><p>Un carrito puede tener 1 producto o 40, y nadie sabe cuántos de antemano. El <b>arreglo dinámico</b> (<i>dynamic array</i>) separa dos números: el <b>tamaño</b> (<i>size</i>), cuántos elementos hay, y la <b>capacidad</b> (<i>capacity</i>), cuántas casillas tiene el bloque. Agregar escribe en la primera casilla libre; si no queda ninguna, pide un bloque del <b>doble</b> de capacidad, copia todo y libera el viejo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ArregloDinamico:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.A, self.tam = [None], 0           # capacidad 1</span>
+<span class="ln"></span>
+<span class="ln">    def agregar(self, x):</span>
+<span class="ln">        if self.tam == len(self.A):            # lleno: duplicar</span>
+<span class="ln">            nuevo = [None] * (2 * len(self.A))</span>
+<span class="ln">            for i in range(self.tam):          # copiar cuesta tam</span>
+<span class="ln">                nuevo[i] = self.A[i]</span>
+<span class="ln">            self.A = nuevo</span>
+<span class="ln">        self.A[self.tam] = x</span>
+<span class="ln">        self.tam += 1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una inserción que copia es cara: cuesta tanto como los elementos que ya hay. Pero las copias son cada vez más espaciadas, y lo que importa es el total.</p></div><div class="enunciado enunciado-teorema" id="c4-dinamico"><p class="enunciado-t"><b>Teorema 4.1</b> <span class="nombre">(costo de n inserciones al final)</span></p><p>Sea un arreglo dinámico que empieza vacío con capacidad 1 y duplica su capacidad cuando se llena. Si cada escritura y cada copia de un elemento cuestan 1, una secuencia cualquiera de <span class="math">n \ge 1</span> operaciones <code>agregar</code> cuesta en total menos de <span class="math">3n</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-dinamico">Teorema 4.1</a></summary><p>Cada <code>agregar</code> escribe un elemento: en total, <span class="math">n</span>. Además, el arreglo copia cuando está lleno, y eso ocurre justo cuando el tamaño es igual a la capacidad. Las capacidades son <span class="math">1, 2, 4, 8, \dots</span>, así que la copia número <span class="math">j</span> (contando desde 0) mueve <span class="math">2^j</span> elementos y la hace la inserción número <span class="math">2^j + 1</span>. Solo cuentan las inserciones que ocurren, <span class="math">2^j + 1 \le n</span>: las copias son las de <span class="math">j = 0, 1, \dots, J</span>, con <span class="math">2^J \le n - 1</span>. El total copiado es</p><div class="math-display">\sum_{j=0}^{J} 2^j = 2^{J+1} - 1 \le 2(n - 1) - 1 &lt; 2n.</div><p>Sumando las escrituras, el costo total es menor que <span class="math">n + 2n = 3n</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Repartido entre las <span class="math">n</span> operaciones, cada <code>agregar</code> cuesta menos de 3: es <span class="math">O(1)</span> <b>amortizado</b> (<i>amortized</i>). No es un promedio sobre entradas al azar, como el caso medio del capítulo 1, sino una garantía para <b>cualquier</b> secuencia: una operación puede costar <span class="math">\Theta(n)</span>, pero ninguna secuencia de <span class="math">n</span> cuesta más de <span class="math">3n</span>.</p><p>Hay una manera contable de verlo, el <b>método del banquero</b> (<i>accounting method</i>). Cada <code>agregar</code> paga 3 monedas: gasta 1 en escribir su elemento y guarda 2. Cuando el arreglo pasa de capacidad <span class="math">m</span> a <span class="math">2m</span>, los <span class="math">m/2</span> elementos que llegaron desde la última duplicación tienen <span class="math">2 \cdot m/2 = m</span> monedas ahorradas, justo lo que cuesta copiar los <span class="math">m</span> elementos. El saldo nunca es negativo, así que 3 monedas por operación alcanzan. Este método y el del potencial están en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p></div><figure class="fig fig-comparacion" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 470" style="min-width:680px" role="img" aria-label="Costo de las 17 primeras inserciones en un arreglo dinámico que empieza con capacidad 1 y se duplica: casi todas cuestan 1, las inserciones 2, 3, 5, 9 y 17 copian todo y forman picos de 2, 3, 5, 9 y 17, y el promedio acumulado se queda por debajo de 3; abajo, las copias por elemento al crecer por 2, por 1,5 o sumando 100 casillas">
+<defs><marker id="a04d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d3-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d3-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL COSTO DE CADA UNA DE LAS 17 PRIMERAS INSERCIONES (CAPACIDAD INICIAL 1, SE DUPLICA AL LLENARSE)</text>
+<path d="M60 250L746 250" class="ln"/>
+<text x="52" y="254" class="t t-xs t-m t-mono" text-anchor="end">0</text>
+<text x="52" y="210" class="t t-xs t-m t-mono" text-anchor="end">4</text>
+<path d="M60 206L740 206" class="ln ln-d" style="opacity:.35"/>
+<text x="52" y="166" class="t t-xs t-m t-mono" text-anchor="end">8</text>
+<path d="M60 162L740 162" class="ln ln-d" style="opacity:.35"/>
+<text x="52" y="122" class="t t-xs t-m t-mono" text-anchor="end">12</text>
+<path d="M60 118L740 118" class="ln ln-d" style="opacity:.35"/>
+<text x="52" y="78" class="t t-xs t-m t-mono" text-anchor="end">16</text>
+<path d="M60 74L740 74" class="ln ln-d" style="opacity:.35"/>
+<rect x="66" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="80.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="106" y="239" width="28" height="11" rx="1" class="c-red"/>
+<rect x="106" y="228" width="28" height="11" rx="1" class="c-fis"/>
+<text x="120.0" y="223" class="t t-xs t-b t-mono" text-anchor="middle">2</text>
+<text x="120.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="146" y="239" width="28" height="11" rx="1" class="c-red"/>
+<rect x="146" y="217" width="28" height="22" rx="1" class="c-fis"/>
+<text x="160.0" y="212" class="t t-xs t-b t-mono" text-anchor="middle">3</text>
+<text x="160.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="186" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="200.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="226" y="239" width="28" height="11" rx="1" class="c-red"/>
+<rect x="226" y="195" width="28" height="44" rx="1" class="c-fis"/>
+<text x="240.0" y="190" class="t t-xs t-b t-mono" text-anchor="middle">5</text>
+<text x="240.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="266" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="280.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="306" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="320.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="346" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="360.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="386" y="239" width="28" height="11" rx="1" class="c-red"/>
+<rect x="386" y="151" width="28" height="88" rx="1" class="c-fis"/>
+<text x="400.0" y="146" class="t t-xs t-b t-mono" text-anchor="middle">9</text>
+<text x="400.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<rect x="426" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="440.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">10</text>
+<rect x="466" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="480.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">11</text>
+<rect x="506" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="520.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">12</text>
+<rect x="546" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="560.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">13</text>
+<rect x="586" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="600.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">14</text>
+<rect x="626" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="640.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">15</text>
+<rect x="666" y="239" width="28" height="11" rx="1" class="c-red"/>
+<text x="680.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">16</text>
+<rect x="706" y="239" width="28" height="11" rx="1" class="c-red"/>
+<rect x="706" y="63" width="28" height="176" rx="1" class="c-fis"/>
+<text x="720.0" y="58" class="t t-xs t-b t-mono" text-anchor="middle">17</text>
+<text x="720.0" y="264" class="t t-xs t-m t-mono" text-anchor="middle">17</text>
+<path d="M80.0 239.0L120.0 233.5L160.0 228.0L200.0 230.8L240.0 223.6L280.0 226.2L320.0 228.0L360.0 229.4L400.0 220.7L440.0 222.5L480.0 224.0L520.0 225.2L560.0 226.3L600.0 227.2L640.0 228.0L680.0 228.7L720.0 218.9" class="ln s-tra" style="stroke-width:2.5"/>
+<circle cx="80.0" cy="239.0" r="3" class="k-tra"/>
+<circle cx="120.0" cy="233.5" r="3" class="k-tra"/>
+<circle cx="160.0" cy="228.0" r="3" class="k-tra"/>
+<circle cx="200.0" cy="230.8" r="3" class="k-tra"/>
+<circle cx="240.0" cy="223.6" r="3" class="k-tra"/>
+<circle cx="280.0" cy="226.2" r="3" class="k-tra"/>
+<circle cx="320.0" cy="228.0" r="3" class="k-tra"/>
+<circle cx="360.0" cy="229.4" r="3" class="k-tra"/>
+<circle cx="400.0" cy="220.7" r="3" class="k-tra"/>
+<circle cx="440.0" cy="222.5" r="3" class="k-tra"/>
+<circle cx="480.0" cy="224.0" r="3" class="k-tra"/>
+<circle cx="520.0" cy="225.2" r="3" class="k-tra"/>
+<circle cx="560.0" cy="226.3" r="3" class="k-tra"/>
+<circle cx="600.0" cy="227.2" r="3" class="k-tra"/>
+<circle cx="640.0" cy="228.0" r="3" class="k-tra"/>
+<circle cx="680.0" cy="228.7" r="3" class="k-tra"/>
+<circle cx="720.0" cy="218.9" r="3" class="k-tra"/>
+<path d="M60 217L740 217" class="ln s-tra ln-d"/>
+<text x="748" y="221" class="t t-s t-b k-tra" text-anchor="start">3</text>
+<text x="748" y="210.94117647058823" class="t t-xs k-tra" text-anchor="start">promedio</text>
+<text x="748" y="224.94117647058823" class="t t-xs t-b k-tra" text-anchor="start">2,82</text>
+<text x="60" y="282" class="t t-xs t-m" text-anchor="start">inserción número</text>
+<rect x="200" y="272" width="12" height="12" rx="2" class="c-red"/>
+<text x="218" y="282" class="t t-xs" text-anchor="start">escribir el elemento: 1</text>
+<rect x="380" y="272" width="12" height="12" rx="2" class="c-fis"/>
+<text x="398" y="282" class="t t-xs" text-anchor="start">copiar todo al bloque nuevo</text>
+<path d="M600 278L620 278" class="ln s-tra" style="stroke-width:2.5"/>
+<text x="626" y="282" class="t t-xs" text-anchor="start">costo promedio acumulado</text>
+<text x="20" y="316" class="t t-xs t-m" text-anchor="start">capacidad después de cada inserción</text>
+<text x="80.0" y="334" class="t t-xs t-mono" text-anchor="middle">1</text>
+<text x="120.0" y="334" class="t t-xs t-mono" text-anchor="middle">2</text>
+<text x="160.0" y="334" class="t t-xs t-mono" text-anchor="middle">4</text>
+<text x="200.0" y="334" class="t t-xs t-mono" text-anchor="middle">4</text>
+<text x="240.0" y="334" class="t t-xs t-mono" text-anchor="middle">8</text>
+<text x="280.0" y="334" class="t t-xs t-mono" text-anchor="middle">8</text>
+<text x="320.0" y="334" class="t t-xs t-mono" text-anchor="middle">8</text>
+<text x="360.0" y="334" class="t t-xs t-mono" text-anchor="middle">8</text>
+<text x="400.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="440.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="480.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="520.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="560.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="600.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="640.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="680.0" y="334" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="720.0" y="334" class="t t-xs t-mono" text-anchor="middle">32</text>
+<text x="20" y="364" class="t t-xs t-b t-m" text-anchor="start">COPIAS POR ELEMENTO AL LLEGAR A n (MEDIDAS EN LA PRÁCTICA)</text>
+<rect x="20" y="376" width="260" height="78" rx="10" class="c-enl"/>
+<text x="34" y="400" class="t t-s t-b" text-anchor="start">duplicar (× 2)</text>
+<text x="34" y="422" class="t t-s" text-anchor="start">entre 1 y 2, siempre &lt; 2</text>
+<text x="34" y="442" class="t t-s t-b" text-anchor="start">Θ(1) amortizado</text>
+<rect x="300" y="376" width="260" height="78" rx="10" class="c-enl"/>
+<text x="314" y="400" class="t t-s t-b" text-anchor="start">× 1,5 (Java, MSVC)</text>
+<text x="314" y="422" class="t t-s" text-anchor="start">entre 2 y 3, siempre &lt; 3</text>
+<text x="314" y="442" class="t t-s t-b" text-anchor="start">Θ(1) amortizado</text>
+<rect x="580" y="376" width="260" height="78" rx="10" class="c-apl"/>
+<text x="594" y="400" class="t t-s t-b" text-anchor="start">sumar 100 casillas</text>
+<text x="594" y="422" class="t t-s" text-anchor="start">n / 200: 5.000 con n = 10⁶</text>
+<text x="594" y="442" class="t t-s t-b" text-anchor="start">Θ(n) por inserción</text>
+</svg></div><figcaption><b>El costo de cada inserción en un arreglo que se duplica.</b> Cada barra es una de las 17 primeras inserciones, empezando con capacidad 1. La parte azul es escribir el elemento; la naranja, copiar todo al bloque nuevo. Las inserciones 2, 3, 5, 9 y 17 encuentran el arreglo lleno y forman picos de 2, 3, 5, 9 y 17; las demás cuestan 1. La línea morada es el costo promedio acumulado: se queda por debajo de 3, la cota del teorema. Debajo de las barras, la capacidad después de cada inserción. Abajo, las copias por elemento con tres reglas de crecimiento, medidas en la práctica: multiplicar por 2 o por 1,5 da una constante; sumar 100 casillas, un número que crece con <span class="math">n</span>.</figcaption></figure><div class="prose"><p>El factor 2 no es obligatorio. Con un factor <span class="math">c &gt; 1</span>, las copias suman menos de <span class="math">n \cdot c/(c - 1)</span>: 2 por elemento con <span class="math">c = 2</span>, 3 con <span class="math">c = 1{,}5</span>. En cambio, crecer <b>sumando</b> <span class="math">k</span> casillas copia <span class="math">k + 2k + 3k + \dots</span>, del orden de <span class="math">n^2/(2k)</span> elementos: <span class="math">\Theta(n)</span> por inserción. <code>ArrayList</code> de Java y el <code>std::vector</code> de Microsoft crecen un 50 %; el de GCC duplica; la <code>list</code> de CPython reserva alrededor de un 12,5 % de más (capacidades 4, 8, 16, 24, 32, 40, 52, 64…). Un factor grande copia menos; uno chico desperdicia menos memoria. Al borrar, el arreglo se achica a la mitad solo cuando el uso baja de un cuarto, por la misma razón que la tabla hash del capítulo 5: con un solo umbral, insertar y borrar en el borde haría redimensionar cada vez.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira crecer una lista de Python y cuenta las copias</h3></div><p>Vas a ver cuándo la <code>list</code> de Python pide un bloque más grande, a contar las copias de tres reglas de crecimiento y a medir qué pasa al insertar siempre al principio. Usa la biblioteca estándar y <code>catalogo.py</code> del capítulo 1. Entra a la carpeta del curso y activa el entorno (si no la tienes, créala como en el capítulo 1):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>arreglo.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El arreglo dinámico por dentro: cuándo crece una lista de Python y cuánto cuesta crecer."""</span>
+<span class="ln">import sys</span>
+<span class="ln">import timeit</span>
+<span class="ln"></span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln"># 1. Una lista de Python guarda referencias de 8 bytes; getsizeof deja ver su capacidad.</span>
+<span class="ln">skus, antes = [], 0</span>
+<span class="ln">for sku, *_ in catalogo():</span>
+<span class="ln">    skus.append(sku)</span>
+<span class="ln">    capacidad = (sys.getsizeof(skus) - sys.getsizeof([])) // 8</span>
+<span class="ln">    if capacidad != antes:</span>
+<span class="ln">        print(f"Al agregar el elemento {len(skus):3d}: capacidad {antes:3d} -&gt; {capacidad:3d}")</span>
+<span class="ln">        antes = capacidad</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 2. Un arreglo dinámico hecho a mano que cuenta cuántos elementos copia al crecer.</span>
+<span class="ln">def copias(n, crecer):</span>
+<span class="ln">    capacidad, tam, copiados = 1, 0, 0</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        if tam == capacidad:</span>
+<span class="ln">            copiados += tam                 # pedir un bloque nuevo y copiar todo</span>
+<span class="ln">            capacidad = crecer(capacidad)</span>
+<span class="ln">        tam += 1</span>
+<span class="ln">    return copiados</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("\n        n   copias por elemento: duplicar   x1,5   sumar 100")</span>
+<span class="ln">for n in (1_000, 10_000, 100_000, 1_000_000):</span>
+<span class="ln">    print(f"{n:&gt;9_}".replace("_", ".") +</span>
+<span class="ln">          f"   {copias(n, lambda c: 2 * c) / n:23.2f}"</span>
+<span class="ln">          f"   {copias(n, lambda c: c + max(1, c // 2)) / n:5.2f}"</span>
+<span class="ln">          f"   {copias(n, lambda c: c + 100) / n:9.1f}")</span>
+<span class="ln"></span>
+<span class="ln"># 3. Agregar al final frente a insertar al principio.</span>
+<span class="ln">print("\n      n   append al final   insert(0) al principio")</span>
+<span class="ln">for n in (20_000, 40_000, 80_000):</span>
+<span class="ln">    t_fin = timeit.timeit("a = []\nfor i in range(n): a.append(i)", globals={"n": n}, number=3) / 3</span>
+<span class="ln">    t_ini = timeit.timeit("a = []\nfor i in range(n): a.insert(0, i)", globals={"n": n}, number=3) / 3</span>
+<span class="ln">    print(f"{n:&gt;7_}".replace("_", ".") + f"   {t_fin * 1000:11.1f} ms   {t_ini * 1000:16.1f} ms")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 40 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python arreglo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 arreglo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con Python 3.12 en 64 bits, la capacidad pasa por 4, 8, 16, 24, 32, 40, 52, 64, 76… hasta 200, un 12,5 % más cada vez (otras versiones pueden variar). Duplicar da entre 1 y 2 copias por elemento y multiplicar por 1,5, entre 2 y 3, como predice <span class="math">c/(c-1)</span>; sumar 100 da 4,5, 49,5, 499,5 y 4.999,5: crece con <span class="math">n</span>. En los tiempos, <code>append</code> se duplica al duplicar <span class="math">n</span> y <code>insert(0, …)</code> se multiplica por unos 4 (en la máquina donde se probó, de 127 a 544 y a 2.103 ms): cada inserción mueve todo, y el total es <span class="math">\Theta(n^2)</span>.</p></div></section>
+<section><h2>Listas enlazadas simples y dobles, y el nodo centinela</h2><div class="prose"><p>La otra manera de guardar una secuencia renuncia a la contigüidad, como una búsqueda del tesoro donde cada pista dice dónde está la siguiente. En una <b>lista enlazada</b> (<i>linked list</i>), cada elemento vive en un <b>nodo</b> (<i>node</i>) con el dato y un puntero al nodo siguiente. La lista se conoce por su primer nodo, la <b>cabeza</b> (<i>head</i>), y el último apunta a <code>None</code>. Allen Newell, Cliff Shaw y Herbert Simon la idearon en 1955 y 1956 para su lenguaje IPL, y Lisp (1958) construyó sobre ella todo un lenguaje.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class Nodo:</span>
+<span class="ln">    def __init__(self, dato, sig=None):</span>
+<span class="ln">        self.dato, self.sig = dato, sig</span>
+<span class="ln"></span>
+<span class="ln">def insertar_inicio(lista, x):           # Θ(1)</span>
+<span class="ln">    lista.cabeza = Nodo(x, lista.cabeza)</span>
+<span class="ln"></span>
+<span class="ln">def insertar_despues(p, x):              # Θ(1): p es un nodo que ya tienes</span>
+<span class="ln">    p.sig = Nodo(x, p.sig)</span>
+<span class="ln"></span>
+<span class="ln">def obtener(lista, i):                   # Θ(i): hay que dar i saltos</span>
+<span class="ln">    p = lista.cabeza</span>
+<span class="ln">    for _ in range(i):</span>
+<span class="ln">        p = p.sig</span>
+<span class="ln">    return p.dato</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el arreglo al revés. Insertar al principio, o después de un nodo que ya se tiene en la mano, cambia dos punteros sin mover datos: <span class="math">\Theta(1)</span>. Pero llegar a la posición <span class="math">i</span> cuesta <span class="math">i</span> saltos. Con un puntero a la <b>cola</b> (<i>tail</i>), el último nodo, agregar al final es <span class="math">\Theta(1)</span>; borrar el último, no, porque hay que modificar al penúltimo, y en una lista simple solo se llega a él recorriendo.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arreglo o lista: inserta al principio, al final y en medio, y compara cuántos elementos se mueven y cuántos punteros cambian</h3></div><p class="hint">El arreglo y la lista empiezan con los mismos 8 SKU, y el arreglo está lleno. Elige insertar o borrar, al principio, en medio o al final, y pulsa «Hacer 1 vez»: en naranja, lo que se movió o se recorrió; en azul, lo nuevo y los punteros que cambiaron. La tabla acumula los costos. Inserta 10 veces al principio y después 10 veces al final, y compara las dos columnas. ¿Qué operación es cara para el arreglo y barata para la lista? ¿Y al revés? Borra el último varias veces: ¿por qué la lista simple tiene que recorrer?</p><style>
+[id="04-lab-1"] .a4l1-sel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;font:500 .86rem var(--f-display)}
+[id="04-lab-1"] .a4l1-sel select{width:auto}
+[id="04-lab-1"] .a4l1-panel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--paper)}
+[id="04-lab-1"] .a4l1-tit{font:700 .8rem var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+[id="04-lab-1"] .a4l1-arr{display:flex;flex-wrap:wrap;gap:3px}
+[id="04-lab-1"] .a4l1-c{min-width:36px;padding:5px 2px;text-align:center;border-radius:5px;border:1.5px solid var(--line);background:var(--card);font:600 .76rem var(--f-mono)}
+[id="04-lab-1"] .a4l1-c.vac{border-style:dashed;color:var(--muted);background:transparent}
+[id="04-lab-1"] .a4l1-c.mov{background:var(--warm-soft);border-color:var(--warm)}
+[id="04-lab-1"] .a4l1-c.nue{background:var(--accent-soft);border-color:var(--accent)}
+[id="04-lab-1"] .a4l1-lis{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center}
+[id="04-lab-1"] .a4l1-n{display:inline-flex;align-items:center}
+[id="04-lab-1"] .a4l1-n b{min-width:34px;padding:5px 3px;text-align:center;border-radius:5px;border:1.5px solid var(--c-tra);background:var(--card);font:600 .76rem var(--f-mono)}
+[id="04-lab-1"] .a4l1-n.rec b{background:var(--warm-soft);border-color:var(--warm)}
+[id="04-lab-1"] .a4l1-n.nue b{background:var(--accent-soft);border-color:var(--accent)}
+[id="04-lab-1"] .a4l1-n i{font-style:normal;color:var(--muted);padding:0 3px;font:700 .8rem var(--f-mono)}
+[id="04-lab-1"] .a4l1-n i.cam{color:var(--accent);text-decoration:underline}
+[id="04-lab-1"] .a4l1-ptr{font:700 .72rem var(--f-mono);color:var(--muted);margin:0 6px 0 0}
+[id="04-lab-1"] .a4l1-ptr.cam{color:var(--accent)}
+[id="04-lab-1"] .a4l1-tbl{width:100%;border-collapse:collapse;font:500 .84rem var(--f-display);margin:6px 0}
+[id="04-lab-1"] .a4l1-tbl th,[id="04-lab-1"] .a4l1-tbl td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+[id="04-lab-1"] .a4l1-tbl th:first-child,[id="04-lab-1"] .a4l1-tbl td:first-child{text-align:left}
+[id="04-lab-1"] .a4l1-tbl td b{font-family:var(--f-mono)}
+</style>
+<div class="a4l1-sel">
+  <label>Operación <select id="a4l1-op"><option value="ins">insertar</option><option value="bor">borrar</option></select></label>
+  <label>Dónde <select id="a4l1-pos"><option value="ini" selected>al principio</option><option value="med">en medio</option><option value="fin">al final</option></select></label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="a4l1-una">Hacer 1 vez</button><button type="button" id="a4l1-diez">Hacer 10 veces</button><button type="button" id="a4l1-rei">Reiniciar</button>
+</div>
+<div class="a4l1-panel"><div class="a4l1-tit" id="a4l1-tarr">Arreglo dinámico</div><div class="a4l1-arr" id="a4l1-arr" aria-hidden="true"></div></div>
+<div class="a4l1-panel"><div class="a4l1-tit">Lista enlazada simple, con cabeza y cola</div><div class="a4l1-lis" id="a4l1-lis" aria-hidden="true"></div></div>
+<table class="a4l1-tbl" aria-live="polite">
+  <thead><tr><th></th><th>Última operación</th><th>Acumulado</th></tr></thead>
+  <tbody>
+    <tr><td>Arreglo: elementos movidos</td><td><b id="a4l1-m1">0</b></td><td><b id="a4l1-m2">0</b></td></tr>
+    <tr><td>Arreglo: copiados al crecer</td><td><b id="a4l1-c1">0</b></td><td><b id="a4l1-c2">0</b></td></tr>
+    <tr><td>Lista: saltos para llegar</td><td><b id="a4l1-s1">0</b></td><td><b id="a4l1-s2">0</b></td></tr>
+    <tr><td>Lista: punteros cambiados</td><td><b id="a4l1-p1">0</b></td><td><b id="a4l1-p2">0</b></td></tr>
+  </tbody>
+</table>
+<div class="readout texto" id="a4l1-out" aria-live="polite"></div></div><div class="prose"><h3>La lista doble</h3><p>Una <b>lista doblemente enlazada</b> (<i>doubly linked list</i>) agrega a cada nodo un puntero <code>ant</code> al anterior. Cuesta un puntero más por nodo, pero ahora un nodo que se tiene en la mano se puede borrar en <span class="math">\Theta(1)</span>, sin buscar a su predecesor:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">n.ant.sig = n.sig</span>
+<span class="ln">n.sig.ant = n.ant</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Solo que esas dos líneas fallan en los bordes. Si <code>n</code> es el primero, <code>n.ant</code> es <code>None</code> y hay que mover la cabeza; si es el último, la cola; si es el único, las dos. Insertar en una lista vacía también es un borde. Cada borde es un <code>if</code>, y cada <code>if</code>, un lugar donde equivocarse.</p><h3>El nodo centinela</h3><p>El truco que elimina los bordes es un nodo falso. Un <b>centinela</b> (<i>sentinel</i>, o <i>dummy node</i>) es un nodo sin dato que nunca se borra. En la <b>lista doble circular con centinela</b>, <code>c.sig</code> es el primer nodo y <code>c.ant</code>, el último; con la lista vacía, los dos apuntan a la propia <code>c</code>. Todo nodo de datos tiene siempre anterior y siguiente, aunque sea el centinela, y las operaciones no preguntan nada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def insertar_despues(p, x):    # insertar al inicio: p = c; al final: p = c.ant</span>
+<span class="ln">    n = Nodo(x)</span>
+<span class="ln">    n.ant, n.sig = p, p.sig</span>
+<span class="ln">    p.sig.ant = n</span>
+<span class="ln">    p.sig = n</span>
+<span class="ln"></span>
+<span class="ln">def borrar(n):                 # n es un nodo de datos, nunca c</span>
+<span class="ln">    n.ant.sig = n.sig</span>
+<span class="ln">    n.sig.ant = n.ant</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La corrección descansa en un invariante, como los del capítulo 1, pero de una estructura de datos en lugar de un ciclo.</p></div><div class="enunciado enunciado-teorema" id="c4-centinela"><p class="enunciado-t"><b>Teorema 4.2</b> <span class="nombre">(el invariante de la lista con centinela)</span></p><p>Llama <span class="math">I</span> a la propiedad «para todo nodo <span class="math">x</span> de la estructura, incluido <span class="math">c</span>, vale <code>x.sig.ant</code> <span class="math">= x</span> y <code>x.ant.sig</code> <span class="math">= x</span>». Si <span class="math">I</span> vale antes de <code>insertar_despues(p, x)</code> o de <code>borrar(n)</code>, vale después.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-centinela">Teorema 4.2</a></summary><p>En <code>insertar_despues</code>, sea <span class="math">q</span> el valor de <code>p.sig</code> antes de la operación; por <span class="math">I</span>, <code>q.ant</code> <span class="math">= p</span>. Al terminar: <code>n.ant</code> <span class="math">= p</span> y <code>p.sig</code> <span class="math">= n</span>, así que <code>n.ant.sig</code> <span class="math">= n</span>; <code>n.sig</code> <span class="math">= q</span> y <code>q.ant</code> <span class="math">= n</span>, así que <code>n.sig.ant</code> <span class="math">= n</span>. Para <span class="math">p</span>: <code>p.sig.ant</code> <span class="math">=</span> <code>n.ant</code> <span class="math">= p</span>, y <code>p.ant</code> no cambió. Para <span class="math">q</span>: <code>q.ant.sig</code> <span class="math">=</span> <code>n.sig</code> <span class="math">= q</span>, y <code>q.sig</code> no cambió. Ningún otro nodo cambió. Si <span class="math">p = q</span> (la lista estaba vacía y <span class="math">p = c</span>), los dos argumentos valen a la vez, porque <code>p.sig</code> y <code>p.ant</code> pasan a ser <span class="math">n</span>.</p><p>En <code>borrar(n)</code>, sean <span class="math">a</span> = <code>n.ant</code> y <span class="math">s</span> = <code>n.sig</code>. Después, <code>a.sig</code> <span class="math">= s</span> y <code>s.ant</code> <span class="math">= a</span>, así que <span class="math">a</span> y <span class="math">s</span> siguen cumpliendo <span class="math">I</span> entre ellos, y <span class="math">n</span> ya no es parte de la estructura. Si <span class="math">a = s</span>, se trata de <span class="math">c</span> con un solo nodo de datos, y queda <code>c.sig</code> <span class="math">=</span> <code>c.ant</code> <span class="math">= c</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 446" style="min-width:680px" role="img" aria-label="Tres listas enlazadas: una simple en la que se inserta 51 después del 40 cambiando dos punteros en orden; una doble, donde cada nodo apunta al anterior y al siguiente; y una doble circular con un nodo centinela c que cierra el círculo, también cuando la lista está vacía">
+<defs><marker id="a04d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d4-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d4-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LISTA SIMPLE: INSERTAR 51 DESPUÉS DEL NODO p (EL 40)</text>
+<text x="20" y="62" class="t t-xs t-m" text-anchor="start">cabeza</text>
+<path d="M66 58L86 58" class="ln" marker-end="url(#a04d4-g)"/>
+<rect x="90" y="43" width="44" height="30" rx="5" class="c-enl"/>
+<text x="112.0" y="63" class="t t-s t-mono" text-anchor="middle">17</text>
+<rect x="200" y="43" width="44" height="30" rx="5" class="c-enl"/>
+<text x="222.0" y="63" class="t t-s t-mono" text-anchor="middle">40</text>
+<rect x="420" y="43" width="44" height="30" rx="5" class="c-enl"/>
+<text x="442.0" y="63" class="t t-s t-mono" text-anchor="middle">61</text>
+<rect x="530" y="43" width="44" height="30" rx="5" class="c-enl"/>
+<text x="552.0" y="63" class="t t-s t-mono" text-anchor="middle">72</text>
+<text x="222" y="36" class="t t-s t-b k-red" text-anchor="middle">p</text>
+<path d="M134 58L198 58" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M244 58L418 58" class="ln ln-d" style="opacity:.6"/>
+<text x="330" y="52" class="t t-xs t-m" text-anchor="middle">antes</text>
+<path d="M464 58L528 58" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M574 58L600 58" class="ln" marker-end="url(#a04d4-g)"/>
+<text x="604" y="62" class="t t-xs t-m t-mono" text-anchor="start">None</text>
+<rect x="308" y="100" width="44" height="30" rx="5" class="c-red"/>
+<text x="330.0" y="120" class="t t-s t-mono" text-anchor="middle">51</text>
+<path d="M244 66Q280 100 306 112" class="ln s-red" marker-end="url(#a04d4-a)"/>
+<text x="250" y="108" class="t t-s t-b k-red" text-anchor="start">②</text>
+<path d="M352 112Q392 100 420 68" class="ln s-red" marker-end="url(#a04d4-a)"/>
+<text x="396" y="108" class="t t-s t-b k-red" text-anchor="start">①</text>
+<text x="650" y="52" class="t t-s t-mono" text-anchor="start">① nuevo.sig = p.sig</text>
+<text x="650" y="72" class="t t-s t-mono" text-anchor="start">② p.sig = nuevo</text>
+<text x="650" y="96" class="t t-s" text-anchor="start">Dos punteros, Θ(1).</text>
+<text x="650" y="114" class="t t-s t-m" text-anchor="start">En este orden: al revés,</text>
+<text x="650" y="130" class="t t-s t-m" text-anchor="start">se pierde el resto.</text>
+<text x="20" y="168" class="t t-xs t-b t-m" text-anchor="start">LISTA DOBLE: CADA NODO SABE QUIÉN VA ANTES Y QUIÉN DESPUÉS</text>
+<text x="20" y="206" class="t t-xs t-m" text-anchor="start">cabeza</text>
+<path d="M66 202L86 202" class="ln" marker-end="url(#a04d4-g)"/>
+<rect x="90" y="187" width="44" height="30" rx="5" class="c-enl"/>
+<text x="112.0" y="207" class="t t-s t-mono" text-anchor="middle">17</text>
+<path d="M134 196L218 196" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M218 210L136 210" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="220" y="187" width="44" height="30" rx="5" class="c-enl"/>
+<text x="242.0" y="207" class="t t-s t-mono" text-anchor="middle">40</text>
+<path d="M264 196L348 196" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M348 210L266 210" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="350" y="187" width="44" height="30" rx="5" class="c-enl"/>
+<text x="372.0" y="207" class="t t-s t-mono" text-anchor="middle">61</text>
+<path d="M394 196L478 196" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M478 210L396 210" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="480" y="187" width="44" height="30" rx="5" class="c-enl"/>
+<text x="502.0" y="207" class="t t-s t-mono" text-anchor="middle">72</text>
+<path d="M546 202L526 202" class="ln" marker-end="url(#a04d4-g)"/>
+<text x="550" y="206" class="t t-xs t-m" text-anchor="start">cola</text>
+<text x="650" y="196" class="t t-s" text-anchor="start">Borrar un nodo que ya tienes:</text>
+<text x="650" y="214" class="t t-s t-mono" text-anchor="start">n.ant.sig = n.sig</text>
+<text x="650" y="232" class="t t-s t-mono" text-anchor="start">n.sig.ant = n.ant</text>
+<text x="90" y="244" class="t t-s k-warm" text-anchor="start">pero el primero no tiene anterior y el último no tiene siguiente: casos especiales</text>
+<text x="20" y="290" class="t t-xs t-b t-m" text-anchor="start">LISTA DOBLE CIRCULAR CON CENTINELA: UN NODO c SIN DATO CIERRA EL CÍRCULO</text>
+<rect x="40" y="312" width="44" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="62" y="332" class="t t-s t-b t-m" text-anchor="middle">c</text>
+<path d="M84 321L168 321" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M168 335L86 335" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="170" y="312" width="44" height="30" rx="5" class="c-enl"/>
+<text x="192.0" y="332" class="t t-s t-mono" text-anchor="middle">17</text>
+<path d="M214 321L298 321" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M298 335L216 335" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="300" y="312" width="44" height="30" rx="5" class="c-enl"/>
+<text x="322.0" y="332" class="t t-s t-mono" text-anchor="middle">40</text>
+<path d="M344 321L428 321" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M428 335L346 335" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="430" y="312" width="44" height="30" rx="5" class="c-enl"/>
+<text x="452.0" y="332" class="t t-s t-mono" text-anchor="middle">61</text>
+<path d="M474 321L558 321" class="ln" marker-end="url(#a04d4-v)"/>
+<path d="M558 335L476 335" class="ln" marker-end="url(#a04d4-v)"/>
+<rect x="560" y="312" width="44" height="30" rx="5" class="c-enl"/>
+<text x="582.0" y="332" class="t t-s t-mono" text-anchor="middle">72</text>
+<path d="M604 327Q640 327 640 360Q640 384 340 384Q62 384 62 344" class="ln s-tra" marker-end="url(#a04d4-t)"/>
+<text x="340" y="378" class="t t-xs k-tra" text-anchor="middle">el último apunta a c, y c.ant es el último</text>
+<text x="690" y="318" class="t t-s t-b" text-anchor="start">Vacía:</text>
+<rect x="700" y="330" width="44" height="30" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+<text x="722" y="350" class="t t-s t-b t-m" text-anchor="middle">c</text>
+<path d="M744 338Q790 330 776 360Q764 384 724 362" class="ln s-tra" marker-end="url(#a04d4-t)"/>
+<text x="690" y="398" class="t t-s t-mono" text-anchor="start">c.sig = c.ant = c</text>
+<text x="20" y="430" class="t t-s" text-anchor="start">Con el centinela, todo nodo de datos tiene anterior y siguiente, aunque sea c: insertar y borrar no preguntan nada.</text>
+</svg></div><figcaption><b>Tres listas enlazadas.</b> Arriba, una lista simple: insertar 51 después del nodo <code>p</code> (el 40) cambia dos punteros, y el orden importa: primero el nodo nuevo apunta al 61 (①), después <code>p</code> apunta al nuevo (②). Al revés, el 61 y todo lo que sigue quedarían perdidos. En el medio, una lista doble: cada nodo apunta al anterior y al siguiente, y borrar un nodo conocido son dos asignaciones, salvo en los bordes, marcados en naranja. Abajo, la lista doble circular con centinela: el nodo <code>c</code>, sin dato, cierra el círculo, y con la lista vacía apunta a sí mismo. Los bordes desaparecen.</figcaption></figure><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Lista enlazada: inserta y borra nodos, con y sin centinela, y mira los casos especiales que desaparecen</h3></div><p class="hint">Empieza «Sin centinela»: inserta y borra en los dos extremos, después pulsa «Vaciar» e inserta un nodo, y borra hasta dejar uno solo. En el código, las líneas azules son las que se ejecutaron y las naranjas, los casos especiales. Pasa a «Con centinela» y repite lo mismo: mira el contador de preguntas y de casos especiales de cada versión. ¿Qué hace el centinela cuando la lista está vacía?</p><style>
+[id="04-lab-2"] .a4l2-lis{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;min-height:44px;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+[id="04-lab-2"] .a4l2-n{display:inline-flex;align-items:center}
+[id="04-lab-2"] .a4l2-n b{min-width:38px;padding:6px 4px;text-align:center;border-radius:6px;border:1.5px solid var(--c-tra);background:var(--card);font:600 .78rem var(--f-mono)}
+[id="04-lab-2"] .a4l2-n.cen b{border-style:dashed;border-color:var(--muted);color:var(--muted);background:transparent}
+[id="04-lab-2"] .a4l2-n.nue b{background:var(--accent-soft);border-color:var(--accent)}
+[id="04-lab-2"] .a4l2-n i{font-style:normal;color:var(--muted);padding:0 4px;font:700 .8rem var(--f-mono)}
+[id="04-lab-2"] .a4l2-n i.cam{color:var(--accent)}
+[id="04-lab-2"] .a4l2-ptr{font:700 .72rem var(--f-mono);color:var(--muted);margin:0 6px}
+[id="04-lab-2"] .a4l2-ptr.cam{color:var(--accent)}
+[id="04-lab-2"] .a4l2-cod{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:500 .76rem/1.5 var(--f-mono);overflow-x:auto;white-space:pre}
+[id="04-lab-2"] .a4l2-cod span{display:block;padding:0 4px;border-radius:4px}
+[id="04-lab-2"] .a4l2-cod span.eje{background:var(--accent-soft)}
+[id="04-lab-2"] .a4l2-cod span.esp{background:var(--warm-soft);box-shadow:inset 3px 0 0 var(--warm)}
+[id="04-lab-2"] .a4l2-cod span.pre{font-weight:700}
+</style>
+<div class="btns" role="group" aria-label="Versión de la lista">
+  <button type="button" id="a4l2-sin" aria-pressed="true">Sin centinela</button><button type="button" id="a4l2-con" aria-pressed="false">Con centinela</button>
+</div>
+<div class="btns" role="group" aria-label="Operaciones">
+  <button type="button" id="a4l2-ii">Insertar al principio</button><button type="button" id="a4l2-if">Insertar al final</button><button type="button" id="a4l2-bp">Borrar el primero</button><button type="button" id="a4l2-bu">Borrar el último</button><button type="button" id="a4l2-vac">Vaciar</button>
+</div>
+<div class="a4l2-lis" id="a4l2-lis" aria-hidden="true"></div>
+<div class="a4l2-cod" id="a4l2-cod" aria-hidden="true"></div>
+<div class="readout texto" id="a4l2-out" aria-live="polite"></div></div><div class="prose"><p>Las listas con centinela son de todos los días. El núcleo (<i>kernel</i>) de Linux enlaza procesos y dispositivos con <code>list_head</code>, una lista doble circular cuya cabeza hace de centinela. La versión en Python puro de <code>collections.OrderedDict</code> lo dice en un comentario: el centinela nunca se borra, «lo que simplifica el algoritmo». Y <code>functools.lru_cache</code> combina una tabla hash del capítulo 5, que encuentra el nodo de cada llave, con una lista doble que lo mueve al frente al usarlo y saca el del fondo cuando la caché se llena.</p><p>Aun así, la lista pierde contra el arreglo más seguido de lo que dice su tabla: cada nodo es un objeto aparte, con decenas de bytes de más, y recorrerla salta por la memoria. Bjarne Stroustrup, el creador de C++, mostró en 2012 que insertar y borrar en posiciones al azar era más rápido con <code>std::vector</code> que con <code>std::list</code> aun con cientos de miles de elementos, porque las dos tienen que <b>buscar</b> la posición primero. La lista gana cuando ya se tiene el nodo en la mano, como en el <code>lru_cache</code>.</p></div></section>
+<section><h2>Pilas: deshacer, paréntesis balanceados y evaluar expresiones</h2><div class="prose"><p>En una pila de platos se pone el plato arriba y se saca el de arriba. Una <b>pila</b> (<i>stack</i>) es el tipo abstracto donde <b>el último en entrar es el primero en salir</b> (<i>last in, first out</i>, LIFO): <b>apilar</b> (<i>push</i>) pone un elemento arriba, <b>desapilar</b> (<i>pop</i>) saca el de arriba y <b>tope</b> (<i>top</i>) lo mira sin sacarlo. Con un arreglo dinámico que opera al final (en Python, <code>append</code> y <code>pop</code>) o con una lista enlazada que opera en la cabeza, todo cuesta <span class="math">\Theta(1)</span>, amortizado en el primer caso.</p><p>El ejemplo más visible es <b>deshacer</b> (<i>undo</i>). En el editor de fichas de la tienda, cada cambio se apila, y Ctrl+Z desapila el último y lo revierte. Lo deshecho pasa a una segunda pila, la de <b>rehacer</b> (<i>redo</i>), que se vacía con cada cambio nuevo. La <b>pila de llamadas</b> (<i>call stack</i>) del capítulo 2, donde cada llamada apila su marco, es la pila más usada del mundo: cada hilo (<i>thread</i>) de ejecución de cada programa tiene la suya.</p><h3>Paréntesis balanceados</h3><p>Una expresión como <code>(13,90 + 2 × [79,90 − {5}])</code> está <b>balanceada</b> si cada signo que abre tiene quien lo cierre, del mismo tipo y en orden. Formalmente, ignorando los demás caracteres, son balanceadas la cadena vacía, <code>(B)</code>, <code>[B]</code> y <code>{B}</code> si <span class="math">B</span> lo es, y la concatenación <span class="math">B_1B_2</span> de dos balanceadas. Contar no basta: <code>)(</code> tiene uno de cada uno y no está balanceada, y <code>( [ ) ]</code> tampoco, porque se cruzan.</p><p>La pila lo decide en una pasada: cada signo que abre se apila, y cada uno que cierra desapila el de arriba y comprueba que sea su pareja. Falla si la pila está vacía al cerrar, si la pareja no coincide o si al final quedan signos abiertos.</p></div><div class="enunciado enunciado-teorema" id="c4-parentesis"><p class="enunciado-t"><b>Teorema 4.3</b> <span class="nombre">(corrección del verificador de paréntesis)</span></p><p>El verificador acepta una cadena si y solo si la cadena está balanceada. Hace <span class="math">\Theta(n)</span> operaciones de pila para una cadena de largo <span class="math">n</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-parentesis">Teorema 4.3</a></summary><p><b>Si está balanceada, la acepta.</b> Se prueba algo más fuerte, por inducción sobre la definición: si <span class="math">B</span> está balanceada y el verificador la lee empezando con cualquier pila <span class="math">S</span>, termina con la pila <span class="math">S</span>, sin fallar y sin tocar nada de <span class="math">S</span>. Para la cadena vacía es inmediato. Para <code>(B)</code>: el <code>(</code> se apila sobre <span class="math">S</span>; por hipótesis, <span class="math">B</span> deja la pila en <span class="math">S</span> más <code>(</code>; el <code>)</code> encuentra arriba su pareja y la desapila. Igual con <code>[B]</code> y <code>{B}</code>. Para <span class="math">B_1B_2</span>: <span class="math">B_1</span> deja <span class="math">S</span> y <span class="math">B_2</span> empieza con <span class="math">S</span>. Con <span class="math">S</span> vacía, la cadena termina con la pila vacía y se acepta.</p><p><b>Si la acepta, está balanceada.</b> Por inducción en el largo. La cadena vacía está balanceada. Si <span class="math">w</span> no es vacía y se acepta, su primer signo abre (si cerrara, fallaría con la pila vacía). Sea <span class="math">j</span> el primer momento en que la pila vuelve a quedar vacía, que existe porque al final está vacía. Hasta ahí, el primer signo nunca salió de la pila, así que el signo de la posición <span class="math">j</span> es su pareja y <span class="math">w = (u)v</span> (o con corchetes o llaves). Al leer <span class="math">u</span>, la pila nunca bajó del primer signo, así que el verificador acepta <span class="math">u</span> por sí sola; también acepta <span class="math">v</span>, que empieza y termina con la pila vacía. Las dos son más cortas que <span class="math">w</span>: por hipótesis están balanceadas, y entonces <span class="math">w</span> también.</p><p>Cada carácter provoca a lo sumo una operación de pila de costo <span class="math">\Theta(1)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="lab" id="04-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Pila de paréntesis: escribe una expresión y mira la pila decidir si está balanceada</h3></div><p class="hint">Avanza paso a paso con la expresión del ejemplo: cada signo que abre sube a la pila y cada uno que cierra se encuentra con el de arriba. Después elige los ejemplos que fallan, «Sobra un cierre», «Falta un cierre» y «Se cruzan», y mira en qué paso se decide. Escribe tus propias expresiones: ¿cuánto llega a medir la pila con <code>((([[[{{{}}}]]])))</code>?</p><style>
+[id="04-lab-3"] .a4l3-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 14px;margin-bottom:8px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-3"] .a4l3-sel label{display:grid;gap:4px}
+[id="04-lab-3"] .a4l3-sel input{font:500 .92rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+[id="04-lab-3"] .a4l3-zona{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:end;margin:8px 0}
+[id="04-lab-3"] .a4l3-txt{display:flex;flex-wrap:wrap;gap:3px;align-self:start}
+[id="04-lab-3"] .a4l3-ch{display:grid;justify-items:center;min-width:22px}
+[id="04-lab-3"] .a4l3-ch b{display:block;width:100%;text-align:center;padding:5px 2px;border-radius:5px;border:1.5px solid var(--line);background:var(--card);font:600 .86rem var(--f-mono);white-space:pre}
+[id="04-lab-3"] .a4l3-ch.otro b{color:var(--muted);border-color:transparent;background:transparent}
+[id="04-lab-3"] .a4l3-ch.hecho b{opacity:.55}
+[id="04-lab-3"] .a4l3-ch.act b{outline:3px solid var(--ink);outline-offset:-1px;opacity:1}
+[id="04-lab-3"] .a4l3-ch.ok b{background:var(--good-soft);border-color:var(--good)}
+[id="04-lab-3"] .a4l3-ch.mal b{background:var(--warm-soft);border-color:var(--warm)}
+[id="04-lab-3"] .a4l3-ch small{font:500 .62rem var(--f-mono);color:var(--muted)}
+[id="04-lab-3"] .a4l3-pila{display:flex;flex-direction:column-reverse;gap:3px;min-height:150px;padding:6px;border:2px solid var(--c-tra);border-top:none;border-radius:0 0 10px 10px;background:var(--paper)}
+[id="04-lab-3"] .a4l3-pila b{display:block;text-align:center;padding:4px 0;border-radius:5px;background:var(--c-tra-s);border:1.5px solid var(--c-tra);font:700 .86rem var(--f-mono)}
+[id="04-lab-3"] .a4l3-pila b.tope{outline:2px solid var(--accent);outline-offset:1px}
+[id="04-lab-3"] .a4l3-pila small{text-align:center;font:600 .66rem var(--f-display);color:var(--muted)}
+[id="04-lab-3"] .a4l3-ver{font:700 .95rem var(--f-display);margin:4px 0}
+[id="04-lab-3"] .a4l3-ver.si{color:var(--good)}
+[id="04-lab-3"] .a4l3-ver.no{color:var(--warm)}
+</style>
+<div class="a4l3-sel">
+  <label>Expresión (hasta 40 caracteres) <input id="a4l3-in" type="text" maxlength="40" spellcheck="false" autocomplete="off" value="(13,90 + 2 × [79,90 − {5}])"></label>
+  <label>Ejemplos <select id="a4l3-ej">
+    <option value="(13,90 + 2 × [79,90 − {5}])">Balanceada, con tres tipos de signo</option>
+    <option value="{[()()]}">Balanceada y anidada</option>
+    <option value="(()">Falta un cierre</option>
+    <option value="())">Sobra un cierre</option>
+    <option value="( [ ) ]">Se cruzan: cierra el tipo equivocado</option>
+    <option value=")(">Cuenta bien, orden mal</option>
+  </select></label>
+</div>
+<div class="btns" role="group" aria-label="Controles de la animación">
+  <button type="button" id="a4l3-ini">⏮ Inicio</button><button type="button" id="a4l3-atras">◀ Atrás</button><button type="button" class="primary" id="a4l3-paso">Paso ▶</button><button type="button" id="a4l3-play" aria-pressed="false">▶ Reproducir</button><button type="button" id="a4l3-fin">Fin ⏭</button>
+</div>
+<div class="a4l3-zona">
+  <div class="a4l3-txt" id="a4l3-txt" aria-hidden="true"></div>
+  <div><div class="a4l3-pila" id="a4l3-pila" aria-hidden="true"></div></div>
+</div>
+<div class="a4l3-ver" id="a4l3-ver" aria-live="polite"></div>
+<div class="readout texto" id="a4l3-out" aria-live="polite"></div></div><div class="prose"><p>Ningún <b>autómata finito</b> (<i>finite automaton</i>), una máquina de estados con memoria fija, reconoce los paréntesis balanceados de cualquier profundidad; con una pila, sí. Esa escalera, de los autómatas finitos a los <b>autómatas de pila</b> (<i>pushdown automata</i>), que agregan una pila, se sube en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>.</p><h3>Evaluar expresiones</h3><p>El total del pedido 59521, un reloj de 13,90 USD y dos parlantes de 79,90, es <code>13,90 + 2 × 79,90</code>, y para evaluarlo hay que saber que la multiplicación va primero. La <b>notación postfija</b> (<i>postfix notation</i>), o <b>polaca inversa</b> (<i>reverse Polish notation</i>, RPN), pone cada operador después de sus operandos: <code>13,90 2 79,90 × +</code>, sin paréntesis ni precedencias. El nombre viene de la notación prefija del lógico polaco Jan Łukasiewicz (1924).</p><p>Se evalúa con una pila: cada número se apila; cada operador desapila dos, opera y apila el resultado. Friedrich Bauer y Klaus Samelson propusieron en 1955 usar así una pila para traducir fórmulas, y la calculadora HP-35 (1972) se manejaba en notación polaca inversa.</p></div><figure class="fig fig-flujo" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 410" style="min-width:680px" role="img" aria-label="Una pila evalúa el total del pedido 59521: la expresión 13,90 más 2 por 79,90 pasa a notación postfija con la playa de maniobras, y después cinco pasos apilan los números y, en cada operador, sacan dos, operan y apilan el resultado, hasta que queda 173,70">
+<defs><marker id="a04d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d5-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d5-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL TOTAL DEL PEDIDO 59521: UN RELOJ DE 13,90 Y DOS PARLANTES DE 79,90</text>
+<rect x="20" y="38" width="250" height="40" rx="8" class="caja"/>
+<text x="145" y="63" class="t t-b t-mono" text-anchor="middle">13,90 + 2 × 79,90</text>
+<text x="145" y="94" class="t t-xs t-m" text-anchor="middle">infija: como se escribe</text>
+<path d="M274 58L384 58" class="ln" marker-end="url(#a04d5-g)"/>
+<text x="329" y="50" class="t t-xs t-m" text-anchor="middle">playa de</text>
+<text x="329" y="76" class="t t-xs t-m" text-anchor="middle">maniobras</text>
+<rect x="390" y="38" width="260" height="40" rx="8" class="c-tra"/>
+<text x="520" y="63" class="t t-b t-mono" text-anchor="middle">13,90  2  79,90  ×  +</text>
+<text x="520" y="94" class="t t-xs t-m" text-anchor="middle">postfija: los operadores al final</text>
+<text x="680" y="54" class="t t-s" text-anchor="start">× va antes que +</text>
+<text x="680" y="72" class="t t-s t-m" text-anchor="start">porque tiene mayor</text>
+<text x="680" y="90" class="t t-s t-m" text-anchor="start">precedencia</text>
+<text x="96" y="128" class="t t-s t-b" text-anchor="middle">① lee 13,90</text>
+<text x="96" y="146" class="t t-xs t-m" text-anchor="middle">apilar</text>
+<path d="M44 162L44 330L148 330L148 162" class="ln s-tra" style="stroke-width:2"/>
+<rect x="52" y="290" width="88" height="28" rx="4" class="c-red"/>
+<text x="96" y="309" class="t t-s t-mono t-b" text-anchor="middle">13,90</text>
+<path d="M156 270L180 270" class="ln" marker-end="url(#a04d5-g)"/>
+<text x="264" y="128" class="t t-s t-b" text-anchor="middle">② lee 2</text>
+<text x="264" y="146" class="t t-xs t-m" text-anchor="middle">apilar</text>
+<path d="M212 162L212 330L316 330L316 162" class="ln s-tra" style="stroke-width:2"/>
+<rect x="220" y="290" width="88" height="28" rx="4" class="c-tra"/>
+<text x="264" y="309" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="220" y="256" width="88" height="28" rx="4" class="c-red"/>
+<text x="264" y="275" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<path d="M324 270L348 270" class="ln" marker-end="url(#a04d5-g)"/>
+<text x="432" y="128" class="t t-s t-b" text-anchor="middle">③ lee 79,90</text>
+<text x="432" y="146" class="t t-xs t-m" text-anchor="middle">apilar</text>
+<path d="M380 162L380 330L484 330L484 162" class="ln s-tra" style="stroke-width:2"/>
+<rect x="388" y="290" width="88" height="28" rx="4" class="c-tra"/>
+<text x="432" y="309" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="388" y="256" width="88" height="28" rx="4" class="c-tra"/>
+<text x="432" y="275" class="t t-s t-mono" text-anchor="middle">2</text>
+<rect x="388" y="222" width="88" height="28" rx="4" class="c-red"/>
+<text x="432" y="241" class="t t-s t-mono t-b" text-anchor="middle">79,90</text>
+<path d="M492 270L516 270" class="ln" marker-end="url(#a04d5-g)"/>
+<text x="600" y="128" class="t t-s t-b" text-anchor="middle">④ lee ×</text>
+<text x="600" y="146" class="t t-xs t-m" text-anchor="middle">operar</text>
+<path d="M548 162L548 330L652 330L652 162" class="ln s-tra" style="stroke-width:2"/>
+<rect x="556" y="290" width="88" height="28" rx="4" class="c-tra"/>
+<text x="600" y="309" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="556" y="256" width="88" height="28" rx="4" class="c-red"/>
+<text x="600" y="275" class="t t-s t-mono t-b" text-anchor="middle">159,80</text>
+<path d="M660 270L684 270" class="ln" marker-end="url(#a04d5-g)"/>
+<text x="768" y="128" class="t t-s t-b" text-anchor="middle">⑤ lee +</text>
+<text x="768" y="146" class="t t-xs t-m" text-anchor="middle">operar</text>
+<path d="M716 162L716 330L820 330L820 162" class="ln s-tra" style="stroke-width:2"/>
+<rect x="724" y="290" width="88" height="28" rx="4" class="c-red"/>
+<text x="768" y="309" class="t t-s t-mono t-b" text-anchor="middle">173,70</text>
+<text x="20" y="356" class="t t-s" text-anchor="start">④ El × saca los dos de arriba (primero 79,90, después 2), los multiplica y apila 159,80. ⑤ El + hace lo mismo con 13,90 y 159,80.</text>
+<text x="20" y="376" class="t t-s" text-anchor="start">Al final queda un solo número en la pila: 173,70 USD, el total del pedido. Cada ficha cuesta Θ(1): evaluar es Θ(n).</text>
+<text x="20" y="396" class="t t-s t-m" text-anchor="start">Así trabaja la máquina virtual de Python: LOAD apila, BINARY_OP saca dos y apila el resultado.</text>
+</svg></div><figcaption><b>Una pila calcula el total de un pedido.</b> Arriba, la expresión infija, como se escribe, pasa a postfija con la playa de maniobras: el × queda antes que el + porque tiene mayor precedencia. Abajo, cinco pasos, uno por ficha. ① a ③ apilan los tres números. ④ El × desapila 79,90 y 2, los multiplica y apila 159,80. ⑤ El + desapila 159,80 y 13,90 y apila 173,70, el total del pedido. El elemento recién apilado está en azul. Cada ficha cuesta <span class="math">\Theta(1)</span>, así que evaluar es lineal.</figcaption></figure><div class="prose"><p>Para pasar de infija a postfija, Dijkstra publicó en 1961 la <b>playa de maniobras</b> (<i>shunting yard</i>): los números van directo a la salida y los operadores esperan en una pila, como vagones en un desvío, hasta que llega uno de menor o igual precedencia o un <code>)</code>. Las máquinas virtuales (<i>virtual machines</i>) de Java, WebAssembly y Python, los programas que ejecutan su código ya traducido, trabajan con código postfijo: son <b>máquinas de pila</b> (<i>stack machines</i>), y construir un compilador para una de ellas es tema de <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una pila que verifica, traduce y evalúa</h3></div><p>Vas a programar el verificador de paréntesis, la playa de maniobras y la evaluación postfija, y a comprobar que Python compila las expresiones para una máquina de pila. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en la práctica anterior.</p><ol class="steps"><li><span>Guarda este programa como <code>pila.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Tres usos de una pila: paréntesis balanceados, pasar a notación postfija y evaluarla."""</span>
+<span class="ln">PAREJA = {")": "(", "]": "[", "}": "{"}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def balanceado(texto):</span>
+<span class="ln">    pila = []                                   # una lista de Python es una pila: append y pop al final</span>
+<span class="ln">    for i, c in enumerate(texto):</span>
+<span class="ln">        if c in "([{":</span>
+<span class="ln">            pila.append(c)</span>
+<span class="ln">        elif c in ")]}":</span>
+<span class="ln">            if not pila:</span>
+<span class="ln">                return f"no: el '{c}' de la posicion {i} no tiene quien lo abra"</span>
+<span class="ln">            if pila.pop() != PAREJA[c]:</span>
+<span class="ln">                return f"no: el '{c}' de la posicion {i} cierra otro tipo de signo"</span>
+<span class="ln">    return "si" if not pila else f"no: falta cerrar {''.join(pila)}"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">PRECEDENCIA = {"+": 1, "-": 1, "*": 2, "/": 2}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_postfija(fichas):</span>
+<span class="ln">    """El algoritmo de la playa de maniobras (shunting yard) de Dijkstra, para + - * / y paréntesis."""</span>
+<span class="ln">    salida, ops = [], []</span>
+<span class="ln">    for f in fichas:</span>
+<span class="ln">        if f in PRECEDENCIA:</span>
+<span class="ln">            while ops and ops[-1] != "(" and PRECEDENCIA[ops[-1]] &gt;= PRECEDENCIA[f]:</span>
+<span class="ln">                salida.append(ops.pop())</span>
+<span class="ln">            ops.append(f)</span>
+<span class="ln">        elif f == "(":</span>
+<span class="ln">            ops.append(f)</span>
+<span class="ln">        elif f == ")":</span>
+<span class="ln">            while ops[-1] != "(":</span>
+<span class="ln">                salida.append(ops.pop())</span>
+<span class="ln">            ops.pop()                           # descarta el "("</span>
+<span class="ln">        else:</span>
+<span class="ln">            salida.append(f)                    # un número va directo a la salida</span>
+<span class="ln">    while ops:</span>
+<span class="ln">        salida.append(ops.pop())</span>
+<span class="ln">    return salida</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def evaluar(postfija):</span>
+<span class="ln">    pila = []</span>
+<span class="ln">    for f in postfija:</span>
+<span class="ln">        if f in PRECEDENCIA:</span>
+<span class="ln">            b, a = pila.pop(), pila.pop()       # el de arriba es el segundo operando</span>
+<span class="ln">            pila.append({"+": a + b, "-": a - b, "*": a * b, "/": a / b}[f])</span>
+<span class="ln">        else:</span>
+<span class="ln">            pila.append(float(f))</span>
+<span class="ln">        print(f"   {f:&gt;6}  pila: {[round(x, 2) for x in pila]}")</span>
+<span class="ln">    return pila.pop()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for t in ["(13.90 + 2 * [79.90 - {5}])", "(()", "())", "( [ ) ]", "{[()()]}"]:</span>
+<span class="ln">    print(f"{t:30} balanceado? {balanceado(t)}")</span>
+<span class="ln"></span>
+<span class="ln">for expresion in ["13.90 + 2 * 79.90", "( 13.90 + 2 ) * 79.90"]:</span>
+<span class="ln">    postfija = a_postfija(expresion.split())</span>
+<span class="ln">    print(f"\n{expresion}  -&gt;  postfija: {' '.join(postfija)}")</span>
+<span class="ln">    print(f"   valor: {evaluar(postfija):.2f}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 60 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo, y después pídele a Python que muestre cómo compila una expresión parecida:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python pila.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import dis; dis.dis('a + b * c')"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 pila.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import dis; dis.dis('a + b * c')"</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el verificador acepta la primera y la última expresión y explica cada rechazo: en <code>())</code> sobra el cierre de la posición 2, en <code>(()</code> falta cerrar un <code>(</code> y en <code>( [ ) ]</code> el <code>)</code> encuentra un <code>[</code>. <code>13.90 + 2 * 79.90</code> pasa a <code>13.90 2 79.90 * +</code> y la pila termina en 173.7, el total del pedido; con paréntesis, la salida cambia de orden y da 1270.41. <code>dis</code> muestra lo mismo hecho por Python: tres <code>LOAD_NAME</code> apilan <code>a</code>, <code>b</code> y <code>c</code>, y dos <code>BINARY_OP</code>, <code>*</code> y después <code>+</code>, desapilan dos y apilan el resultado (en Python 3.10 o anteriores se llaman <code>BINARY_MULTIPLY</code> y <code>BINARY_ADD</code>).</p></div></section>
+<section><h2>Colas y colas circulares: los pedidos de la tienda en orden de llegada</h2><div class="prose"><p>En la fila de un banco atienden primero al que llegó primero. Una <b>cola</b> (<i>queue</i>) es el tipo abstracto de esa fila: <b>el primero en entrar es el primero en salir</b> (<i>first in, first out</i>, FIFO). Sus operaciones son <b>encolar</b> (<i>enqueue</i>), que agrega al final, y <b>desencolar</b> (<i>dequeue</i>), que saca el del frente.</p><p>En Tienda Ejemplo, cada pedido con el pago aprobado entra a la cola de preparación (el 60235, el 60236, el 60237…) y cada preparador libre toma el del frente. Atender primero al que vence antes es la cola de prioridad del capítulo 7; aquí manda el orden de llegada.</p><p>La implementación ingenua, una <code>list</code> con <code>append</code> y <code>pop(0)</code>, corre todo el arreglo en cada <code>pop(0)</code>: <span class="math">\Theta(n)</span> por pedido y <span class="math">\Theta(n^2)</span> para atender la cola. Hay dos implementaciones correctas: una lista enlazada que encola tras la cola y desencola en la cabeza, y la más usada, la <b>cola circular</b> (<i>circular queue</i>) o <b>búfer de anillo</b> (<i>ring buffer</i>).</p><p>La cola circular usa un arreglo de capacidad <span class="math">m</span> y dos números: <code>cabeza</code>, la casilla del primero, y <code>tam</code>, cuántos hay. El primero está en <code>A[cabeza]</code> y la próxima casilla libre es <code>(cabeza + tam) mod m</code>. Desencolar avanza la cabeza, también módulo <span class="math">m</span>, y nada se mueve: los índices dan la vuelta como las agujas de un reloj.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class ColaCircular:</span>
+<span class="ln">    def __init__(self, capacidad):</span>
+<span class="ln">        self.A, self.cabeza, self.tam = [None] * capacidad, 0, 0</span>
+<span class="ln"></span>
+<span class="ln">    def encolar(self, x):</span>
+<span class="ln">        if self.tam == len(self.A):</span>
+<span class="ln">            raise OverflowError("cola llena")</span>
+<span class="ln">        self.A[(self.cabeza + self.tam) % len(self.A)] = x</span>
+<span class="ln">        self.tam += 1</span>
+<span class="ln"></span>
+<span class="ln">    def desencolar(self):</span>
+<span class="ln">        if self.tam == 0:</span>
+<span class="ln">            raise IndexError("cola vacia")</span>
+<span class="ln">        x, self.A[self.cabeza] = self.A[self.cabeza], None</span>
+<span class="ln">        self.cabeza, self.tam = (self.cabeza + 1) % len(self.A), self.tam - 1</span>
+<span class="ln">        return x</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Guardar <code>tam</code> evita una ambigüedad: con solo el índice del primero y el del próximo libre, una cola llena y una vacía se verían iguales. Si la cola se llena, se puede <b>rechazar</b> o hacer esperar al que encola, que frena a un productor (<i>producer</i>, el que encola) más rápido que el consumidor (<i>consumer</i>, el que desencola), o <b>crecer</b> como el arreglo dinámico, copiando desde la cabeza a un arreglo del doble. Con una capacidad potencia de 2, el módulo es una operación de bits, <code>i &amp; (m - 1)</code>.</p></div><figure class="fig fig-esquema" id="04-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 490" style="min-width:680px" role="img" aria-label="Arriba, una cola circular de 6 casillas con los pedidos 60237 a 60241: la cabeza está en la casilla 2 y el pedido 60242 entrará en la casilla 1, porque después de la 5 viene la 0. Abajo, el máximo de cada ventana de 3 semanas de ventas calculado con una deque que guarda valores decrecientes">
+<defs><marker id="a04d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="a04d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="a04d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker><marker id="a04d6-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="a04d6-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">COLA CIRCULAR DE 6 CASILLAS CON LOS PEDIDOS PAGADOS, EN ORDEN DE LLEGADA</text>
+<rect x="60" y="56" width="104" height="40" rx="6" class="c-tra"/>
+<text x="112" y="81" class="t t-s t-mono t-b" text-anchor="middle">60241</text>
+<text x="112" y="112" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<rect x="172" y="56" width="104" height="40" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text x="224" y="112" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="284" y="56" width="104" height="40" rx="6" class="c-enl"/>
+<text x="336" y="81" class="t t-s t-mono t-b" text-anchor="middle">60237</text>
+<text x="336" y="112" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="396" y="56" width="104" height="40" rx="6" class="c-tra"/>
+<text x="448" y="81" class="t t-s t-mono t-b" text-anchor="middle">60238</text>
+<text x="448" y="112" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="508" y="56" width="104" height="40" rx="6" class="c-tra"/>
+<text x="560" y="81" class="t t-s t-mono t-b" text-anchor="middle">60239</text>
+<text x="560" y="112" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="620" y="56" width="104" height="40" rx="6" class="c-tra"/>
+<text x="672" y="81" class="t t-s t-mono t-b" text-anchor="middle">60240</text>
+<text x="672" y="112" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<path d="M336 34L336 54" class="ln s-enl" marker-end="url(#a04d6-v)"/>
+<text x="346" y="44" class="t t-s t-b k-enl" text-anchor="start">cabeza = 2: el próximo en salir es el 60237</text>
+<path d="M700 98Q700 128 670 128L142 128Q112 128 112 104" class="ln s-tra ln-d" marker-end="url(#a04d6-t)"/>
+<text x="560" y="146" class="t t-xs k-tra" text-anchor="middle">después de la casilla 5 viene la 0</text>
+<path d="M172 172L172 102" class="ln s-red" marker-end="url(#a04d6-a)"/>
+<text x="182" y="176" class="t t-s t-b k-red" text-anchor="start">aquí entra el 60242: (2 + 5) mod 6 = 1</text>
+<text x="400" y="210" class="t t-s t-m" text-anchor="middle">cabeza y tamaño (5) bastan: el primero está en cabeza y el lugar libre en (cabeza + tamaño) mod 6.</text>
+<text x="20" y="252" class="t t-xs t-b t-m" text-anchor="start">MÁXIMO DE CADA VENTANA DE 3 SEMANAS CON UNA DEQUE (VENTAS SEMANALES DE UN PRODUCTO)</text>
+<text x="20" y="282" class="t t-xs t-m" text-anchor="start">semana</text>
+<text x="20" y="308" class="t t-xs t-m" text-anchor="start">ventas</text>
+<text x="20" y="334" class="t t-xs t-m" text-anchor="start">deque</text>
+<text x="20" y="392" class="t t-xs t-m" text-anchor="start">máximo</text>
+<text x="142.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">1</text>
+<rect x="116" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="142.0" y="309" class="t t-s t-mono" text-anchor="middle">12</text>
+<rect x="122" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="142.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">12</text>
+<text x="142.0" y="392" class="t t-s t-m" text-anchor="middle">–</text>
+<text x="202.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<rect x="176" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="202.0" y="309" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="182" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="202.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">12</text>
+<rect x="182" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="202.0" y="362" class="t t-xs t-mono" text-anchor="middle">9</text>
+<text x="202.0" y="392" class="t t-s t-m" text-anchor="middle">–</text>
+<text x="262.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">3</text>
+<rect x="236" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="262.0" y="309" class="t t-s t-mono" text-anchor="middle">15</text>
+<rect x="242" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="262.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">15</text>
+<text x="262.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">15</text>
+<text x="322.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<rect x="296" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="322.0" y="309" class="t t-s t-mono" text-anchor="middle">11</text>
+<rect x="302" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="322.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">15</text>
+<rect x="302" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="322.0" y="362" class="t t-xs t-mono" text-anchor="middle">11</text>
+<text x="322.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">15</text>
+<text x="382.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">5</text>
+<rect x="356" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="382.0" y="309" class="t t-s t-mono" text-anchor="middle">18</text>
+<rect x="362" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="382.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">18</text>
+<text x="382.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">18</text>
+<text x="442.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<rect x="416" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="442.0" y="309" class="t t-s t-mono" text-anchor="middle">14</text>
+<rect x="422" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="442.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">18</text>
+<rect x="422" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="442.0" y="362" class="t t-xs t-mono" text-anchor="middle">14</text>
+<text x="442.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">18</text>
+<text x="502.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">7</text>
+<rect x="476" y="292" width="52" height="24" rx="4" class="c-fis"/>
+<text x="502.0" y="309" class="t t-s t-mono" text-anchor="middle">20</text>
+<rect x="482" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="502.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">20</text>
+<text x="502.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">20</text>
+<text x="562.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<rect x="536" y="292" width="52" height="24" rx="4" class="c-fis"/>
+<text x="562.0" y="309" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="542" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="562.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">20</text>
+<rect x="542" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="562.0" y="362" class="t t-xs t-mono" text-anchor="middle">10</text>
+<text x="562.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">20</text>
+<text x="622.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">9</text>
+<rect x="596" y="292" width="52" height="24" rx="4" class="c-fis"/>
+<text x="622.0" y="309" class="t t-s t-mono" text-anchor="middle">16</text>
+<rect x="602" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="622.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">20</text>
+<rect x="602" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="622.0" y="362" class="t t-xs t-mono" text-anchor="middle">16</text>
+<text x="622.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">20</text>
+<text x="682.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">10</text>
+<rect x="656" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="682.0" y="309" class="t t-s t-mono" text-anchor="middle">22</text>
+<rect x="662" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="682.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">22</text>
+<text x="682.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">22</text>
+<text x="742.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">11</text>
+<rect x="716" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="742.0" y="309" class="t t-s t-mono" text-anchor="middle">19</text>
+<rect x="722" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="742.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">22</text>
+<rect x="722" y="348" width="40" height="20" rx="3" class="caja"/>
+<text x="742.0" y="362" class="t t-xs t-mono" text-anchor="middle">19</text>
+<text x="742.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">22</text>
+<text x="802.0" y="282" class="t t-xs t-m t-mono" text-anchor="middle">12</text>
+<rect x="776" y="292" width="52" height="24" rx="4" class="caja"/>
+<text x="802.0" y="309" class="t t-s t-mono" text-anchor="middle">25</text>
+<rect x="782" y="324" width="40" height="20" rx="3" class="c-tra"/>
+<text x="802.0" y="338" class="t t-xs t-mono t-b" text-anchor="middle">25</text>
+<text x="802.0" y="392" class="t t-s t-b t-mono k-tra" text-anchor="middle">25</text>
+<text x="562.0" y="412" class="t t-xs k-fis" text-anchor="middle">ventana 7 a 9</text>
+<text x="20" y="438" class="t t-s" text-anchor="start">La deque guarda, de adelante hacia atrás, valores decrecientes de la ventana; el de adelante (morado) es el máximo.</text>
+<text x="20" y="458" class="t t-s" text-anchor="start">Al llegar un valor, salen por atrás los que no superan; sale por delante el que quedó fuera de la ventana.</text>
+<text x="20" y="478" class="t t-s t-m" text-anchor="start">En la semana 10, el 20 ya iba a salir por delante, pero el 22 lo saca antes por atrás. Cada valor entra y sale una vez: Θ(n).</text>
+</svg></div><figcaption><b>La cola circular y la ventana deslizante.</b> Arriba, una cola de 6 casillas por la que ya pasaron los pedidos 60235 y 60236. La cabeza está en la casilla 2, con el 60237, el próximo en salir; hay 5 pedidos, así que el 60242 entrará en la casilla (2 + 5) mod 6 = 1: después de la casilla 5 viene la 0. El 60241 ya dio la vuelta. Abajo, el máximo de cada ventana de 3 semanas de ventas. La fila «deque» muestra lo que guarda la deque después de cada semana, de adelante hacia atrás, y el de adelante (morado) es el máximo de la ventana. La ventana de las semanas 7 a 9 está resaltada.</figcaption></figure><div class="prose"><p>Las colas circulares están debajo de casi todo lo que mueve datos: las tarjetas de red reciben paquetes en anillos que la tarjeta llena por un extremo y el sistema operativo vacía por el otro. Entre los servicios de una tienda, los pedidos viajan por <b>colas de mensajes</b> (<i>message queues</i>) como RabbitMQ, Kafka o Amazon SQS, que persisten la cola y la reparten entre máquinas; están en <a href="https://aaramirez.github.io/sistemas-distribuidos/temario.html" target="_blank" rel="noopener">Sistemas distribuidos</a>. Y la búsqueda en anchura del capítulo 8 recorre un grafo con una cola.</p></div></section>
+<section><h2>Deques y la ventana deslizante</h2><div class="prose"><p>Una <b>deque</b> (<i>double-ended queue</i>, cola de dos extremos; se pronuncia «dek») agrega y saca por los dos lados en <span class="math">\Theta(1)</span>: generaliza a la pila y a la cola. La cola circular se vuelve deque con dos operaciones más, agregar adelante (la cabeza retrocede, módulo <span class="math">m</span>) y sacar del final; así está hecha <code>ArrayDeque</code> de Java.</p><p>En Python, <code>collections.deque</code> es una lista doble de <b>bloques</b> de 64 casillas: los extremos cuestan <span class="math">\Theta(1)</span> sin copias, cada bloque aprovecha la caché, y el acceso por índice en el medio cuesta <span class="math">\Theta(n)</span>. Con <code>maxlen</code>, descarta por un lado lo que sobra al agregar por el otro: «los últimos 10 productos vistos» o un deshacer limitado a 50 cambios son una línea.</p><h3>El máximo en una ventana deslizante</h3><p>El equipo de ventas quiere, cada semana, el máximo de las ventas de un producto en las últimas 3 semanas, con las mismas doce semanas del capítulo 12: 12, 9, 15, 11, 18, 14, 20, 10, 16, 22, 19 y 25. Una <b>ventana deslizante</b> (<i>sliding window</i>) de largo <span class="math">k</span> son los últimos <span class="math">k</span> elementos, y avanza uno por vez. Recalcular cada máximo mira <span class="math">k</span> valores: <span class="math">\Theta(nk)</span>. Con una deque basta <span class="math">\Theta(n)</span>.</p><p>La idea es descartar a quien ya no puede ganar: si la semana 7 vendió 20, las anteriores que vendieron menos no volverán a ser máximo, porque toda ventana futura que las contenga contiene también a la semana 7. La deque guarda los índices de los candidatos, en orden de llegada y con ventas <b>decrecientes</b>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln">def maximos(a, k):</span>
+<span class="ln">    d, res = deque(), []                 # índices con a[d[0]] &gt; a[d[1]] &gt; ...</span>
+<span class="ln">    for i, x in enumerate(a):</span>
+<span class="ln">        while d and a[d[-1]] &lt;= x:       # no pueden volver a ser máximo: salen por atrás</span>
+<span class="ln">            d.pop()</span>
+<span class="ln">        d.append(i)</span>
+<span class="ln">        if d[0] &lt;= i - k:                # quedó fuera de la ventana: sale por delante</span>
+<span class="ln">            d.popleft()</span>
+<span class="ln">        if i &gt;= k - 1:</span>
+<span class="ln">            res.append(a[d[0]])          # el de adelante es el máximo</span>
+<span class="ln">    return res</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los máximos son 15, 15, 18, 18, 20, 20, 20, 22, 22 y 25. El invariante: después de procesar la posición <span class="math">i</span>, la deque tiene, en orden, índices de la ventana con valores estrictamente decrecientes, y el máximo de la ventana está entre ellos, así que es el de adelante. Los que salen por atrás valen a lo sumo <span class="math">x</span> y ya no pueden ganar en una ventana que contiene a <span class="math">x</span>; el que sale por delante ya no está en la ventana.</p><p>El costo es otro argumento amortizado: una vuelta del <code>while</code> puede sacar muchos índices, pero cada índice entra una vez y sale a lo sumo una vez, así que toda la secuencia cuesta <span class="math">\Theta(n)</span>. La misma técnica da el mínimo, y una suma que se actualiza al entrar y salir da el promedio móvil de «los últimos 7 días» sin volver a sumar.</p><p>Las deques también reparten trabajo en paralelo. En el <b>robo de trabajo</b> (<i>work stealing</i>) del <code>ForkJoinPool</code> de Java y de Cilk, cada procesador usa su deque como pila por un extremo, y uno que se queda sin trabajo roba del otro extremo de la deque de un vecino.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La cola de pedidos, una cola circular y la ventana deslizante</h3></div><p>Vas a pasar ocho pedidos por una cola circular de 6 casillas, a medir cuánto cuesta atender una cola larga con <code>list.pop(0)</code> y con <code>deque.popleft()</code>, y a calcular los máximos de la ventana deslizante con las ventas del capítulo y con un millón de valores. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en las prácticas anteriores.</p><ol class="steps"><li><span>Guarda este programa como <code>colas.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Colas y deques: la cola de pedidos, una cola circular hecha a mano y el máximo en una ventana deslizante."""</span>
+<span class="ln">import random</span>
+<span class="ln">import timeit</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class ColaCircular:</span>
+<span class="ln">    """Cola de capacidad fija sobre un arreglo: cabeza es el primero, tam cuántos hay."""</span>
+<span class="ln"></span>
+<span class="ln">    def __init__(self, capacidad):</span>
+<span class="ln">        self.A, self.cabeza, self.tam = [None] * capacidad, 0, 0</span>
+<span class="ln"></span>
+<span class="ln">    def encolar(self, x):</span>
+<span class="ln">        if self.tam == len(self.A):</span>
+<span class="ln">            raise OverflowError("cola llena")</span>
+<span class="ln">        self.A[(self.cabeza + self.tam) % len(self.A)] = x</span>
+<span class="ln">        self.tam += 1</span>
+<span class="ln"></span>
+<span class="ln">    def desencolar(self):</span>
+<span class="ln">        if self.tam == 0:</span>
+<span class="ln">            raise IndexError("cola vacia")</span>
+<span class="ln">        x, self.A[self.cabeza] = self.A[self.cabeza], None</span>
+<span class="ln">        self.cabeza, self.tam = (self.cabeza + 1) % len(self.A), self.tam - 1</span>
+<span class="ln">        return x</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 1. Ocho pedidos pagados llegan a una cola circular de 6 casillas.</span>
+<span class="ln">cola = ColaCircular(6)</span>
+<span class="ln">for pedido in range(60235, 60240):</span>
+<span class="ln">    cola.encolar(pedido)</span>
+<span class="ln">print("Sale", cola.desencolar(), "y sale", cola.desencolar())</span>
+<span class="ln">for pedido in range(60240, 60243):</span>
+<span class="ln">    cola.encolar(pedido)</span>
+<span class="ln">print("Arreglo por dentro:", cola.A, "| cabeza:", cola.cabeza, "| tam:", cola.tam)</span>
+<span class="ln"></span>
+<span class="ln"># 2. Atender una cola de n pedidos: list.pop(0) frente a deque.popleft().</span>
+<span class="ln">print("\n      n   lista.pop(0)   deque.popleft()")</span>
+<span class="ln">for n in (25_000, 50_000, 100_000):</span>
+<span class="ln">    t_lista = timeit.timeit("while c: c.pop(0)", setup=f"c = list(range({n}))", number=1)</span>
+<span class="ln">    t_deque = timeit.timeit("while c: c.popleft()", setup=f"from collections import deque; c = deque(range({n}))", number=1)</span>
+<span class="ln">    print(f"{n:&gt;7_}".replace("_", ".") + f"   {t_lista * 1000:9.1f} ms   {t_deque * 1000:12.1f} ms")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 3. El máximo de cada ventana de k semanas, con una deque de índices.</span>
+<span class="ln">def maximos(a, k):</span>
+<span class="ln">    d, res, ops = deque(), [], 0        # d guarda índices con valores decrecientes</span>
+<span class="ln">    for i, x in enumerate(a):</span>
+<span class="ln">        while d and a[d[-1]] &lt;= x:      # los que no pueden volver a ser máximo salen por atrás</span>
+<span class="ln">            d.pop()</span>
+<span class="ln">            ops += 1</span>
+<span class="ln">        d.append(i)</span>
+<span class="ln">        ops += 1</span>
+<span class="ln">        if d[0] &lt;= i - k:               # el que salió de la ventana sale por delante</span>
+<span class="ln">            d.popleft()</span>
+<span class="ln">            ops += 1</span>
+<span class="ln">        if i &gt;= k - 1:</span>
+<span class="ln">            res.append(a[d[0]])</span>
+<span class="ln">    return res, ops</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">ventas = [12, 9, 15, 11, 18, 14, 20, 10, 16, 22, 19, 25]</span>
+<span class="ln">print("\nVentas semanales:", ventas)</span>
+<span class="ln">print("Máximo de cada ventana de 3 semanas:", maximos(ventas, 3)[0])</span>
+<span class="ln">rng = random.Random(4)</span>
+<span class="ln">grande = [rng.randint(0, 1000) for _ in range(1_000_000)]</span>
+<span class="ln">res, ops = maximos(grande, 50)</span>
+<span class="ln">ingenuo = (len(grande) - 49) * 50</span>
+<span class="ln">print(f"Con un millón de valores y k = 50: {ops:_} operaciones de la deque contra {ingenuo:_} lecturas del método ingenuo".replace("_", "."))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 68 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python colas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 colas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> salen el 60235 y el 60236, y el arreglo queda <code>[60241, 60242, 60237, 60238, 60239, 60240]</code> con la cabeza en 2: los dos últimos pedidos dieron la vuelta sin mover a nadie. <code>deque.popleft()</code> tarda pocos milisegundos y se duplica al duplicar <span class="math">n</span>; <code>list.pop(0)</code> tarda cientos de veces más y se multiplica por cerca de 4 en cada fila (en la máquina donde se probó, 54, 257 y 1.110 ms). Los máximos son los del texto, y con un millón de valores la deque hace 1.999.997 operaciones, menos de <span class="math">2n</span> (un millón de entradas y 999.997 salidas, casi todas por atrás), contra casi 50 millones de lecturas: el costo no depende de <span class="math">k</span>.</p></div><div class="caso"><b>Un caso real</b><p>En 2011, Martin Fowler describió la arquitectura de LMAX, una plataforma de operaciones financieras de Londres cuyo procesador de negocio atendía unos 6 millones de órdenes por segundo en un solo hilo. Su corazón, publicado como software libre con el nombre de Disruptor, es una cola circular de 20 millones de casillas que varios consumidores leen a la vez (uno guarda en disco, otro replica, otro ejecuta), cada uno con su contador; el productor no sobrescribe una casilla hasta que todos la leyeron. La capacidad es potencia de 2 para que el módulo sea una operación de bits, y los contadores son enteros de 64 bits que solo crecen. Un arreglo preasignado que se recorre en orden, en lugar de colas enlazadas con candados (<i>locks</i>) entre las etapas.</p></div><div class="ml"><b>En la práctica</b><p><b>El equipo del buscador y el área de reparto.</b> El carrito es una <code>list</code>: se recorre para calcular el total y rara vez se inserta en medio. «Vistos recientemente» es una <code>deque(maxlen=10)</code>, y el editor de fichas guarda dos pilas. La cola de preparación vive en un servicio de colas de mensajes, para no perder pedidos si una máquina se reinicia; cuando el área de reparto quiso ordenar por fecha de entrega, se cambió por la cola de prioridad del capítulo 7 sin tocar a quienes encolan, porque solo usaban <code>encolar</code> y <code>desencolar</code>. Esa es la ventaja de programar contra el tipo abstracto.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un tipo abstracto de datos dice qué operaciones hay; una estructura de datos decide cuánto cuesta cada una. El <b>arreglo</b> llega a cualquier posición con una cuenta, en <span class="math">\Theta(1)</span>, y aprovecha la caché, pero insertar en medio mueve todo lo de la derecha. El <b>arreglo dinámico</b> multiplica su capacidad al llenarse, y aunque una inserción copie todo, <span class="math">n</span> inserciones cuestan menos de <span class="math">3n</span>: <span class="math">O(1)</span> amortizado. La <b>lista enlazada</b> inserta y borra junto a un nodo conocido en <span class="math">\Theta(1)</span>, pero llega a la posición <span class="math">i</span> en <span class="math">i</span> saltos, y con un <b>centinela</b> se escribe sin casos especiales. Sobre ellas se arman la <b>pila</b> (deshacer, paréntesis, expresiones), la <b>cola</b> (los pedidos en orden de llegada, en un arreglo circular) y la <b>deque</b>, que da el máximo de una ventana deslizante en tiempo lineal. Elegir una estructura es elegir qué operación será barata y cuál será cara.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <code>A[i]</code> cuesta Θ(1) en un arreglo y Θ(i) en una lista enlazada?</summary><p>En el arreglo, la dirección se calcula: base + i · w. En la lista, la única forma de llegar al i-ésimo nodo es seguir i punteros desde la cabeza.</p></details><details><summary>Un arreglo dinámico que se duplica tiene 16 elementos y capacidad 16. ¿Cuánto cuesta la próxima inserción y por qué eso no contradice el O(1) amortizado?</summary><p>Cuesta 17: copiar los 16 al bloque de 32 y escribir el nuevo. Pero las 15 siguientes cuestan 1 cada una: los picos son caros y cada vez más escasos, y n inserciones cuestan menos de 3n.</p></details><details><summary>Si el arreglo creciera sumando 10 casillas en vez de duplicarse, ¿cuánto costarían n inserciones?</summary><p>Copiaría 10 + 20 + 30 + … hasta n, del orden de n²/20 elementos: Θ(n²) en total, Θ(n) por inserción en promedio.</p></details><details><summary>¿Qué casos especiales desaparecen en una lista doble circular con centinela?</summary><p>Insertar en la lista vacía y borrar el primero, el último o el único nodo: todo nodo de datos tiene anterior y siguiente, aunque sea el centinela.</p></details><details><summary>¿Qué responde el verificador de paréntesis con <code>{[(])}</code> y en qué paso?</summary><p>Rechaza al leer el <code>]</code> de la posición 3: en la pila están <code>{</code>, <code>[</code> y <code>(</code>, y el de arriba, <code>(</code>, no es su pareja.</p></details><details><summary>¿Por qué <code>list.pop(0)</code> es mala idea para una cola y qué conviene usar?</summary><p>Porque corre todos los demás elementos: Θ(n) por operación y Θ(n²) para vaciar la cola. Conviene <code>collections.deque</code> con <code>popleft</code> o una cola circular, que desencolan en Θ(1).</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué algunas bibliotecas eligen un factor de crecimiento menor que la razón áurea (≈ 1,618) para sus arreglos dinámicos?<small>Pista: busca «fbvector growth factor memory reuse».</small></li><li>¿Qué es una lista enlazada XOR y cómo guarda en un solo campo los dos punteros de una lista doble?</li><li>¿Qué es un <i>gap buffer</i> y por qué lo usan editores de texto como Emacs para escribir en medio de un archivo?<small>Pista: busca «gap buffer Emacs».</small></li><li>¿Qué es una lista por saltos (<i>skip list</i>) y por qué buscar en ella cuesta O(log n) en promedio?<small>Pista: busca «Pugh 1990 skip lists probabilistic alternative to balanced trees».</small></li><li>¿Qué es el método del potencial del análisis amortizado y qué función de potencial sirve para el arreglo dinámico?<small>Pista: busca «potential method dynamic table».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://opendatastructures.org/ods-python/2_Array_Based_Lists.html" target="_blank" rel="noopener">Open Data Structures: Array-Based Lists <small>arreglos dinámicos, colas y deques sobre arreglos, del libro abierto de Pat Morin, en inglés</small></a><a class="vid" href="https://opendatastructures.org/ods-python/3_Linked_Lists.html" target="_blank" rel="noopener">Open Data Structures: Linked Lists <small>listas simples y dobles con nodo centinela, del mismo libro, en inglés</small></a><a class="vid" href="https://wiki.python.org/moin/TimeComplexity" target="_blank" rel="noopener">TimeComplexity <small>el costo de cada operación de <code>list</code>, <code>deque</code>, <code>set</code> y <code>dict</code> en CPython, en inglés</small></a><a class="vid" href="https://martinfowler.com/articles/lmax.html" target="_blank" rel="noopener">The LMAX Architecture <small>el artículo de Martin Fowler sobre LMAX, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  const $=id=>raiz.querySelector('#a4l1-'+id);
+  const INI=[17,40,61,72,88,102,136,175],NUEVOS=[3,22,51,99,120,150,188,9,64,110,133,160,190,7,45,81,125,170,196,30,12,55,93,141,177,26,68,115,158,199,5,34,77,129,182,48,104,147,163,191],MAX=40;
+  let A,cap,sig,tot,ult;
+  function reiniciar(){A=INI.slice();cap=8;sig=0;tot={m:0,c:0,s:0,p:0};ult=null;
+    pintar({tipo:'ini'});$('out').innerHTML='<span>El arreglo tiene 8 elementos y capacidad 8: está lleno. La lista tiene los mismos 8 SKU. Elige una operación y pulsa «Hacer 1 vez».</span>';}
+  function posicion(op,donde){const n=A.length;if(donde==='ini')return 0;if(donde==='fin')return op==='ins'?n:n-1;return Math.floor(n/2);}
+  function hacer(){
+    const op=$('op').value,donde=$('pos').value,n=A.length;
+    if(op==='ins'&&n>=MAX)return {error:'Llegaste a '+MAX+' elementos, el máximo de este laboratorio. Borra o reinicia.'};
+    if(op==='bor'&&n===0)return {error:'Las dos estructuras están vacías: no hay nada que borrar.'};
+    const k=posicion(op,donde);let m=0,c=0,s=0,p=0,crec=null,lptr=[],ptrCab=false,ptrCola=false;
+    if(op==='ins'){
+      const x=NUEVOS[sig%NUEVOS.length];sig++;
+      if(n===cap){c=n;crec=[cap,cap*2];cap*=2;}
+      m=n-k;A.splice(k,0,x);
+      if(k===0){p=2;ptrCab=true;lptr=[0];if(n===0){p=3;ptrCola=true;}}
+      else if(k===n){p=2;ptrCola=true;lptr=[n-1];}
+      else{s=k-1;p=2;lptr=[k-1,k];}
+      tot.m+=m;tot.c+=c;tot.s+=s;tot.p+=p;
+      return {tipo:'ins',k,x,m,c,s,p,crec,lptr,ptrCab,ptrCola,n};
+    }
+    const x=A[k];A.splice(k,1);m=n-k-1;
+    if(k===0){p=1;ptrCab=true;if(n===1){p=2;ptrCola=true;}}
+    else if(k===n-1){s=n-2;p=2;ptrCola=true;lptr=[k-1];}
+    else{s=k-1;p=1;lptr=[k-1];}
+    tot.m+=m;tot.s+=s;tot.p+=p;
+    return {tipo:'bor',k,x,m,c,s,p,crec,lptr,ptrCab,ptrCola,n};
+  }
+  function pintar(r){
+    const arr=$('arr');arr.innerHTML='';
+    $('tarr').textContent='Arreglo dinámico: '+A.length+' elementos, capacidad '+cap;
+    for(let i=0;i<cap;i++){const d=document.createElement('span');d.className='a4l1-c';
+      if(i<A.length){d.textContent=A[i];
+        if(r.tipo==='ins'&&i===r.k)d.classList.add('nue');
+        else if(r.tipo==='ins'&&i>r.k)d.classList.add('mov');
+        else if(r.tipo==='bor'&&i>=r.k)d.classList.add('mov');}
+      else{d.classList.add('vac');d.textContent='·';}
+      arr.appendChild(d);}
+    const lis=$('lis');lis.innerHTML='';
+    const cab=document.createElement('span');cab.className='a4l1-ptr'+(r.ptrCab?' cam':'');cab.textContent='cabeza →';lis.appendChild(cab);
+    if(!A.length){const v=document.createElement('span');v.className='a4l1-ptr';v.textContent='None';lis.appendChild(v);}
+    A.forEach((v,i)=>{const d=document.createElement('span');d.className='a4l1-n';
+      const recorrido=r.s>0&&((r.tipo==='ins'&&i<r.k)||(r.tipo==='bor'&&i<r.k));
+      if(recorrido)d.classList.add('rec');
+      if(r.tipo==='ins'&&i===r.k)d.classList.add('nue');
+      const cam=(r.lptr||[]).includes(i);
+      d.innerHTML='<b>'+v+'</b><i'+(cam?' class="cam"':'')+'>'+(i<A.length-1?'→':'→ None')+'</i>';lis.appendChild(d);});
+    const co=document.createElement('span');co.className='a4l1-ptr'+(r.ptrCola?' cam':'');co.textContent='  ← cola';lis.appendChild(co);
+    ['m','c','s','p'].forEach(q=>{$(q+'1').textContent=r.tipo==='ini'?0:r[q];$(q+'2').textContent=tot[q];});
+  }
+  function explicar(r){
+    const que=r.tipo==='ins'?'Insertaste el SKU '+r.x+' en la posición '+r.k:'Borraste el SKU '+r.x+' de la posición '+r.k;
+    let t=que+' (había '+r.n+' elementos). ';
+    if(r.crec)t+='El arreglo estaba lleno: pidió un bloque de '+r.crec[1]+' casillas y copió los '+r.c+' elementos antes de insertar. ';
+    t+='Arreglo: '+(r.m?'movió '+r.m+' elemento'+(r.m>1?'s':'')+' un lugar '+(r.tipo==='ins'?'a la derecha':'a la izquierda')+' (en naranja)':'no movió nada')+'. ';
+    if(r.tipo==='bor'&&r.k===r.n-1&&r.n>2)t+='Lista: para borrar el último hay que conocer al penúltimo, y en una lista simple solo se llega a él saltando desde la cabeza: '+r.s+' saltos. Una lista doble lo tendría a mano. ';
+    else t+='Lista: '+(r.s?r.s+' saltos desde la cabeza para llegar al nodo anterior, y ':'llega directo, ')+r.p+' puntero'+(r.p>1?'s':'')+' cambiado'+(r.p>1?'s':'')+' (subrayados). ';
+    return t;
+  }
+  function accion(veces){let r=null,hechas=0,err=null;
+    for(let i=0;i<veces;i++){const q=hacer();if(q.error){err=q;break;}r=q;hechas++;}
+    if(r)pintar(r);
+    let t=r?explicar(r):err.error;
+    if(veces>1&&r)t='Hecho '+hechas+(hechas>1?' veces':' vez')+'. La última: '+t.charAt(0).toLowerCase()+t.slice(1);
+    if(err&&r)t+=' '+err.error;
+    $('out').innerHTML='<span>'+t+'</span>';}
+  $('una').addEventListener('click',()=>accion(1));
+  $('diez').addEventListener('click',()=>accion(10));
+  $('rei').addEventListener('click',reiniciar);
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  const $=id=>raiz.querySelector('#a4l2-'+id);
+  /* Código de las dos versiones. Cada línea: [texto, clave]. Las claves marcan qué se ejecutó. */
+  const SIN=[
+    ['def insertar_inicio(x):','ii'],['    n = Nodo(x); n.sig = cabeza','ii'],['    if cabeza is None:          # ¿lista vacía?','ii?'],['        cola = n','ii-v'],['    else:','ii-n'],['        cabeza.ant = n','ii-n'],['    cabeza = n','ii'],
+    ['def insertar_final(x):','if'],['    n = Nodo(x); n.ant = cola','if'],['    if cola is None:            # ¿lista vacía?','if?'],['        cabeza = n','if-v'],['    else:','if-n'],['        cola.sig = n','if-n'],['    cola = n','if'],
+    ['def borrar(n):','b'],['    if n.ant is None:           # ¿era el primero?','b?1'],['        cabeza = n.sig','b-p'],['    else:','b-np'],['        n.ant.sig = n.sig','b-np'],['    if n.sig is None:           # ¿era el último?','b?2'],['        cola = n.ant','b-u'],['    else:','b-nu'],['        n.sig.ant = n.ant','b-nu']];
+  const CON=[
+    ['def insertar_despues(p, x):','ins'],['    n = Nodo(x); n.ant = p; n.sig = p.sig','ins'],['    p.sig.ant = n','ins'],['    p.sig = n','ins'],
+    ['def borrar(n):','b'],['    n.ant.sig = n.sig','b'],['    n.sig.ant = n.ant','b'],
+    ['# insertar_inicio(x) = insertar_despues(c, x)','ii'],['# insertar_final(x)  = insertar_despues(c.ant, x)','if'],
+    ['# borrar el primero = borrar(c.sig); el último = borrar(c.ant)','bx']];
+  const NUEVOS=[17,40,61,72,88,102,136,175,3,22,51,99];
+  let L=[40,61,72],con=false,sig=0,nuevo=null,cam={cab:false,cola:false,idx:[]},tot={sin:{ifs:0,esp:0},con:{ifs:0,esp:0}};
+  let marcas={};
+  function pintarCodigo(){
+    const C=con?CON:SIN;
+    $('cod').innerHTML=C.map(([t,k])=>{let cl='';if(marcas[k])cl=marcas[k];if(t.startsWith('def')||t.startsWith('#'))cl+=' pre';
+      return '<span class="'+cl+'">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>';}).join('');
+  }
+  function pintarLista(){
+    const lis=$('lis');let h='';
+    if(con){
+      h+='<span class="a4l2-n cen"><b>c</b><i'+(cam.idx.includes(-1)?' class="cam"':'')+'>⇄</i></span>';
+      L.forEach((v,i)=>{h+='<span class="a4l2-n'+(i===nuevo?' nue':'')+'"><b>'+v+'</b><i'+(cam.idx.includes(i)?' class="cam"':'')+'>⇄</i></span>';});
+      h+='<span class="a4l2-n cen"><b>c</b></span><span class="a4l2-ptr">(la misma c: la lista es circular)</span>';
+    }else{
+      h+='<span class="a4l2-ptr'+(cam.cab?' cam':'')+'">cabeza →</span>';
+      if(!L.length)h+='<span class="a4l2-ptr">None</span>';
+      L.forEach((v,i)=>{h+='<span class="a4l2-n'+(i===nuevo?' nue':'')+'"><b>'+v+'</b>'+(i<L.length-1?'<i'+(cam.idx.includes(i)?' class="cam"':'')+'>⇄</i>':'')+'</span>';});
+      h+='<span class="a4l2-ptr'+(cam.cola?' cam':'')+'">← cola</span>';
+    }
+    lis.innerHTML=h;
+    $('bp').disabled=$('bu').disabled=!L.length;$('ii').disabled=$('if').disabled=L.length>=10;
+  }
+  function op(cual){
+    marcas={};cam={cab:false,cola:false,idx:[]};nuevo=null;
+    const n=L.length;let ifs=0,esp=[],txt='';
+    if(cual==='ii'||cual==='if'){
+      const x=NUEVOS[sig++%NUEVOS.length];
+      if(cual==='ii'){L.unshift(x);nuevo=0;}else{L.push(x);nuevo=L.length-1;}
+      if(con){marcas={ins:'eje',[cual]:'eje'};cam.idx=cual==='ii'?[-1,0]:[L.length-2,L.length-1].filter(i=>i>=-1);
+        if(cual==='if'&&n===0)cam.idx=[-1,0];
+        txt='Con centinela: insertar '+(cual==='ii'?'al principio es insertar después de c':'al final es insertar después de c.ant')+'. Las mismas 4 asignaciones de siempre, sin ninguna pregunta'+(n===0?', aunque la lista estaba vacía: c.sig y c.ant eran la propia c':'')+'.';}
+      else{ifs=1;marcas[cual]='eje';marcas[cual+'?']='eje';
+        if(n===0){marcas[cual+'-v']='esp';esp.push('lista vacía');cam.cab=cam.cola=true;}
+        else{marcas[cual+'-n']='eje';if(cual==='ii'){cam.cab=true;cam.idx=[0];}else{cam.cola=true;cam.idx=[L.length-2];}}
+        txt='Sin centinela: el código pregunta si la lista está vacía'+(n===0?' y lo está, así que toma el caso especial (naranja): '+(cual==='ii'?'cola':'cabeza')+' también tiene que apuntar al nodo nuevo.':' y no lo está, así que toma el camino normal.');}
+      txt='Insertaste '+x+'. '+txt;
+    }else{
+      const k=cual==='bp'?0:n-1,x=L[k];L.splice(k,1);
+      if(con){marcas={b:'eje',bx:'eje'};cam.idx=k===0?[-1]:[L.length-1];if(!L.length)cam.idx=[-1];
+        txt='Con centinela: borrar es siempre «n.ant.sig = n.sig; n.sig.ant = n.ant». El vecino puede ser otro nodo o la propia c: el código no necesita saberlo.';}
+      else{ifs=2;marcas.b='eje';marcas['b?1']='eje';marcas['b?2']='eje';
+        if(k===0){marcas['b-p']='esp';esp.push('era el primero');cam.cab=true;}else{marcas['b-np']='eje';cam.idx=[k-1];}
+        if(k===n-1){marcas['b-u']='esp';esp.push('era el último');cam.cola=true;}else{marcas['b-nu']='eje';}
+        txt='Sin centinela: dos preguntas, una por cada vecino que podría no existir. Tomó '+(esp.length===2?'los dos casos especiales: era el único nodo, así que cabeza y cola quedan en None.':'el caso especial «'+esp[0]+'» (naranja).');}
+      txt='Borraste '+x+'. '+txt;
+    }
+    const t=con?tot.con:tot.sin;t.ifs+=ifs;t.esp+=esp.length;
+    pintarCodigo();pintarLista();
+    const pl=(n,u,v)=>n+' '+(n===1?u:v);
+    $('out').innerHTML='<span>'+txt+'</span><span>Acumulado sin centinela: '+pl(tot.sin.ifs,'pregunta','preguntas')+', '+pl(tot.sin.esp,'caso especial','casos especiales')+'. Con centinela: '+pl(tot.con.ifs,'pregunta','preguntas')+', '+pl(tot.con.esp,'caso especial','casos especiales')+'.</span>';
+  }
+  function modo(c){con=c;$('sin').setAttribute('aria-pressed',String(!c));$('con').setAttribute('aria-pressed',String(c));marcas={};cam={cab:false,cola:false,idx:[]};nuevo=null;pintarCodigo();pintarLista();
+    $('out').innerHTML='<span>'+(c?'Con centinela: un nodo c sin dato cierra el círculo. Su sig es el primero y su ant, el último; con la lista vacía, los dos apuntan a c. Prueba las mismas operaciones.':'Sin centinela: la lista tiene cabeza y cola, y los extremos apuntan a None. Vacía la lista e inserta, o borra hasta dejar un solo nodo, y mira las líneas naranjas.')+'</span>';}
+  $('sin').addEventListener('click',()=>modo(false));
+  $('con').addEventListener('click',()=>modo(true));
+  ['ii','if','bp','bu'].forEach(k=>$(k).addEventListener('click',()=>op(k)));
+  $('vac').addEventListener('click',()=>{L=[];marcas={};cam={cab:false,cola:false,idx:[]};nuevo=null;pintarCodigo();pintarLista();$('out').innerHTML='<span>La lista quedó vacía. Ahora inserta un nodo: es el caso que más preguntas obliga a hacer sin centinela.</span>';});
+  modo(false);
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-3"]');
+  const $=id=>raiz.querySelector('#a4l3-'+id);
+  /* Reproductor paso a paso: lista de cuadros precalculados, con inicio, atrás, adelante, reproducir y fin. */
+  function reproductor(pref,dibujar){
+    const b=id=>raiz.querySelector('#'+pref+'-'+id);
+    let F=[],i=0,t=null;
+    function ir(k){if(!F.length)return;i=Math.max(0,Math.min(F.length-1,k));dibujar(F[i],i,F.length);
+      b('atras').disabled=b('ini').disabled=i<=0;b('paso').disabled=b('fin').disabled=i>=F.length-1;}
+    function parar(){if(t){clearInterval(t);t=null;}b('play').textContent='▶ Reproducir';b('play').setAttribute('aria-pressed','false');}
+    b('play').addEventListener('click',()=>{if(t){parar();return;}if(i>=F.length-1)ir(0);b('play').textContent='⏸ Pausa';b('play').setAttribute('aria-pressed','true');
+      t=setInterval(()=>{if(i>=F.length-1){parar();return;}ir(i+1);},650);});
+    b('paso').addEventListener('click',()=>{parar();ir(i+1);});
+    b('atras').addEventListener('click',()=>{parar();ir(i-1);});
+    b('ini').addEventListener('click',()=>{parar();ir(0);});
+    b('fin').addEventListener('click',()=>{parar();ir(F.length-1);});
+    return {cargar(fr){parar();F=fr;ir(0);}};
+  }
+  const ABRE='([{',CIERRA=')]}',PAREJA={')':'(',']':'[','}':'{'};
+  let S='';
+  function cuadros(){
+    const F=[],pila=[],marca=[];let prof=0;
+    F.push({i:-1,pila:[],marca:[],msg:'La pila empieza vacía. Se lee la expresión de izquierda a derecha; los caracteres que no son signos de agrupación se saltan.'});
+    for(let i=0;i<S.length;i++){
+      const c=S[i];
+      if(ABRE.includes(c)){pila.push({c,i});prof=Math.max(prof,pila.length);
+        F.push({i,pila:pila.slice(),marca:marca.slice(),msg:'«'+c+'» abre: se apila. La pila tiene '+pila.length+(pila.length>1?' signos abiertos':' signo abierto')+', y el de arriba es el que debe cerrarse primero.'});}
+      else if(CIERRA.includes(c)){
+        if(!pila.length){marca.push([i,'mal']);F.push({i,pila:[],marca:marca.slice(),fin:'no',msg:'«'+c+'» cierra, pero la pila está vacía: nadie lo abrió. La expresión no está balanceada.'});return F;}
+        const t=pila.pop();
+        if(t.c!==PAREJA[c]){marca.push([i,'mal']);marca.push([t.i,'mal']);F.push({i,pila:pila.slice(),marca:marca.slice(),fin:'no',msg:'«'+c+'» cierra, pero el de arriba de la pila es «'+t.c+'» (posición '+t.i+'): se cruzan. La expresión no está balanceada.'});return F;}
+        marca.push([i,'ok']);marca.push([t.i,'ok']);
+        F.push({i,pila:pila.slice(),marca:marca.slice(),msg:'«'+c+'» cierra y el de arriba es «'+t.c+'», su pareja (posición '+t.i+'): se desapila. '+(pila.length?'Quedan '+pila.length+' abiertos.':'La pila quedó vacía.')});}
+      else F.push({i,pila:pila.slice(),marca:marca.slice(),salto:true,msg:'«'+(c===' '?'espacio':c)+'» no es un signo de agrupación: no toca la pila.'});
+    }
+    const u={i:S.length,pila:pila.slice(),marca:marca.slice()};
+    if(pila.length){pila.forEach(t=>u.marca.push([t.i,'mal']));u.fin='no';u.msg='Se acabó la expresión y en la pila quedan '+pila.length+' sin cerrar: '+pila.map(t=>'«'+t.c+'»').join(' ')+'. No está balanceada.';}
+    else{u.fin='si';u.msg='Se acabó la expresión con la pila vacía: cada cierre encontró a su pareja en el orden correcto. Está balanceada. La pila llegó a tener '+prof+' signo'+(prof===1?'':'s')+': la profundidad máxima de anidamiento.';}
+    F.push(u);
+    return F;
+  }
+  function dibujar(f,i,n){
+    const m={};f.marca.forEach(([k,c])=>m[k]=c);
+    $('txt').innerHTML=[...S].map((c,k)=>{const es=ABRE.includes(c)||CIERRA.includes(c);
+      let cl='a4l3-ch'+(es?'':' otro')+(k<f.i?' hecho':'')+(k===f.i?' act':'')+(m[k]?' '+m[k]:'');
+      return '<span class="'+cl+'"><b>'+(c===' '?' ':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+k+'</small></span>';}).join('');
+    $('pila').innerHTML='<small>fondo</small>'+f.pila.map((t,k)=>'<b'+(k===f.pila.length-1?' class="tope"':'')+'>'+t.c+'</b>').join('')+(f.pila.length?'':'<small>(vacía)</small>');
+    $('ver').className='a4l3-ver'+(f.fin?' '+f.fin:'');
+    $('ver').textContent=f.fin==='si'?'✔ Balanceada':f.fin==='no'?'✘ No balanceada':'Pila: '+f.pila.length+' abierto'+(f.pila.length===1?'':'s');
+    $('out').innerHTML='<span>Paso '+i+' de '+(n-1)+'. '+f.msg+'</span>';
+  }
+  const R=reproductor('a4l3',dibujar);
+  function rehacer(){S=$('in').value.slice(0,40);R.cargar(cuadros());}
+  $('in').addEventListener('input',rehacer);
+  $('ej').addEventListener('change',()=>{$('in').value=$('ej').value;rehacer();});
+  rehacer();
+})();
+</script>
+</body>
+</html>

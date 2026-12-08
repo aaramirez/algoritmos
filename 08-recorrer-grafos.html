@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recorrer grafos · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="recorrer-grafos">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 14</span><h1>Representar y recorrer grafos</h1><p class="lede">Las recomendaciones de Tienda Ejemplo, las tareas de preparar un pedido y las 14 avenidas de Ciudad Ejemplo son grafos. Casi todo lo que se les pregunta (a cuántos saltos está un barrio, en qué orden se prepara un pedido, qué productos forman un grupo cerrado) se responde con uno de dos recorridos. Este capítulo guarda un grafo en memoria, lo recorre en anchura y en profundidad en tiempo O(V + E) y demuestra por qué cada respuesta es correcta.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Grafos como modelo: la red de recomendaciones de la tienda (la teoría de grafos está en Matemáticas discretas)</h2><div class="prose"><p>Debajo de cada producto, Tienda Ejemplo (<code>www.tienda.ejemplo.com</code>) muestra «Quienes compraron esto también compraron…». El equipo de recomendaciones lo arma con el historial de pedidos: si muchos clientes que compraron la cafetera compran después la licuadora, anota una flecha de la cafetera a la licuadora. Con nueve productos salen trece flechas, y las preguntas del equipo son preguntas de grafos: ¿a qué productos se llega desde la cafetera?, ¿cuáles se recomiendan en círculo?</p></div><div class="analogia"><b>Imagínalo así</b><p>El plano del metro no respeta distancias ni curvas: muestra estaciones y cuál conecta con cuál. Para saber cuántas paradas faltan, o si se puede llegar sin salir del sistema, basta y sobra. Un grafo es eso: lo que queda de un problema cuando se borra todo salvo quién está conectado con quién.</p></div><div class="prose"><p>Un <b>grafo</b> (<i>graph</i>) <span class="math">G = (V, E)</span> es un conjunto de <b>vértices</b> (<i>vertices</i>) y un conjunto de <b>aristas</b> (<i>edges</i>) que unen pares de vértices. En un <b>grafo dirigido</b> (<i>directed graph</i>) cada arista, llamada <b>arco</b> (<i>arc</i>), va de <span class="math">u</span> a <span class="math">v</span>, y eso no dice nada de <span class="math">v</span> a <span class="math">u</span>: las recomendaciones son dirigidas. Las avenidas de Ciudad Ejemplo forman un grafo <b>no dirigido</b> (<i>undirected</i>), porque se transitan en los dos sentidos, y <b>ponderado</b> (<i>weighted</i>): cada avenida tiene su largo en km.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 700 530" style="min-width:560px" role="img" aria-label="El grafo de recomendaciones de la tienda: nueve productos y trece arcos dirigidos. Cafetera, licuadora y sartén forman un ciclo; parlante, audífonos y cargador forman otro; reloj de pared y bloques se recomiendan entre sí, y la olla queda sola. Los recuadros punteados marcan esos cuatro grupos, que son las componentes fuertemente conexas." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m081-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m081-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="m081-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="m081-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="m081-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m081-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">EL GRAFO DE RECOMENDACIONES: 9 PRODUCTOS, 13 ARCOS</text>
+<rect x="62" y="32" width="250" height="190" rx="14" class="c-red" style="opacity:.45;stroke-dasharray:5 4"/>
+<text x="70" y="214" class="t t-s t-b k-red">cocina</text>
+<rect x="62" y="282" width="250" height="200" rx="14" class="c-enl" style="opacity:.45;stroke-dasharray:5 4"/>
+<text x="70" y="474" class="t t-s t-b k-enl">electrónica</text>
+<rect x="396" y="72" width="134" height="82" rx="14" class="c-fis" style="opacity:.45;stroke-dasharray:5 4"/>
+<text x="454" y="146" class="t t-s t-b k-fis">la olla, sola</text>
+<rect x="396" y="282" width="262" height="160" rx="14" class="c-tra" style="opacity:.45;stroke-dasharray:5 4"/>
+<text x="404" y="434" class="t t-s t-b k-tra">hogar y juguetes</text>
+<path d="M128.0 104.0L242.0 66.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M260.0 79.0L260.0 156.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M242.6 167.4L127.4 117.6" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M129.0 110.0L421.0 110.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M110.0 129.0L110.0 301.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M278.3 65.1L421.7 104.9" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M440.0 129.0L440.0 301.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M127.6 327.2L252.4 377.8" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M252.0 391.2L128.0 433.8" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M110.0 421.0L110.0 339.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M129.0 320.0L421.0 320.0" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M456.0 330.7Q518.2 374.5 588.0 393.4" class="ln" marker-end="url(#m081-muted)"/>
+<path d="M594.0 389.3Q531.8 345.5 462.0 326.6" class="ln" marker-end="url(#m081-muted)"/>
+<circle cx="110" cy="110" r="18" class="caja"/><text x="110" y="114.5" class="t t-b" text-anchor="middle">CA</text>
+<circle cx="260" cy="60" r="18" class="caja"/><text x="260" y="64.5" class="t t-b" text-anchor="middle">LI</text>
+<circle cx="260" cy="175" r="18" class="caja"/><text x="260" y="179.5" class="t t-b" text-anchor="middle">SA</text>
+<circle cx="440" cy="110" r="18" class="caja"/><text x="440" y="114.5" class="t t-b" text-anchor="middle">OL</text>
+<circle cx="110" cy="320" r="18" class="caja"/><text x="110" y="324.5" class="t t-b" text-anchor="middle">PA</text>
+<circle cx="270" cy="385" r="18" class="caja"/><text x="270" y="389.5" class="t t-b" text-anchor="middle">AU</text>
+<circle cx="110" cy="440" r="18" class="caja"/><text x="110" y="444.5" class="t t-b" text-anchor="middle">CG</text>
+<circle cx="440" cy="320" r="18" class="caja"/><text x="440" y="324.5" class="t t-b" text-anchor="middle">RE</text>
+<circle cx="610" cy="400" r="18" class="caja"/><text x="610" y="404.5" class="t t-b" text-anchor="middle">BL</text>
+<text x="20" y="500" class="t t-s t-m">CA Cafetera · LI Licuadora · SA Sartén · OL Olla · PA Parlante · AU Audífonos</text>
+<text x="20" y="518" class="t t-s t-m">CG Cargador · RE Reloj de pared · BL Bloques. Un arco X → Y: «quien compra X también suele comprar Y».</text>
+</svg></div><figcaption><b>El grafo de recomendaciones de la tienda.</b> Nueve productos y trece arcos: un arco X → Y dice «quien compra X también suele comprar Y». La cafetera, la licuadora y la sartén se recomiendan en círculo; lo mismo el parlante, los audífonos y el cargador; el reloj de pared y los bloques se recomiendan entre sí, y la olla recibe recomendaciones pero ninguna vuelve hacia atrás. Los recuadros punteados marcan esos cuatro grupos: al final del capítulo tendrán nombre, componentes fuertemente conexas, y un algoritmo que los encuentra.</figcaption></figure><div class="prose"><p>Los <b>vecinos</b> (<i>neighbors</i>) de <span class="math">u</span> son los vértices a los que llega una arista desde <span class="math">u</span>, y su número es el <b>grado</b> (<i>degree</i>); en un grafo dirigido se distingue el <b>grado de salida</b> (<i>out-degree</i>) del <b>de entrada</b> (<i>in-degree</i>). Un <b>camino</b> (<i>path</i>) es una sucesión de vértices, cada uno vecino del anterior, y un <b>ciclo</b> (<i>cycle</i>), un camino que vuelve al punto de partida. Si hay un camino de <span class="math">u</span> a <span class="math">v</span>, <span class="math">v</span> es <b>alcanzable</b> (<i>reachable</i>) desde <span class="math">u</span>.</p><p>Dentro de una fórmula, <span class="math">V</span> y <span class="math">E</span> también son el <b>número</b> de vértices y de aristas: se escribe <span class="math">O(V + E)</span>, como en el libro de Cormen y coautores. Sin arcos repetidos, <span class="math">E \le V(V-1)</span>. Un grafo con <span class="math">E</span> cerca de <span class="math">V^2</span> es <b>denso</b> (<i>dense</i>), y uno con <span class="math">E</span> del orden de <span class="math">V</span>, <b>disperso</b> (<i>sparse</i>). Casi todos los grafos reales son dispersos: una esquina toca tres o cuatro calles.</p><p>La teoría (definiciones, grados, el lema del apretón de manos) está en <a href="https://aaramirez.github.io/matematicas-discretas/08-grafos.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 8</a>. Aquí la pregunta es cómo guardar un grafo en memoria y recorrerlo sin perderse ni pasar dos veces por el mismo lugar. El capítulo usa las recomendaciones y las 14 avenidas de la ciudad, que el área de reparto recorre desde el depósito de la tienda en Puerto y que vuelven en los capítulos 9 a 11.</p></div></section>
+<section><h2>Lista de adyacencia frente a matriz de adyacencia</h2><div class="prose"><p>La <b>lista de adyacencia</b> (<i>adjacency list</i>) guarda, para cada vértice, la lista de sus vecinos. En Python es un diccionario de listas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">reco = {</span>
+<span class="ln">    "CA": ["LI", "OL", "PA"],   # Cafetera</span>
+<span class="ln">    "LI": ["SA", "OL"],         # Licuadora</span>
+<span class="ln">    "SA": ["CA"],               # Sartén</span>
+<span class="ln">    "OL": ["RE"],               # Olla</span>
+<span class="ln">    "PA": ["AU", "RE"],         # Parlante</span>
+<span class="ln">    "AU": ["CG"],               # Audífonos</span>
+<span class="ln">    "CG": ["PA"],               # Cargador</span>
+<span class="ln">    "RE": ["BL"],               # Reloj de pared</span>
+<span class="ln">    "BL": ["RE"],               # Bloques</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La <b>matriz de adyacencia</b> (<i>adjacency matrix</i>) numera los vértices de 0 a <span class="math">V-1</span> y guarda una tabla de <span class="math">V \times V</span> con un 1 en la fila <span class="math">u</span> y la columna <span class="math">v</span> si hay un arco de <span class="math">u</span> a <span class="math">v</span>. En un grafo no dirigido es simétrica; en uno ponderado, la casilla guarda el peso, y la lista, pares (vecino, peso).</p></div><figure class="fig fig-comparacion" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 470" style="min-width:600px" role="img" aria-label="El grafo de recomendaciones guardado de dos maneras. A la izquierda, la lista de adyacencia: cada producto con la lista de los productos a los que apunta, por ejemplo CA con LI, OL y PA. A la derecha, la matriz de 9 por 9 con un 1 en la fila u y la columna v si hay un arco de u a v; tiene 13 unos. Abajo, una tabla: la lista ocupa V + E = 22 casillas y la matriz V² = 81; la matriz responde si hay un arco en O(1), y la lista recorre los vecinos en O(grado) y todo el grafo en O(V + E), frente a O(V²) de la matriz." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" class="t t-xs t-b t-m">LISTA DE ADYACENCIA</text>
+<rect x="20" y="36" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="51" class="t t-b t-mono" text-anchor="middle">CA</text>
+<path d="M62.0 47.0L76.0 47.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="36" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="51" class="t t-mono" text-anchor="middle">LI</text>
+<path d="M114.0 47.0L128.0 47.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="130" y="36" width="38" height="22" rx="5" class="caja"/>
+<text x="149" y="51" class="t t-mono" text-anchor="middle">OL</text>
+<path d="M166.0 47.0L180.0 47.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="182" y="36" width="38" height="22" rx="5" class="caja"/>
+<text x="201" y="51" class="t t-mono" text-anchor="middle">PA</text>
+<rect x="20" y="66" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="81" class="t t-b t-mono" text-anchor="middle">LI</text>
+<path d="M62.0 77.0L76.0 77.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="66" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="81" class="t t-mono" text-anchor="middle">SA</text>
+<path d="M114.0 77.0L128.0 77.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="130" y="66" width="38" height="22" rx="5" class="caja"/>
+<text x="149" y="81" class="t t-mono" text-anchor="middle">OL</text>
+<rect x="20" y="96" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="111" class="t t-b t-mono" text-anchor="middle">SA</text>
+<path d="M62.0 107.0L76.0 107.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="96" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="111" class="t t-mono" text-anchor="middle">CA</text>
+<rect x="20" y="126" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="141" class="t t-b t-mono" text-anchor="middle">OL</text>
+<path d="M62.0 137.0L76.0 137.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="126" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="141" class="t t-mono" text-anchor="middle">RE</text>
+<rect x="20" y="156" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="171" class="t t-b t-mono" text-anchor="middle">PA</text>
+<path d="M62.0 167.0L76.0 167.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="156" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="171" class="t t-mono" text-anchor="middle">AU</text>
+<path d="M114.0 167.0L128.0 167.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="130" y="156" width="38" height="22" rx="5" class="caja"/>
+<text x="149" y="171" class="t t-mono" text-anchor="middle">RE</text>
+<rect x="20" y="186" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="201" class="t t-b t-mono" text-anchor="middle">AU</text>
+<path d="M62.0 197.0L76.0 197.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="186" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="201" class="t t-mono" text-anchor="middle">CG</text>
+<rect x="20" y="216" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="231" class="t t-b t-mono" text-anchor="middle">CG</text>
+<path d="M62.0 227.0L76.0 227.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="216" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="231" class="t t-mono" text-anchor="middle">PA</text>
+<rect x="20" y="246" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="261" class="t t-b t-mono" text-anchor="middle">RE</text>
+<path d="M62.0 257.0L76.0 257.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="246" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="261" class="t t-mono" text-anchor="middle">BL</text>
+<rect x="20" y="276" width="40" height="22" rx="5" class="c-red"/>
+<text x="40" y="291" class="t t-b t-mono" text-anchor="middle">BL</text>
+<path d="M62.0 287.0L76.0 287.0" class="ln" marker-end="url(#m082-muted)"/>
+<rect x="78" y="276" width="38" height="22" rx="5" class="caja"/>
+<text x="97" y="291" class="t t-mono" text-anchor="middle">RE</text>
+<defs>
+<marker id="m082-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="400" y="22" class="t t-xs t-b t-m">MATRIZ DE ADYACENCIA (FILA → COLUMNA)</text>
+<text x="453" y="44" class="t t-s t-mono" text-anchor="middle">CA</text>
+<text x="432" y="67" class="t t-s t-mono" text-anchor="end">CA</text>
+<text x="479" y="44" class="t t-s t-mono" text-anchor="middle">LI</text>
+<text x="432" y="93" class="t t-s t-mono" text-anchor="end">LI</text>
+<text x="505" y="44" class="t t-s t-mono" text-anchor="middle">SA</text>
+<text x="432" y="119" class="t t-s t-mono" text-anchor="end">SA</text>
+<text x="531" y="44" class="t t-s t-mono" text-anchor="middle">OL</text>
+<text x="432" y="145" class="t t-s t-mono" text-anchor="end">OL</text>
+<text x="557" y="44" class="t t-s t-mono" text-anchor="middle">PA</text>
+<text x="432" y="171" class="t t-s t-mono" text-anchor="end">PA</text>
+<text x="583" y="44" class="t t-s t-mono" text-anchor="middle">AU</text>
+<text x="432" y="197" class="t t-s t-mono" text-anchor="end">AU</text>
+<text x="609" y="44" class="t t-s t-mono" text-anchor="middle">CG</text>
+<text x="432" y="223" class="t t-s t-mono" text-anchor="end">CG</text>
+<text x="635" y="44" class="t t-s t-mono" text-anchor="middle">RE</text>
+<text x="432" y="249" class="t t-s t-mono" text-anchor="end">RE</text>
+<text x="661" y="44" class="t t-s t-mono" text-anchor="middle">BL</text>
+<text x="432" y="275" class="t t-s t-mono" text-anchor="end">BL</text>
+<rect x="440" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="50" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="479" y="67" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="492" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="50" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="531" y="67" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="544" y="50" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="557" y="67" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="570" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="50" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="67" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="76" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="505" y="93" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="518" y="76" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="531" y="93" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="544" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="76" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="93" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="102" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="453" y="119" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="466" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="102" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="119" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="128" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="635" y="145" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="648" y="128" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="145" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="154" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="583" y="171" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="596" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="154" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="635" y="171" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="648" y="154" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="171" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="180" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="609" y="197" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="622" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="180" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="197" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="206" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="557" y="223" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="570" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="206" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="223" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="440" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="232" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="635" y="249" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="648" y="232" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="661" y="249" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="440" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="453" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="466" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="479" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="492" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="505" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="518" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="531" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="544" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="557" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="570" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="583" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="596" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="609" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="622" y="258" width="26" height="26" class="c-red" style="stroke-width:.8"/>
+<text x="635" y="275" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="648" y="258" width="26" height="26" class="caja" style="stroke-width:.8"/>
+<text x="661" y="275" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<text x="20" y="340" class="t t-xs t-b t-m">CUÁNTO CUESTA CADA OPERACIÓN (V = 9 VÉRTICES, E = 13 ARCOS)</text>
+<text x="20" y="366" class="t t-b"></text>
+<text x="290" y="366" class="t t-b">lista</text>
+<text x="520" y="366" class="t t-b">matriz</text>
+<path d="M20.0 374.0L740.0 374.0" class="ln" style="stroke-width:.6"/>
+<text x="20" y="390" class="t">memoria</text>
+<text x="290" y="390" class="t t-mono">V + E = 22 casillas</text>
+<text x="520" y="390" class="t t-mono">V² = 81 casillas</text>
+<path d="M20.0 398.0L740.0 398.0" class="ln" style="stroke-width:.6"/>
+<text x="20" y="414" class="t">¿hay arco de u a v?</text>
+<text x="290" y="414" class="t t-mono">O(grado de u)</text>
+<text x="520" y="414" class="t t-mono">O(1): una casilla</text>
+<path d="M20.0 422.0L740.0 422.0" class="ln" style="stroke-width:.6"/>
+<text x="20" y="438" class="t">recorrer los vecinos de u</text>
+<text x="290" y="438" class="t t-mono">O(grado de u)</text>
+<text x="520" y="438" class="t t-mono">O(V): toda la fila</text>
+<path d="M20.0 446.0L740.0 446.0" class="ln" style="stroke-width:.6"/>
+<text x="20" y="462" class="t">recorrer todo el grafo</text>
+<text x="290" y="462" class="t t-mono">O(V + E)</text>
+<text x="520" y="462" class="t t-mono">O(V²)</text>
+</svg></div><figcaption><b>El grafo de recomendaciones guardado de dos maneras.</b> A la izquierda, la lista de adyacencia: cada producto con los productos a los que apunta, por ejemplo la cafetera (CA) con la licuadora, la olla y el parlante. A la derecha, la matriz de 9 × 9, con un 1 en la fila u y la columna v si hay un arco de u a v: trece unos y sesenta y ocho ceros. Abajo, el costo de cada operación: la lista ocupa V + E = 22 casillas y la matriz V² = 81; la matriz responde en un paso si hay un arco, y la lista recorre los vecinos de un vértice en O(grado) y todo el grafo en O(V + E), frente a O(V²) de la matriz.</figcaption></figure><div class="prose"><p>El costo de recorrer todo el grafo con la lista sale del <b>lema del apretón de manos</b> (<i>handshaking lemma</i>): en un grafo no dirigido la suma de los grados es <span class="math">2E</span>, porque cada arista se cuenta desde sus dos extremos, y en uno dirigido la suma de los grados de salida es <span class="math">E</span>.</p><p>En un grafo disperso la diferencia es enorme: una red de un millón de esquinas ocupa unos pocos millones de casillas como lista y un billón (<span class="math">10^{12}</span>) como matriz, casi todas ceros. La matriz gana cuando el grafo es denso o cuando el algoritmo pregunta muchas veces «¿hay arco de <span class="math">u</span> a <span class="math">v</span>?», como el de Floyd-Warshall del capítulo 9. Una tercera opción guarda los vecinos en un <code>set</code>, la tabla hash del capítulo 5: responde esa pregunta en <span class="math">O(1)</span> esperado y ocupa <span class="math">\Theta(V + E)</span>. NetworkX, la biblioteca de grafos más usada en Python, guarda un diccionario de diccionarios, y <code>scipy.sparse.csgraph</code>, una matriz dispersa (<i>sparse matrix</i>) que solo almacena las casillas distintas de cero.</p></div></section>
+<section><h2>Búsqueda en anchura (BFS): distancias en número de saltos</h2><div class="prose"><p>El área de reparto quiere saber cuántas avenidas, como mínimo, separan el depósito de Puerto de cada barrio.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una piedra cae en un estanque. La onda llega primero a todo lo que está a un palmo, después a lo que está a dos palmos, y nunca toca un punto lejano antes que uno cercano. Un rumor hace lo mismo: el primer día lo saben los vecinos de quien lo contó; el segundo, los vecinos de los vecinos.</p></div><div class="prose"><p>La <b>búsqueda en anchura</b> (<i>breadth-first search</i>, BFS) recorre el grafo así, por capas. Parte de un vértice <b>origen</b> (<i>source</i>) <span class="math">s</span> y usa una <b>cola</b> (<i>queue</i>), la del capítulo 4, donde sale primero el que entró primero:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln">def bfs(ady, s):</span>
+<span class="ln">    dist = {s: 0}</span>
+<span class="ln">    padre = {s: None}</span>
+<span class="ln">    cola = deque([s])</span>
+<span class="ln">    while cola:</span>
+<span class="ln">        u = cola.popleft()</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in dist:          # v no se había descubierto</span>
+<span class="ln">                dist[v] = dist[u] + 1</span>
+<span class="ln">                padre[v] = u</span>
+<span class="ln">                cola.append(v)</span>
+<span class="ln">    return dist, padre</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada vértice tiene un color: <b>blanco</b> si no se descubrió (en el código, no está en <code>dist</code>); <b>gris</b> si está en la cola; <b>negro</b> si ya salió y se miraron sus vecinos. Las flechas de <code>padre</code> forman el <b>árbol de BFS</b> (<i>breadth-first tree</i>): siguiéndolas desde cualquier vértice se vuelve al origen.</p></div><figure class="fig fig-flujo" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 790 472" style="min-width:620px" role="img" aria-label="BFS sobre la ciudad desde Puerto. Puerto, en rosa, está a 0 saltos; Centro, Mirador y Bellavista, en ámbar, a 1; La Vega, El Prado, San Rafael y Los Cedros, en azul, a 2. En verde, el árbol de BFS: P–C, P–M, P–B, C–V, C–D, M–R y B–E. A la derecha, la cola en cada paso: empieza con P; al sacar P entran C, M y B; al sacar C entran V y D; al sacar M entra R; al sacar B entra E, y al final se vacía. Abajo, una nota: C–M, V–D, V–R, D–E y R–E unen barrios de la misma capa y cada una cierra un ciclo impar, por eso la ciudad no es bipartita." xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" class="t t-xs t-b t-m">BFS DESDE PUERTO: CAPAS DE 0, 1 Y 2 SALTOS</text>
+<path d="M73.5 238.5L35.5 86.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M73.5 238.5L225.5 143.5" class="ln ln-d"/>
+<path d="M73.5 238.5L225.5 295.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M73.5 238.5L111.5 390.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M35.5 86.5L225.5 143.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M35.5 86.5L529.5 86.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M225.5 143.5L225.5 295.5" class="ln ln-d"/>
+<path d="M225.5 295.5L111.5 390.5" class="ln ln-d"/>
+<path d="M225.5 295.5L396.5 219.5" class="ln ln-d"/>
+<path d="M111.5 390.5L415.5 390.5" class="ln ln-d"/>
+<path d="M396.5 219.5L415.5 390.5" class="ln ln-d"/>
+<path d="M396.5 219.5L529.5 86.5" class="ln ln-d"/>
+<path d="M415.5 390.5L529.5 86.5" class="ln s-enl" style="stroke-width:3.5"/>
+<path d="M225.5 143.5L396.5 219.5" class="ln s-enl" style="stroke-width:3.5"/>
+<circle cx="35.5" cy="86.5" r="16" class="c-apl"/><text x="35.5" y="91" class="t t-b" text-anchor="middle">P</text>
+<rect x="13.5" y="104.5" width="44" height="17" rx="5" class="caja"/><text x="35.5" y="116.5" class="t t-s t-mono" text-anchor="middle">d = 0</text>
+<circle cx="225.5" cy="143.5" r="16" class="c-fis"/><text x="225.5" y="148" class="t t-b" text-anchor="middle">M</text>
+<rect x="203.5" y="161.5" width="44" height="17" rx="5" class="caja"/><text x="225.5" y="173.5" class="t t-s t-mono" text-anchor="middle">d = 1</text>
+<circle cx="529.5" cy="86.5" r="16" class="c-fis"/><text x="529.5" y="91" class="t t-b" text-anchor="middle">B</text>
+<rect x="507.5" y="104.5" width="44" height="17" rx="5" class="caja"/><text x="529.5" y="116.5" class="t t-s t-mono" text-anchor="middle">d = 1</text>
+<circle cx="396.5" cy="219.5" r="16" class="c-red"/><text x="396.5" y="224" class="t t-b" text-anchor="middle">R</text>
+<rect x="374.5" y="237.5" width="44" height="17" rx="5" class="caja"/><text x="396.5" y="249.5" class="t t-s t-mono" text-anchor="middle">d = 2</text>
+<circle cx="73.5" cy="238.5" r="16" class="c-fis"/><text x="73.5" y="243" class="t t-b" text-anchor="middle">C</text>
+<rect x="51.5" y="256.5" width="44" height="17" rx="5" class="caja"/><text x="73.5" y="268.5" class="t t-s t-mono" text-anchor="middle">d = 1</text>
+<circle cx="225.5" cy="295.5" r="16" class="c-red"/><text x="225.5" y="300" class="t t-b" text-anchor="middle">V</text>
+<rect x="203.5" y="313.5" width="44" height="17" rx="5" class="caja"/><text x="225.5" y="325.5" class="t t-s t-mono" text-anchor="middle">d = 2</text>
+<circle cx="111.5" cy="390.5" r="16" class="c-red"/><text x="111.5" y="395" class="t t-b" text-anchor="middle">D</text>
+<rect x="89.5" y="408.5" width="44" height="17" rx="5" class="caja"/><text x="111.5" y="420.5" class="t t-s t-mono" text-anchor="middle">d = 2</text>
+<circle cx="415.5" cy="390.5" r="16" class="c-red"/><text x="415.5" y="395" class="t t-b" text-anchor="middle">E</text>
+<rect x="393.5" y="408.5" width="44" height="17" rx="5" class="caja"/><text x="415.5" y="420.5" class="t t-s t-mono" text-anchor="middle">d = 2</text>
+<text x="610" y="60" class="t t-xs t-b t-m">LA COLA, PASO A PASO</text>
+<text x="610" y="90" class="t t-s t-b">inicio</text>
+<rect x="610" y="96" width="160" height="22" rx="5" class="c-fis"/>
+<text x="618" y="111" class="t t-s t-mono">P</text>
+<text x="610" y="136" class="t t-s t-b">saca P</text>
+<rect x="610" y="142" width="160" height="22" rx="5" class="c-fis"/>
+<text x="618" y="157" class="t t-s t-mono">C M B</text>
+<text x="610" y="182" class="t t-s t-b">saca C</text>
+<rect x="610" y="188" width="160" height="22" rx="5" class="c-fis"/>
+<text x="618" y="203" class="t t-s t-mono">M B V D</text>
+<text x="610" y="228" class="t t-s t-b">saca M</text>
+<rect x="610" y="234" width="160" height="22" rx="5" class="c-fis"/>
+<text x="618" y="249" class="t t-s t-mono">B V D R</text>
+<text x="610" y="274" class="t t-s t-b">saca B</text>
+<rect x="610" y="280" width="160" height="22" rx="5" class="c-fis"/>
+<text x="618" y="295" class="t t-s t-mono">V D R E</text>
+<text x="610" y="320" class="t t-s t-b">saca V, D, R, E</text>
+<rect x="610" y="326" width="160" height="22" rx="5" class="caja"/>
+<text x="618" y="341" class="t t-s t-mono">vacía</text>
+<text x="20" y="444" class="t t-s t-m">En verde, el árbol de BFS: cada barrio cuelga del que lo descubrió. Punteadas, las avenidas que BFS mira pero no usa.</text>
+<text x="20" y="462" class="t t-s t-m">C–M, V–D, V–R, D–E y R–E unen dos barrios de la misma capa: cada una cierra un ciclo impar, y por eso la ciudad no es bipartita.</text>
+</svg></div><figcaption><b>BFS sobre la ciudad desde Puerto.</b> Puerto está a 0 saltos; Centro, Mirador y Bellavista, a 1; La Vega, El Prado, San Rafael y Los Cedros, a 2. En verde, el árbol de BFS: P–C, P–M, P–B, C–V, C–D, M–R y B–E. Punteadas, las avenidas que BFS mira pero no usa. A la derecha, la cola en cada paso: empieza con P; al sacar P entran C, M y B; al sacar C entran V y D; al sacar M entra R; al sacar B entra E; los de la capa 2 salen sin agregar a nadie y la cola se vacía. Abajo, las cinco avenidas que unen dos barrios de una misma capa: cada una cierra un ciclo impar.</figcaption></figure><div class="prose"><p>Sea <span class="math">\delta(s, v)</span> la <b>distancia en saltos</b> (<i>shortest-path distance</i>): el menor número de aristas de un camino de <span class="math">s</span> a <span class="math">v</span>, o <span class="math">\infty</span> si <span class="math">v</span> no es alcanzable. BFS promete que <code>dist[v]</code> es exactamente <span class="math">\delta(s, v)</span>, y la demostración se apoya en una propiedad de la cola.</p></div><div class="enunciado enunciado-lema" id="c8-cola"><p class="enunciado-t"><b>Lema 8.1</b> <span class="nombre">(la cola de BFS está ordenada por capas)</span></p><p>En todo momento, si la cola contiene <span class="math">v_1, v_2, \dots, v_r</span>, con <span class="math">v_1</span> al frente, entonces <span class="math">\text{dist}[v_1] \le \text{dist}[v_2] \le \dots \le \text{dist}[v_r] \le \text{dist}[v_1] + 1</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-cola">Lema 8.1</a></summary><p>Por inducción en las operaciones sobre la cola. Al inicio solo está <span class="math">s</span>. Si se saca <span class="math">v_1</span>, la cadena de <span class="math">v_2, \dots, v_r</span> sigue en pie, y <span class="math">\text{dist}[v_r] \le \text{dist}[v_1] + 1 \le \text{dist}[v_2] + 1</span>. Si se agrega <span class="math">v</span> mientras se procesa <span class="math">u</span>, que acaba de salir del frente, entonces <span class="math">\text{dist}[v] = \text{dist}[u] + 1</span>; como <span class="math">u</span> era el frente, <span class="math">\text{dist}[v_r] \le \text{dist}[u] + 1 = \text{dist}[v] \le \text{dist}[v_1] + 1</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c8-bfs"><p class="enunciado-t"><b>Teorema 8.2</b> <span class="nombre">(corrección de BFS)</span></p><p>Al terminar <code>bfs(ady, s)</code>, un vértice <span class="math">v</span> tiene <code>dist[v]</code> si y solo si es alcanzable desde <span class="math">s</span>, y en ese caso <span class="math">\text{dist}[v] = \delta(s, v)</span>. El camino que sigue <code>padre</code> desde <span class="math">v</span> es un camino mínimo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-bfs">Teorema 8.2</a></summary><p><b>Idea:</b> si algún vértice quedara mal, se toma el más cercano al origen y se contradice el lema.</p><p>Por inducción, <code>dist[v]</code> es el largo de un camino real, el de <code>padre</code>, así que <span class="math">\text{dist}[v] \ge \delta(s, v)</span>. Supón que algún vértice alcanzable termina sin <code>dist</code> o con <span class="math">\text{dist}[v] &gt; \delta(s, v)</span>, y elige el de <span class="math">\delta(s, v)</span> más chico. No es <span class="math">s</span>, así que tiene un camino mínimo <span class="math">s \leadsto u \to v</span> con <span class="math">\delta(s, u) = \delta(s, v) - 1</span>, y por la elección de <span class="math">v</span>, <span class="math">u</span> quedó bien: entró a la cola con <span class="math">\text{dist}[u] = \delta(s, u)</span> y salió. Al salir, BFS miró la arista <span class="math">(u, v)</span>. Si <span class="math">v</span> era blanco, recibió <span class="math">\text{dist}[u] + 1 = \delta(s, v)</span>. Si no, ya estaba descubierto: o salió antes que <span class="math">u</span>, y por el lema <span class="math">\text{dist}[v] \le \text{dist}[u]</span>, o estaba en la cola, y <span class="math">\text{dist}[v] \le \text{dist}[u] + 1</span>. Siempre <span class="math">\text{dist}[v] \le \delta(s, v)</span>: contradicción. Los no alcanzables nunca se descubren, porque BFS solo sigue aristas. Y como cada <code>padre</code> está una capa más cerca, el camino de <code>padre</code> tiene <span class="math">\text{dist}[v]</span> aristas. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c8-costo"><p class="enunciado-t"><b>Teorema 8.3</b> <span class="nombre">(costo de BFS)</span></p><p>Con listas de adyacencia, BFS cuesta <span class="math">O(V + E)</span>; con matriz, <span class="math">O(V^2)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-costo">Teorema 8.3</a></summary><p>Un vértice entra a la cola solo si es blanco y en ese momento deja de serlo: entra y sale a lo sumo una vez. Al salir <span class="math">u</span> se recorre su lista, con trabajo constante por entrada, y la suma de los largos de las listas es <span class="math">E</span> (dirigido) o <span class="math">2E</span> (no dirigido). Con la matriz, cada vértice lee su fila entera: <span class="math">V \cdot V</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Desde Puerto, BFS dice que Los Cedros está a 2 saltos, por P–B–E, que suma 12 km. Pero el camino más corto <b>en km</b> es P–C–D–E, de 11 km y 3 avenidas: menos tramos no es menos km. Con pesos hace falta el algoritmo de Dijkstra, que es BFS con la cola de prioridad (<i>priority queue</i>) del capítulo 7 en lugar de una cola común: el capítulo 9.</p><p>Edward Moore publicó BFS en 1959 para salir de un laberinto por el camino más corto, y C. Y. Lee, en 1961, para trazar las conexiones de un circuito. Hoy está detrás del «contacto de 2.º grado» de las redes sociales y de los rastreadores web (<i>web crawlers</i>).</p></div></section>
+<section><h2>Búsqueda en profundidad (DFS): tiempos de descubrimiento y de fin, y la clasificación de aristas</h2><div class="analogia"><b>Imagínalo así</b><p>En un laberinto sin mapa sirve el hilo de Ariadna: avanza siempre por un pasillo nuevo, desenrollando el hilo; en un callejón o en un lugar conocido, enrolla hasta la última bifurcación con un pasillo sin explorar. Así se recorre todo y se vuelve a la entrada. Charles Trémaux convirtió esa regla en método en el siglo XIX, y Édouard Lucas lo publicó en 1882.</p></div><div class="prose"><p>La <b>búsqueda en profundidad</b> (<i>depth-first search</i>, DFS) es ese método: se mete por un camino tan hondo como puede y retrocede solo cuando no queda nada nuevo. En la versión recursiva, la pila de llamadas (<i>call stack</i>) del capítulo 2 hace de hilo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def dfs(ady):</span>
+<span class="ln">    d, f, t = {}, {}, 0</span>
+<span class="ln">    def visitar(u):</span>
+<span class="ln">        nonlocal t</span>
+<span class="ln">        t += 1</span>
+<span class="ln">        d[u] = t                       # u se descubre: pasa a gris</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in d:</span>
+<span class="ln">                visitar(v)</span>
+<span class="ln">        t += 1</span>
+<span class="ln">        f[u] = t                       # u termina: pasa a negro</span>
+<span class="ln">    for u in ady:</span>
+<span class="ln">        if u not in d:</span>
+<span class="ln">            visitar(u)</span>
+<span class="ln">    return d, f</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>DFS lleva un reloj <code>t</code> y marca cada vértice dos veces: su <b>tiempo de descubrimiento</b> (<i>discovery time</i>) <span class="math">d[u]</span>, al entrar, y su <b>tiempo de fin</b> (<i>finishing time</i>) <span class="math">f[u]</span>, al salir. Entre los dos, <span class="math">u</span> está gris: en la pila de llamadas. El ciclo de afuera vuelve a empezar desde cada vértice que quedó blanco, así que DFS recorre todo el grafo y deja un <b>bosque de DFS</b> (<i>depth-first forest</i>). Cuesta <span class="math">O(V + E)</span>, por el mismo argumento que BFS.</p></div><div class="enunciado enunciado-teorema" id="c8-parentesis"><p class="enunciado-t"><b>Teorema 8.4</b> <span class="nombre">(teorema del paréntesis)</span></p><p>En una DFS, para dos vértices cualesquiera <span class="math">u</span> y <span class="math">v</span> pasa exactamente una de tres cosas: los intervalos <span class="math">[d[u], f[u]]</span> y <span class="math">[d[v], f[v]]</span> están separados; el de <span class="math">v</span> está dentro del de <span class="math">u</span>, y <span class="math">v</span> es descendiente de <span class="math">u</span>; o al revés.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-parentesis">Teorema 8.4</a></summary><p>Supón <span class="math">d[u] &lt; d[v]</span>. Si <span class="math">d[v] &lt; f[u]</span>, <span class="math">v</span> se descubrió con <span class="math">u</span> en la pila, así que <code>visitar(v)</code> corre dentro de <code>visitar(u)</code>: <span class="math">v</span> es descendiente de <span class="math">u</span>, y la llamada anidada termina antes, <span class="math">f[v] &lt; f[u]</span>. Si <span class="math">f[u] &lt; d[v]</span>, los intervalos están separados, y ninguno desciende del otro porque al descubrirse <span class="math">v</span>, <span class="math">u</span> ya no estaba en la pila. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>De este teorema sale el del <b>camino blanco</b> (<i>white-path theorem</i>): <span class="math">v</span> termina como descendiente de <span class="math">u</span> si y solo si, en el momento <span class="math">d[u]</span>, hay un camino de <span class="math">u</span> a <span class="math">v</span> hecho solo de vértices blancos.</p><h3>La clasificación de aristas</h3><p>Cada arco <span class="math">(u, v)</span> que DFS examina cae en una de cuatro clases, según el color de <span class="math">v</span> en ese momento:</p><ul><li><b>De árbol</b> (<i>tree edge</i>): <span class="math">v</span> es blanco, y DFS baja por ella.</li><li><b>De retroceso</b> (<i>back edge</i>): <span class="math">v</span> es gris, un antepasado de <span class="math">u</span> en la pila. Cierra un ciclo.</li><li><b>De avance</b> (<i>forward edge</i>): <span class="math">v</span> es negro y <span class="math">d[u] &lt; d[v]</span>: un descendiente ya terminado, alcanzado por un atajo.</li><li><b>De cruce</b> (<i>cross edge</i>): <span class="math">v</span> es negro y <span class="math">d[u] &gt; d[v]</span>: un vértice de otra rama que terminó antes.</li></ul></div><figure class="fig fig-flujo" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 540" style="min-width:680px" role="img" aria-label="DFS sobre el grafo de recomendaciones, empezando en la Cafetera y mirando los vecinos en orden. Cada producto lleva su tiempo de descubrimiento y de fin: CA 1/18, LI 2/11, SA 3/4, OL 5/10, RE 6/9, BL 7/8, PA 12/17, AU 13/16 y CG 14/15. En verde continuo, los arcos de árbol; en rosa punteado, los de retroceso SA→CA, BL→RE y CG→PA, que delatan ciclos; en morado, el arco de avance CA→OL; en ámbar punteado, el de cruce PA→RE. A la derecha, los intervalos [d, f] dibujados sobre una línea de tiempo de 1 a 18: se anidan como paréntesis." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m084-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="m084-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="m084-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m084-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">DFS DESDE LA CAFETERA: DESCUBRIMIENTO / FIN Y CLASES DE ARCOS</text>
+<path d="M127.1 107.8L225.9 76.7" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M244.0 90.0L244.0 149.8" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M226.4 161.6L126.6 120.7" class="ln s-apl" style="stroke-dasharray:6 4;stroke-width:2" marker-end="url(#m084-apl)"/>
+<path d="M128.0 113.5L387.0 113.5" class="ln s-tra" style="stroke-width:2" marker-end="url(#m084-tra)"/>
+<path d="M109.0 132.5L109.0 273.0" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M262.4 75.8L387.6 108.7" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M406.0 132.5L406.0 273.0" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M126.7 298.8L235.3 340.4" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M234.9 353.1L127.1 388.1" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M109.0 375.0L109.0 311.0" class="ln s-apl" style="stroke-dasharray:6 4;stroke-width:2" marker-end="url(#m084-apl)"/>
+<path d="M128.0 292.0L387.0 292.0" class="ln s-fis" style="stroke-dasharray:2 4;stroke-width:2.2" marker-end="url(#m084-fis)"/>
+<path d="M422.1 302.7Q476.0 340.6 537.1 354.3" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<path d="M542.9 349.3Q489.0 311.4 427.9 297.7" class="ln s-apl" style="stroke-dasharray:6 4;stroke-width:2" marker-end="url(#m084-apl)"/>
+<circle cx="109" cy="113.5" r="17" class="caja"/><text x="109" y="118" class="t t-b" text-anchor="middle">CA</text>
+<rect x="91.0" y="133.5" width="36" height="17" rx="5" class="caja"/><text x="109" y="145.5" class="t t-s t-mono" text-anchor="middle">1/18</text>
+<circle cx="244" cy="71" r="17" class="caja"/><text x="244" y="75.5" class="t t-b" text-anchor="middle">LI</text>
+<rect x="226.0" y="35.0" width="36" height="17" rx="5" class="caja"/><text x="244" y="47" class="t t-s t-mono" text-anchor="middle">2/11</text>
+<circle cx="244" cy="168.75" r="17" class="caja"/><text x="244" y="173.25" class="t t-b" text-anchor="middle">SA</text>
+<rect x="229.5" y="188.8" width="29" height="17" rx="5" class="caja"/><text x="244" y="200.75" class="t t-s t-mono" text-anchor="middle">3/4</text>
+<circle cx="406" cy="113.5" r="17" class="caja"/><text x="406" y="118" class="t t-b" text-anchor="middle">OL</text>
+<rect x="388.0" y="133.5" width="36" height="17" rx="5" class="caja"/><text x="406" y="145.5" class="t t-s t-mono" text-anchor="middle">5/10</text>
+<circle cx="109" cy="292" r="17" class="caja"/><text x="109" y="296.5" class="t t-b" text-anchor="middle">PA</text>
+<rect x="87.5" y="312.0" width="43" height="17" rx="5" class="caja"/><text x="109" y="324" class="t t-s t-mono" text-anchor="middle">12/17</text>
+<circle cx="253" cy="347.25" r="17" class="caja"/><text x="253" y="351.75" class="t t-b" text-anchor="middle">AU</text>
+<rect x="231.5" y="367.2" width="43" height="17" rx="5" class="caja"/><text x="253" y="379.25" class="t t-s t-mono" text-anchor="middle">13/16</text>
+<circle cx="109" cy="394" r="17" class="caja"/><text x="109" y="398.5" class="t t-b" text-anchor="middle">CG</text>
+<rect x="87.5" y="414.0" width="43" height="17" rx="5" class="caja"/><text x="109" y="426" class="t t-s t-mono" text-anchor="middle">14/15</text>
+<circle cx="406" cy="292" r="17" class="caja"/><text x="406" y="296.5" class="t t-b" text-anchor="middle">RE</text>
+<rect x="391.5" y="312.0" width="29" height="17" rx="5" class="caja"/><text x="406" y="324" class="t t-s t-mono" text-anchor="middle">6/9</text>
+<circle cx="559" cy="360" r="17" class="caja"/><text x="559" y="364.5" class="t t-b" text-anchor="middle">BL</text>
+<rect x="544.5" y="380.0" width="29" height="17" rx="5" class="caja"/><text x="559" y="392" class="t t-s t-mono" text-anchor="middle">7/8</text>
+<path d="M24.0 456.0L60.0 456.0" class="ln s-enl" style="stroke-width:3" marker-end="url(#m084-enl)"/>
+<text x="70" y="460" class="t t-s">árbol: descubre un vértice nuevo</text>
+<path d="M24.0 476.0L60.0 476.0" class="ln s-apl" style="stroke-dasharray:6 4;stroke-width:2" marker-end="url(#m084-apl)"/>
+<text x="70" y="480" class="t t-s">retroceso: vuelve a un antepasado (ciclo)</text>
+<path d="M24.0 496.0L60.0 496.0" class="ln s-tra" style="stroke-width:2" marker-end="url(#m084-tra)"/>
+<text x="70" y="500" class="t t-s">avance: salta a un descendiente ya terminado</text>
+<path d="M24.0 516.0L60.0 516.0" class="ln s-fis" style="stroke-dasharray:2 4;stroke-width:2.2" marker-end="url(#m084-fis)"/>
+<text x="70" y="520" class="t t-s">cruce: va a otra rama ya terminada</text>
+<text x="600" y="60" class="t t-xs t-b t-m">LOS INTERVALOS [d, f] SE ANIDAN COMO PARÉNTESIS</text>
+<rect x="600" y="90" width="284" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="606" y="105" class="t t-s t-b">CA</text>
+<rect x="616" y="124" width="156" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="622" y="139" class="t t-s t-b">LI</text>
+<rect x="632" y="158" width="28" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="638" y="173" class="t t-s t-b">SA</text>
+<rect x="664" y="158" width="92" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="670" y="173" class="t t-s t-b">OL</text>
+<rect x="680" y="192" width="60" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="686" y="207" class="t t-s t-b">RE</text>
+<rect x="696" y="226" width="28" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="702" y="241" class="t t-s t-b">BL</text>
+<rect x="776" y="124" width="92" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="782" y="139" class="t t-s t-b">PA</text>
+<rect x="792" y="158" width="60" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="798" y="173" class="t t-s t-b">AU</text>
+<rect x="808" y="192" width="28" height="22" rx="6" class="c-red" style="opacity:.9"/>
+<text x="814" y="207" class="t t-s t-b">CG</text>
+<text x="606" y="290" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<text x="622" y="290" class="t t-xs t-mono t-m" text-anchor="middle">2</text>
+<text x="638" y="290" class="t t-xs t-mono t-m" text-anchor="middle">3</text>
+<text x="654" y="290" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<text x="670" y="290" class="t t-xs t-mono t-m" text-anchor="middle">5</text>
+<text x="686" y="290" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<text x="702" y="290" class="t t-xs t-mono t-m" text-anchor="middle">7</text>
+<text x="718" y="290" class="t t-xs t-mono t-m" text-anchor="middle">8</text>
+<text x="734" y="290" class="t t-xs t-mono t-m" text-anchor="middle">9</text>
+<text x="750" y="290" class="t t-xs t-mono t-m" text-anchor="middle">10</text>
+<text x="766" y="290" class="t t-xs t-mono t-m" text-anchor="middle">11</text>
+<text x="782" y="290" class="t t-xs t-mono t-m" text-anchor="middle">12</text>
+<text x="798" y="290" class="t t-xs t-mono t-m" text-anchor="middle">13</text>
+<text x="814" y="290" class="t t-xs t-mono t-m" text-anchor="middle">14</text>
+<text x="830" y="290" class="t t-xs t-mono t-m" text-anchor="middle">15</text>
+<text x="846" y="290" class="t t-xs t-mono t-m" text-anchor="middle">16</text>
+<text x="862" y="290" class="t t-xs t-mono t-m" text-anchor="middle">17</text>
+<text x="878" y="290" class="t t-xs t-mono t-m" text-anchor="middle">18</text>
+<text x="600" y="312" class="t t-s t-m">tiempo →</text>
+<text x="600" y="340" class="t t-s">Dos intervalos nunca se cruzan a medias:</text>
+<text x="600" y="356" class="t t-s">o uno está dentro del otro (descendiente)</text>
+<text x="600" y="372" class="t t-s">o están separados (ramas distintas).</text>
+</svg></div><figcaption><b>DFS sobre el grafo de recomendaciones, desde la cafetera.</b> Cada producto lleva su tiempo de descubrimiento y de fin: CA 1/18, LI 2/11, SA 3/4, OL 5/10, RE 6/9, BL 7/8, PA 12/17, AU 13/16 y CG 14/15. En verde, los arcos de árbol; en rosa punteado, los de retroceso SA → CA, BL → RE y CG → PA, que delatan ciclos; en morado, el de avance CA → OL; en ámbar punteado, el de cruce PA → RE. A la derecha, los intervalos [d, f] sobre una línea de tiempo de 1 a 18: se anidan como paréntesis.</figcaption></figure><div class="prose"><p>En las recomendaciones, la DFS desde la cafetera baja por la licuadora hasta la sartén, cuyo arco vuelve a la cafetera, gris: retroceso, y el ciclo CA → LI → SA → CA. Cuando la cafetera mira por fin a la olla, la olla ya terminó en la rama de la licuadora: avance. Y el parlante apunta al reloj, que terminó en otra rama: cruce.</p><p>En un grafo <b>no dirigido</b> toda arista es de árbol o de retroceso: si <span class="math">\{u, v\}</span> fuera de avance o de cruce, <span class="math">v</span> habría terminado sin mirar su arista hacia <span class="math">u</span>, y DFS no termina un vértice sin mirar todas sus aristas.</p><p>Python corta la recursión a las 1.000 llamadas anidadas, y un camino de unos pocos miles de vértices basta para desbordarla. En grafos grandes se usa una pila explícita con, para cada vértice, el índice del próximo vecino por mirar; así está escrito el laboratorio. Apilar todos los vecinos de una vez también recorre todo, pero no da los mismos tiempos de fin, y las secciones siguientes los necesitan.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>BFS y DFS lado a lado: dibuja un grafo y mira las dos fronteras avanzar, con la cola y la pila a la vista</h3></div><p class="hint">Empieza con la ciudad y el origen en Puerto, y pulsa «Un paso» varias veces: BFS saca vértices del frente de la cola y escribe su distancia en saltos; DFS se mete por un camino y escribe d/f. Cambia a «Recomendaciones (dirigido)» y mira las aristas punteadas: las que no son de árbol. Después usa el lienzo vacío para dibujar tu propio grafo: ¿qué forma tiene que tener para que BFS y DFS descubran los vértices en el mismo orden? ¿Y para que la pila de DFS crezca tanto como el número de vértices?</p><style>
+[id="08-lab-1"] .c8l1-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+[id="08-lab-1"] .c8l1-rot{font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="08-lab-1"] canvas{touch-action:manipulation;cursor:pointer;border:1px solid var(--line)}
+[id="08-lab-1"] .c8l1-est{font:500 .84rem var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;margin-top:6px;display:grid;gap:3px;overflow-wrap:anywhere}
+[id="08-lab-1"] .c8l1-est b{font-family:var(--f-display)}
+[id="08-lab-1"] .c8l1-cel{display:inline-block;min-width:1.9em;padding:1px 4px;margin:1px;border-radius:4px;border:1px solid var(--c-fis);background:var(--c-fis-s);text-align:center}
+[id="08-lab-1"] .c8l1-cel.cur{border-color:var(--c-apl);background:var(--c-apl-s)}
+</style>
+<div class="btns" role="group" aria-label="Grafo de partida">
+  <button type="button" data-g="ciudad" aria-pressed="true">Ciudad Ejemplo</button>
+  <button type="button" data-g="reco" aria-pressed="false">Recomendaciones (dirigido)</button>
+  <button type="button" data-g="vacio" aria-pressed="false">Lienzo vacío</button>
+</div>
+<div class="btns" role="group" aria-label="Qué hace un toque en el lienzo">
+  <button type="button" data-m="origen" aria-pressed="true">Tocar: elegir origen</button>
+  <button type="button" data-m="nodo" aria-pressed="false">Tocar: agregar o quitar nodo</button>
+  <button type="button" data-m="arista" aria-pressed="false">Tocar dos nodos: unir o separar</button>
+</div>
+<div class="btns">
+  <button type="button" id="c8l1-paso" class="primary">Un paso</button>
+  <button type="button" id="c8l1-play" aria-pressed="false">Reproducir</button>
+  <button type="button" id="c8l1-fin">Hasta el final</button>
+  <button type="button" id="c8l1-cero">Reiniciar</button>
+</div>
+<div class="c8l1-dos">
+  <div><span class="c8l1-rot">BFS · búsqueda en anchura · usa una cola</span>
+    <canvas id="c8l1-cb" role="img" aria-label="El grafo recorrido por BFS: cada vértice muestra su distancia en saltos desde el origen"></canvas>
+    <div class="c8l1-est" id="c8l1-eb" aria-live="polite"></div></div>
+  <div><span class="c8l1-rot">DFS · búsqueda en profundidad · usa una pila</span>
+    <canvas id="c8l1-cd" role="img" aria-label="El grafo recorrido por DFS: cada vértice muestra su tiempo de descubrimiento y de fin"></canvas>
+    <div class="c8l1-est" id="c8l1-ed" aria-live="polite"></div></div>
+</div>
+<div class="legend"><span><i style="background:var(--card);border:1.5px solid var(--muted)"></i>sin descubrir (blanco)</span><span><i style="background:var(--c-fis-s);border:1.5px solid var(--c-fis)"></i>descubierto, en la cola o la pila (gris)</span><span><i style="background:var(--c-red-s);border:1.5px solid var(--c-red)"></i>terminado (negro)</span><span><i style="background:var(--c-enl)"></i>arista del árbol</span><span><i style="background:var(--c-apl)"></i>arista que se examina</span></div>
+<div class="readout texto" id="c8l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>BFS y DFS en Python, y el costo lineal medido</h3></div><p>Vas a recorrer la ciudad desde Puerto con BFS, clasificar los arcos de las recomendaciones con DFS y medir BFS en redes cada vez más grandes. Solo usa la biblioteca estándar. Crea la carpeta del curso con un entorno virtual (si ya la tienes de otro capítulo, basta con entrar y activarlo):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>recorridos.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""BFS y DFS sobre la ciudad y sobre el grafo de recomendaciones de la tienda."""</span>
+<span class="ln">import time</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln">AVENIDAS = [("C", "P", 3), ("C", "M", 2), ("C", "V", 4), ("C", "D", 5), ("P", "M", 4),</span>
+<span class="ln">            ("P", "B", 6), ("M", "V", 3), ("V", "D", 2), ("V", "R", 4), ("D", "E", 3),</span>
+<span class="ln">            ("R", "E", 5), ("R", "B", 2), ("E", "B", 6), ("M", "R", 7)]</span>
+<span class="ln">ciudad = {b: [] for b in "CPMVDREB"}          # lista de adyacencia, no dirigida</span>
+<span class="ln">for u, v, km in AVENIDAS:</span>
+<span class="ln">    ciudad[u].append(v)</span>
+<span class="ln">    ciudad[v].append(u)</span>
+<span class="ln"></span>
+<span class="ln">reco = {"CA": ["LI", "OL", "PA"], "LI": ["SA", "OL"], "SA": ["CA"], "OL": ["RE"],</span>
+<span class="ln">        "PA": ["AU", "RE"], "AU": ["CG"], "CG": ["PA"], "RE": ["BL"], "BL": ["RE"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def bfs(ady, s):</span>
+<span class="ln">    dist, padre, cola = {s: 0}, {s: None}, deque([s])</span>
+<span class="ln">    while cola:</span>
+<span class="ln">        u = cola.popleft()</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in dist:                   # blanco: se descubre</span>
+<span class="ln">                dist[v], padre[v] = dist[u] + 1, u</span>
+<span class="ln">                cola.append(v)</span>
+<span class="ln">    return dist, padre</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def camino(padre, v):</span>
+<span class="ln">    return [] if v is None else camino(padre, padre[v]) + [v]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dfs(ady):</span>
+<span class="ln">    d, f, clase, t = {}, {}, {}, 0</span>
+<span class="ln">    def visitar(u):</span>
+<span class="ln">        nonlocal t</span>
+<span class="ln">        t += 1</span>
+<span class="ln">        d[u] = t</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in d:</span>
+<span class="ln">                clase[u, v] = "arbol"</span>
+<span class="ln">                visitar(v)</span>
+<span class="ln">            elif v not in f:</span>
+<span class="ln">                clase[u, v] = "retroceso"       # v sigue en la pila: hay un ciclo</span>
+<span class="ln">            elif d[u] &lt; d[v]:</span>
+<span class="ln">                clase[u, v] = "avance"</span>
+<span class="ln">            else:</span>
+<span class="ln">                clase[u, v] = "cruce"</span>
+<span class="ln">        t += 1</span>
+<span class="ln">        f[u] = t</span>
+<span class="ln">    for u in ady:</span>
+<span class="ln">        if u not in d:</span>
+<span class="ln">            visitar(u)</span>
+<span class="ln">    return d, f, clase</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">dist, padre = bfs(ciudad, "P")</span>
+<span class="ln">print("BFS desde Puerto (saltos):", dist)</span>
+<span class="ln">print("Camino a Los Cedros:", "-".join(camino(padre, "E")))</span>
+<span class="ln"></span>
+<span class="ln">d, f, clase = dfs(reco)</span>
+<span class="ln">print("DFS de las recomendaciones (d/f):", {u: f"{d[u]}/{f[u]}" for u in reco})</span>
+<span class="ln">for tipo in ("retroceso", "avance", "cruce"):</span>
+<span class="ln">    print(f"  arcos de {tipo}:", [f"{u}-&gt;{v}" for (u, v), c in clase.items() if c == tipo])</span>
+<span class="ln"></span>
+<span class="ln">print("\n      V          E    tiempo BFS   ns por (V + E)")</span>
+<span class="ln">for k in (100, 200, 400, 800):                  # cuadrícula de k x k esquinas</span>
+<span class="ln">    red = [[] for _ in range(k * k)]</span>
+<span class="ln">    for i in range(k * k):</span>
+<span class="ln">        if i % k &lt; k - 1:</span>
+<span class="ln">            red[i].append(i + 1); red[i + 1].append(i)</span>
+<span class="ln">        if i &lt; k * k - k:</span>
+<span class="ln">            red[i].append(i + k); red[i + k].append(i)</span>
+<span class="ln">    V, E = k * k, sum(map(len, red)) // 2</span>
+<span class="ln">    t = float("inf")</span>
+<span class="ln">    for _ in range(3):                          # el mejor de tres intentos</span>
+<span class="ln">        t0 = time.perf_counter()</span>
+<span class="ln">        bfs(red, 0)</span>
+<span class="ln">        t = min(t, time.perf_counter() - t0)</span>
+<span class="ln">    print(f"{V:&gt;7}  {E:&gt;9}   {t * 1000:8.1f} ms   {t / (V + E) * 1e9:8.0f}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 79 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python recorridos.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 recorridos.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> las distancias desde Puerto son las de la figura, y el camino a Los Cedros es P-B-E, el de menos tramos, no el de menos km. Los tiempos d/f de las recomendaciones son los del diagrama de la DFS, con tres arcos de retroceso, uno de avance y uno de cruce. En la tabla, <span class="math">V</span> y <span class="math">E</span> se multiplican por 4 en cada fila y el tiempo, por un factor parecido: los nanosegundos por vértice más arista se quedan en el mismo orden (en la máquina donde se probó, entre 250 y 900, según lo ocupada que estuviera). Un algoritmo cuadrático multiplicaría el tiempo por 16 en cada fila. Eso es <span class="math">O(V + E)</span> medido.</p></div></section>
+<section><h2>Orden topológico de un grafo dirigido acíclico</h2><div class="prose"><p>Cuando se aprueba el pago de un pedido, el área de reparto tiene nueve tareas por delante, y algunas esperan a otras: no se empaca antes de recoger en bodega ni se avisa a la clienta antes de despachar. Con un arco de <span class="math">a</span> a <span class="math">b</span> si <span class="math">a</span> va antes que <span class="math">b</span>, un <b>orden topológico</b> (<i>topological order</i>) es una lista de los vértices en la que todo arco apunta hacia adelante. Existe solo si el grafo es un <b>grafo dirigido acíclico</b> (<i>directed acyclic graph</i>, DAG): en un ciclo, cada tarea tendría que ir antes que sí misma.</p></div><figure class="fig fig-flujo" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 780 475" style="min-width:620px" role="img" aria-label="Arriba, las nueve tareas de preparar un pedido y sus diez dependencias como grafo dirigido acíclico: el pago aprobado va antes de reservar inventario y de generar la factura; recoger en bodega va antes de empacar; empacar, imprimir la etiqueta y asignar repartidor van antes de despachar; despachar y la factura van antes de notificar a la clienta. Abajo, el mismo grafo con las tareas en el orden que da el algoritmo de Kahn: PG, AR, RI, FA, RC, ET, EM, DE y NO. Todas las flechas, en verde, van de izquierda a derecha." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m085-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m085-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">LAS DEPENDENCIAS: UN GRAFO DIRIGIDO ACÍCLICO</text>
+<path d="M77.9 103.6L182.1 66.4" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M77.9 116.4L182.1 153.6" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M219.0 60.0L321.0 60.0" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M359.0 60.0L461.0 60.0" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M219.0 160.0L321.0 160.0" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M493.4 73.4L566.6 146.6" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M359.0 160.0L561.0 160.0" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M78.9 217.8L561.1 162.2" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M597.9 153.6L702.1 116.4" class="ln" marker-end="url(#m085-muted)"/>
+<path d="M218.9 158.2L701.1 111.8" class="ln" marker-end="url(#m085-muted)"/>
+<circle cx="60" cy="110" r="18" class="caja"/><text x="60" y="114.5" class="t t-b" text-anchor="middle">PG</text>
+<circle cx="60" cy="220" r="18" class="caja"/><text x="60" y="224.5" class="t t-b" text-anchor="middle">AR</text>
+<circle cx="200" cy="60" r="18" class="caja"/><text x="200" y="64.5" class="t t-b" text-anchor="middle">RI</text>
+<circle cx="200" cy="160" r="18" class="caja"/><text x="200" y="164.5" class="t t-b" text-anchor="middle">FA</text>
+<circle cx="340" cy="60" r="18" class="caja"/><text x="340" y="64.5" class="t t-b" text-anchor="middle">RC</text>
+<circle cx="340" cy="160" r="18" class="caja"/><text x="340" y="164.5" class="t t-b" text-anchor="middle">ET</text>
+<circle cx="480" cy="60" r="18" class="caja"/><text x="480" y="64.5" class="t t-b" text-anchor="middle">EM</text>
+<circle cx="580" cy="160" r="18" class="caja"/><text x="580" y="164.5" class="t t-b" text-anchor="middle">DE</text>
+<circle cx="720" cy="110" r="18" class="caja"/><text x="720" y="114.5" class="t t-b" text-anchor="middle">NO</text>
+<text x="20" y="275" class="t t-xs t-b t-m">UN ORDEN TOPOLÓGICO (EL DE KAHN): TODAS LAS FLECHAS VAN HACIA LA DERECHA</text>
+<path d="M68 363C68 308 220 308 220 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M68 363C68 290 304 290 304 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M236 363C236 308 388 308 388 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M404 363C404 308 556 308 556 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M320 363C320 308 472 308 472 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M572 363C572 327 640 327 640 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M488 363C488 308 640 308 640 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M152 363C152 234 640 234 640 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M656 363C656 327 724 327 724 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<path d="M320 363C320 253 724 253 724 361" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m085-enl)"/>
+<circle cx="60" cy="380" r="18" class="c-red"/><text x="60" y="384.5" class="t t-b" text-anchor="middle">PG</text>
+<text x="60" y="414" class="t t-s t-mono t-m" text-anchor="middle">1</text>
+<circle cx="144" cy="380" r="18" class="c-red"/><text x="144" y="384.5" class="t t-b" text-anchor="middle">AR</text>
+<text x="144" y="414" class="t t-s t-mono t-m" text-anchor="middle">2</text>
+<circle cx="228" cy="380" r="18" class="c-red"/><text x="228" y="384.5" class="t t-b" text-anchor="middle">RI</text>
+<text x="228" y="414" class="t t-s t-mono t-m" text-anchor="middle">3</text>
+<circle cx="312" cy="380" r="18" class="c-red"/><text x="312" y="384.5" class="t t-b" text-anchor="middle">FA</text>
+<text x="312" y="414" class="t t-s t-mono t-m" text-anchor="middle">4</text>
+<circle cx="396" cy="380" r="18" class="c-red"/><text x="396" y="384.5" class="t t-b" text-anchor="middle">RC</text>
+<text x="396" y="414" class="t t-s t-mono t-m" text-anchor="middle">5</text>
+<circle cx="480" cy="380" r="18" class="c-red"/><text x="480" y="384.5" class="t t-b" text-anchor="middle">ET</text>
+<text x="480" y="414" class="t t-s t-mono t-m" text-anchor="middle">6</text>
+<circle cx="564" cy="380" r="18" class="c-red"/><text x="564" y="384.5" class="t t-b" text-anchor="middle">EM</text>
+<text x="564" y="414" class="t t-s t-mono t-m" text-anchor="middle">7</text>
+<circle cx="648" cy="380" r="18" class="c-red"/><text x="648" y="384.5" class="t t-b" text-anchor="middle">DE</text>
+<text x="648" y="414" class="t t-s t-mono t-m" text-anchor="middle">8</text>
+<circle cx="732" cy="380" r="18" class="c-red"/><text x="732" y="384.5" class="t t-b" text-anchor="middle">NO</text>
+<text x="732" y="414" class="t t-s t-mono t-m" text-anchor="middle">9</text>
+<text x="20" y="445" class="t t-s t-m">PG Pago aprobado · AR Asignar repartidor · RI Reservar inventario · FA Generar factura · RC Recoger en bodega</text>
+<text x="20" y="463" class="t t-s t-m">ET Imprimir etiqueta · EM Empacar · DE Despachar · NO Notificar a la clienta</text>
+</svg></div><figcaption><b>Las tareas de preparar un pedido.</b> Arriba, las nueve tareas y sus diez dependencias como grafo dirigido acíclico: el pago aprobado va antes de reservar inventario y de generar la factura; reservar va antes de recoger en bodega, y recoger antes de empacar; la factura va antes de imprimir la etiqueta; empacar, la etiqueta y asignar repartidor van antes de despachar; despachar y la factura van antes de notificar a la clienta. Abajo, el mismo grafo con las tareas en el orden que da el algoritmo de Kahn: PG, AR, RI, FA, RC, ET, EM, DE y NO. Todas las flechas van de izquierda a derecha.</figcaption></figure><div class="prose"><p>El orden topológico como extensión lineal de un orden parcial, y el algoritmo de Arthur Kahn (1962), que saca una y otra vez una tarea que ya no espera a nadie, están en <a href="https://aaramirez.github.io/matematicas-discretas/07-ordenes-parciales.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 7</a>. Aquí interesa la otra manera, que sale gratis de la DFS. Primero, DFS reconoce los ciclos.</p></div><div class="enunciado enunciado-lema" id="c8-aciclico"><p class="enunciado-t"><b>Lema 8.5</b> <span class="nombre">(ciclos y aristas de retroceso)</span></p><p>Un grafo dirigido tiene un ciclo si y solo si una DFS sobre él encuentra una arista de retroceso.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-aciclico">Lema 8.5</a></summary><p>Si <span class="math">(u, v)</span> es de retroceso, el camino del árbol de <span class="math">v</span> a <span class="math">u</span> más el arco <span class="math">(u, v)</span> es un ciclo. Al revés, sea <span class="math">v</span> el primer vértice de un ciclo que DFS descubre y <span class="math">u</span> el que lo precede en el ciclo. En el momento <span class="math">d[v]</span> el resto del ciclo es blanco, así que hay un camino blanco de <span class="math">v</span> a <span class="math">u</span>: por el teorema del camino blanco, <span class="math">u</span> termina como descendiente de <span class="math">v</span>, y cuando DFS mire <span class="math">(u, v)</span>, <span class="math">v</span> seguirá gris. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c8-topo"><p class="enunciado-t"><b>Teorema 8.6</b> <span class="nombre">(orden topológico por tiempos de fin)</span></p><p>En un DAG, los vértices listados de mayor a menor tiempo de fin de una DFS forman un orden topológico.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-topo">Teorema 8.6</a></summary><p>Basta ver que <span class="math">f[v] &lt; f[u]</span> para cada arco <span class="math">(u, v)</span>. Al examinarlo, <span class="math">u</span> es gris. <span class="math">v</span> no puede ser gris, porque el arco sería de retroceso y habría un ciclo. Si <span class="math">v</span> es blanco, se vuelve descendiente de <span class="math">u</span> y, por el teorema del paréntesis, <span class="math">f[v] &lt; f[u]</span>. Si es negro, ya terminó y <span class="math">u</span> todavía no. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El algoritmo es la DFS más una línea: cada vértice, al terminar, va al final de una lista, que al final se invierte. Cuesta <span class="math">O(V + E)</span>, igual que Kahn, y los dos detectan ciclos: la DFS por una arista de retroceso, Kahn porque la cola se vacía antes de sacar todos los vértices. Con el pedido, Kahn da PG, AR, RI, FA, RC, ET, EM, DE, NO, y la DFS, AR, PG, FA, ET, RI, RC, EM, DE, NO. Las dos son correctas: estas dependencias admiten 70 órdenes válidos.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Orden topológico: arma las dependencias de un pedido y mira el orden en que se pueden preparar</h3></div><p class="hint">Pulsa «Un paso» y sigue el algoritmo de Kahn: cada tarea muestra cuántas dependencias le faltan, y entra a la cola cuando llega a cero. Al terminar, la lectura compara el orden de Kahn con el de la DFS y cuenta todos los órdenes válidos. Después agrega «cobrar después de notificar» y mira qué tareas no salen nunca. Toca dos tareas para agregar o quitar una dependencia: ¿cuál quitarías para que el número de órdenes válidos crezca más?</p><style>
+[id="08-lab-2"] canvas{touch-action:manipulation;cursor:pointer;border:1px solid var(--line)}
+[id="08-lab-2"] .c8l2-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="08-lab-2"] .c8l2-est{font:500 .84rem var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;display:grid;gap:4px;overflow-wrap:anywhere}
+[id="08-lab-2"] .c8l2-est b{font-family:var(--f-display)}
+[id="08-lab-2"] .c8l2-cel{display:inline-block;padding:1px 5px;margin:1px;border-radius:4px;border:1px solid var(--c-fis);background:var(--c-fis-s)}
+[id="08-lab-2"] .c8l2-sal{border-color:var(--c-red);background:var(--c-red-s)}
+[id="08-lab-2"] .c8l2-ley{font:500 .8rem var(--f-display);color:var(--muted);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:2px 12px}
+</style>
+<div class="btns">
+  <button type="button" id="c8l2-paso" class="primary">Un paso</button>
+  <button type="button" id="c8l2-play" aria-pressed="false">Reproducir</button>
+  <button type="button" id="c8l2-fin">Hasta el final</button>
+  <button type="button" id="c8l2-cero">Reiniciar</button>
+</div>
+<div class="btns">
+  <button type="button" id="c8l2-ciclo">Agregar «cobrar después de notificar» (NO→PG)</button>
+  <button type="button" id="c8l2-orig">Volver a las dependencias originales</button>
+</div>
+<p class="hint" style="margin:0">Toca una tarea y después otra para agregar la dependencia «la primera va antes que la segunda»; si ya existía, se quita.</p>
+<div class="c8l2-dos">
+  <canvas id="c8l2-c" role="img" aria-label="Las tareas de preparar un pedido como grafo dirigido; cada tarea muestra cuántas dependencias le faltan"></canvas>
+  <div class="c8l2-est" id="c8l2-e" aria-live="polite"></div>
+</div>
+<div class="c8l2-ley" id="c8l2-ley"></div>
+<div class="readout texto" id="c8l2-out" aria-live="polite"></div></div><div class="prose"><p>La programación dinámica del capítulo 12 llena su tabla en un orden topológico del grafo de subproblemas, y el capítulo 9 calcula caminos mínimos en un DAG en tiempo lineal siguiendo este orden. En Python, <code>graphlib.TopologicalSorter</code> (desde la versión 3.9) ordena y además entrega por tandas las tareas que pueden correr en paralelo.</p></div></section>
+<section><h2>Componentes fuertemente conexas: los algoritmos de Kosaraju y de Tarjan</h2><div class="prose"><p>Dos vértices <span class="math">u</span> y <span class="math">v</span> de un grafo dirigido están <b>fuertemente conectados</b> (<i>strongly connected</i>) si cada uno es alcanzable desde el otro. Es una relación de equivalencia (<i>equivalence relation</i>; <a href="https://aaramirez.github.io/matematicas-discretas/06-relaciones.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 6</a>), y sus clases son las <b>componentes fuertemente conexas</b> (<i>strongly connected components</i>, SCC): los grupos máximos de vértices que se alcanzan todos entre sí. Para la tienda, un grupo de productos que se recomiendan en círculo.</p><p>Si se contrae cada componente a un vértice queda el <b>grafo de componentes</b> (<i>component graph</i>), o condensación (<i>condensation</i>), que siempre es un DAG: si dos componentes se alcanzaran en los dos sentidos, serían una sola. Las recomendaciones tienen cuatro componentes, {CA, LI, SA}, {PA, AU, CG}, {OL} y {RE, BL}, unidas por cuatro arcos.</p><h3>Kosaraju: dos recorridos</h3><p>Si se invierten todos los arcos, las componentes no cambian (los ciclos se recorren al revés, pero siguen siendo ciclos) y los arcos entre componentes cambian de sentido. El <b>grafo transpuesto</b> (<i>transpose graph</i>) <span class="math">G^T</span> tiene el arco <span class="math">(v, u)</span> por cada arco <span class="math">(u, v)</span> de <span class="math">G</span>. El algoritmo de Kosaraju:</p><ol class="steps"><li><span>Haz una DFS de <span class="math">G</span> y anota los vértices en el orden en que terminan.</span></li><li><span>Construye <span class="math">G^T</span>.</span></li><li><span>Haz una DFS de <span class="math">G^T</span> tomando las raíces de mayor a menor tiempo de fin. Cada árbol es una componente.</span></li></ol><p>Para una componente <span class="math">C</span>, sea <span class="math">f(C)</span> el mayor tiempo de fin de sus vértices en la primera DFS.</p></div><div class="enunciado enunciado-lema" id="c8-kosaraju"><p class="enunciado-t"><b>Lema 8.7</b> <span class="nombre">(los arcos entre componentes bajan en tiempo de fin)</span></p><p>Si <span class="math">C \ne C'</span> son componentes y hay un arco <span class="math">(u, v)</span> con <span class="math">u \in C</span> y <span class="math">v \in C'</span>, entonces <span class="math">f(C) &gt; f(C')</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-kosaraju">Lema 8.7</a></summary><p>Sea <span class="math">x</span> el primer vértice de <span class="math">C \cup C'</span> que se descubre. Si <span class="math">x \in C</span>, en el momento <span class="math">d[x]</span> todo <span class="math">C \cup C'</span> es blanco y alcanzable desde <span class="math">x</span> (por el arco <span class="math">(u, v)</span> hacia <span class="math">C'</span>): por el camino blanco, todo es descendiente de <span class="math">x</span>, y <span class="math">f[x] = f(C)</span> supera a cualquier fin de <span class="math">C'</span>. Si <span class="math">x \in C'</span>, todo <span class="math">C'</span> termina a más tardar en <span class="math">f[x] = f(C')</span>; desde <span class="math">C'</span> no se llega a <span class="math">C</span> (serían una sola componente), así que <span class="math">C</span> sigue blanco en ese momento y termina después. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c8-kosaraju-ok"><p class="enunciado-t"><b>Teorema 8.8</b> <span class="nombre">(corrección de Kosaraju)</span></p><p>Cada árbol de la DFS del paso 3 es exactamente una componente fuertemente conexa, y el algoritmo cuesta <span class="math">O(V + E)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-kosaraju-ok">Teorema 8.8</a></summary><p><b>Idea:</b> la segunda DFS siempre empieza en una componente de la que no puede escaparse.</p><p>Por inducción en los árboles ya construidos. El siguiente empieza en el vértice <span class="math">r</span> de mayor fin entre los que quedan; sea <span class="math">C</span> su componente, con <span class="math">f(C) = f[r]</span>. Todo <span class="math">C</span> es alcanzable desde <span class="math">r</span> en <span class="math">G^T</span> y ninguno de sus vértices quedó en un árbol anterior, así que todo <span class="math">C</span> cae en este árbol. Un arco de <span class="math">G^T</span> que sale de <span class="math">C</span> hacia <span class="math">C'</span> es un arco de <span class="math">C'</span> a <span class="math">C</span> en <span class="math">G</span>, y por el lema <span class="math">f(C') &gt; f(C) = f[r]</span>: <span class="math">C'</span> ya quedó entera en un árbol anterior, y la DFS no entra. El costo son dos DFS y construir <span class="math">G^T</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-flujo" id="08-diagrama-6"><div class="lienzo"><svg viewBox="0 0 840 330" style="min-width:660px" role="img" aria-label="A la izquierda, los tres pasos del algoritmo de Kosaraju sobre el grafo de recomendaciones: un DFS en G que deja el orden de fin SA, BL, RE, OL, LI, CG, AU, PA, CA; invertir los arcos; y un DFS en el grafo transpuesto empezando por el último en terminar, que encuentra las componentes {CA, SA, LI}, {PA, CG, AU}, {OL} y {RE, BL}. A la derecha, el grafo de componentes: el grupo de cocina apunta a la olla y al de electrónica, y las dos apuntan a {RE, BL}. Es acíclico." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m086-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m086-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">KOSARAJU EN TRES PASOS</text>
+<circle cx="34" cy="56" r="13" class="c-tra"/><text x="34" y="60.5" class="t t-b k-tra" text-anchor="middle">1</text>
+<text x="56" y="52" class="t t-s t-b">DFS en G y anota el orden de fin:</text>
+<text x="56" y="69" class="t t-s t-mono">SA BL RE OL LI CG AU PA CA</text>
+<circle cx="34" cy="100" r="13" class="c-tra"/><text x="34" y="104.5" class="t t-b k-tra" text-anchor="middle">2</text>
+<text x="56" y="96" class="t t-s t-b">Invierte todos los arcos: Gᵀ.</text>
+<text x="56" y="113" class="t t-s t-mono">las componentes no cambian</text>
+<circle cx="34" cy="144" r="13" class="c-tra"/><text x="34" y="148.5" class="t t-b k-tra" text-anchor="middle">3</text>
+<text x="56" y="140" class="t t-s t-b">DFS en Gᵀ, del último en terminar al primero:</text>
+<text x="56" y="157" class="t t-s t-mono">CA → {CA, SA, LI}   PA → {PA, CG, AU}</text>
+<text x="56" y="179" class="t t-s t-mono">OL → {OL}   RE → {RE, BL}</text>
+<text x="470" y="22" class="t t-xs t-b t-m">EL GRAFO DE COMPONENTES (CONDENSACIÓN)</text>
+<path d="M570.0 90.0L670.0 90.0" class="ln" style="stroke-width:1.8" marker-end="url(#m086-muted)"/>
+<path d="M520.0 120.0L520.0 200.0" class="ln" style="stroke-width:1.8" marker-end="url(#m086-muted)"/>
+<path d="M570.0 230.0L670.0 230.0" class="ln" style="stroke-width:1.8" marker-end="url(#m086-muted)"/>
+<path d="M720.0 120.0L720.0 200.0" class="ln" style="stroke-width:1.8" marker-end="url(#m086-muted)"/>
+<rect x="461.0" y="70" width="118" height="40" rx="12" class="c-red"/>
+<text x="520" y="95" class="t t-s t-b t-mono" text-anchor="middle">{CA, LI, SA}</text>
+<rect x="685.0" y="70" width="70" height="40" rx="12" class="c-fis"/>
+<text x="720" y="95" class="t t-s t-b t-mono" text-anchor="middle">{OL}</text>
+<rect x="461.0" y="210" width="118" height="40" rx="12" class="c-enl"/>
+<text x="520" y="235" class="t t-s t-b t-mono" text-anchor="middle">{PA, AU, CG}</text>
+<rect x="661.0" y="210" width="118" height="40" rx="12" class="c-tra"/>
+<text x="720" y="235" class="t t-s t-b t-mono" text-anchor="middle">{RE, BL}</text>
+<text x="470" y="300" class="t t-s t-m">Siempre es acíclico: si dos componentes se alcanzaran</text>
+<text x="470" y="316" class="t t-s t-m">en los dos sentidos, serían una sola.</text>
+</svg></div><figcaption><b>El algoritmo de Kosaraju sobre el grafo de recomendaciones.</b> A la izquierda, sus tres pasos: una DFS en G que deja el orden de fin SA, BL, RE, OL, LI, CG, AU, PA, CA; invertir los arcos; y una DFS en el grafo transpuesto que empieza por el último en terminar, la cafetera, y encuentra {CA, SA, LI}; luego, desde el parlante, {PA, CG, AU}; luego {OL} y {RE, BL}. A la derecha, el grafo de componentes: el grupo de cocina apunta a la olla y al de electrónica, y los dos apuntan a {RE, BL}. Es acíclico.</figcaption></figure><div class="lab" id="08-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Componentes fuertemente conexas: mira las dos pasadas de Kosaraju colorear el grafo</h3></div><p class="hint">Pulsa «Un paso» y sigue la fase 1: cada producto muestra d/f y entra a la lista de fin al terminar. En la fase 3 el grafo aparece con los arcos invertidos y cada componente se pinta de un color. Después toca la olla y luego la cafetera para agregar el arco OL → CA: ¿cuántas componentes quedan y por qué la olla se une al grupo de cocina? Prueba también a quitar CG → PA.</p><style>
+[id="08-lab-3"] canvas{touch-action:manipulation;cursor:pointer;border:1px solid var(--line)}
+[id="08-lab-3"] .c8l3-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="08-lab-3"] .c8l3-est{font:500 .84rem var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;display:grid;gap:4px;overflow-wrap:anywhere}
+[id="08-lab-3"] .c8l3-est b{font-family:var(--f-display)}
+[id="08-lab-3"] .c8l3-fase{font:700 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+[id="08-lab-3"] .c8l3-cel{display:inline-block;padding:1px 5px;margin:1px;border-radius:4px;border:1px solid var(--line);background:var(--card)}
+</style>
+<div class="btns">
+  <button type="button" id="c8l3-paso" class="primary">Un paso</button>
+  <button type="button" id="c8l3-play" aria-pressed="false">Reproducir</button>
+  <button type="button" id="c8l3-fin">Hasta el final</button>
+  <button type="button" id="c8l3-cero">Reiniciar</button>
+  <button type="button" id="c8l3-orig">Volver al grafo original</button>
+</div>
+<p class="hint" style="margin:0">Toca un producto y después otro para agregar el arco «quien compra el primero también compra el segundo»; si ya existía, se quita.</p>
+<div class="c8l3-dos">
+  <canvas id="c8l3-c" role="img" aria-label="El grafo de recomendaciones de la tienda; las componentes fuertemente conexas se pintan de un color cada una"></canvas>
+  <div class="c8l3-est" id="c8l3-e" aria-live="polite"></div>
+</div>
+<div class="readout texto" id="c8l3-out" aria-live="polite"></div></div><div class="prose"><p>S. Rao Kosaraju describió el algoritmo en 1978 sin publicarlo, y Micha Sharir lo publicó en 1981 para el análisis de flujo de datos (<i>data-flow analysis</i>) de los compiladores.</p><h3>Tarjan: un solo recorrido</h3><p>Robert Tarjan lo había resuelto en 1972 con una sola DFS y sin <span class="math">G^T</span>. Cada vértice recibe un <b>índice</b> (<i>index</i>), su orden de descubrimiento, y un valor <span class="math">\text{low}[u]</span>: el menor índice alcanzable desde el subárbol de <span class="math">u</span> con a lo sumo un arco hacia un vértice que sigue en una pila auxiliar, donde los vértices entran al descubrirse. Si al terminar <span class="math">u</span> vale <span class="math">\text{low}[u] = \text{índice}[u]</span>, nada debajo de <span class="math">u</span> sube más arriba: <span class="math">u</span> es la raíz de una componente, y se sacan de la pila los vértices hasta <span class="math">u</span>.</p><p>En las recomendaciones, los índices van de CA = 0 a CG = 8. La sartén apunta a la cafetera, que está en la pila, y su low baja a 0, que se propaga a la licuadora. Se cierran, en orden, {RE, BL} (low 4, el índice del reloj), {OL}, {PA, AU, CG} y {CA, LI, SA}: Tarjan entrega las componentes en <b>orden topológico inverso</b> del grafo de componentes. Suele ser algo más rápido que Kosaraju, porque recorre el grafo una sola vez.</p></div><figure class="fig fig-flujo" id="08-diagrama-7"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:700px" role="img" aria-label="El algoritmo de Tarjan sobre el grafo de recomendaciones. Cada producto muestra su índice de descubrimiento y su valor low: cafetera 0 y 0, licuadora 1 y 0, sartén 2 y 0, olla 3 y 3, reloj 4 y 4, bloques 5 y 4, parlante 6 y 6, audífonos 7 y 6, cargador 8 y 6. Los arcos de la sartén a la cafetera, de los bloques al reloj y del cargador al parlante llegan a un vértice que sigue en la pila y bajan el low. A la derecha, la pila en los cuatro momentos en que un vértice termina con low igual a su índice: al terminar el reloj salen reloj y bloques; al terminar la olla, la olla; al terminar el parlante, parlante, audífonos y cargador; y al terminar la cafetera, cafetera, licuadora y sartén." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m087-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m087-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">TARJAN: ÍNDICE Y LOW DE CADA PRODUCTO</text>
+<path d="M120.0 108.0L210.0 72.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M240.0 81.0L240.0 159.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M210.0 168.0L120.0 132.0" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m087-apl)"/>
+<path d="M270.0 71.2L370.0 108.8" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M400.0 141.0L400.0 249.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M388.0 291.0Q360.0 325.0 388.0 359.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M412.0 359.0Q440.0 325.0 412.0 291.0" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m087-apl)"/>
+<path d="M120.0 120.0L370.0 120.0" class="ln ln-d" marker-end="url(#m087-muted)"/>
+<path d="M90.0 141.0L90.0 249.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M120.0 281.0L210.0 314.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M210.0 336.0L120.0 369.0" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/>
+<path d="M90.0 359.0L90.0 291.0" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m087-apl)"/>
+<path d="M120.0 270.0L370.0 270.0" class="ln ln-d" marker-end="url(#m087-muted)"/>
+<rect x="60" y="99" width="60" height="42" rx="8" class="c-red"/>
+<text x="90" y="116" class="t t-b" text-anchor="middle">CA</text>
+<text x="90" y="133" class="t t-s t-mono" text-anchor="middle">0 / 0</text>
+<rect x="210" y="39" width="60" height="42" rx="8" class="c-red"/>
+<text x="240" y="56" class="t t-b" text-anchor="middle">LI</text>
+<text x="240" y="73" class="t t-s t-mono" text-anchor="middle">1 / <tspan class="k-apl t-b">0</tspan></text>
+<rect x="210" y="159" width="60" height="42" rx="8" class="c-red"/>
+<text x="240" y="176" class="t t-b" text-anchor="middle">SA</text>
+<text x="240" y="193" class="t t-s t-mono" text-anchor="middle">2 / <tspan class="k-apl t-b">0</tspan></text>
+<rect x="370" y="99" width="60" height="42" rx="8" class="c-fis"/>
+<text x="400" y="116" class="t t-b" text-anchor="middle">OL</text>
+<text x="400" y="133" class="t t-s t-mono" text-anchor="middle">3 / 3</text>
+<rect x="60" y="249" width="60" height="42" rx="8" class="c-enl"/>
+<text x="90" y="266" class="t t-b" text-anchor="middle">PA</text>
+<text x="90" y="283" class="t t-s t-mono" text-anchor="middle">6 / 6</text>
+<rect x="210" y="304" width="60" height="42" rx="8" class="c-enl"/>
+<text x="240" y="321" class="t t-b" text-anchor="middle">AU</text>
+<text x="240" y="338" class="t t-s t-mono" text-anchor="middle">7 / <tspan class="k-apl t-b">6</tspan></text>
+<rect x="60" y="359" width="60" height="42" rx="8" class="c-enl"/>
+<text x="90" y="376" class="t t-b" text-anchor="middle">CG</text>
+<text x="90" y="393" class="t t-s t-mono" text-anchor="middle">8 / <tspan class="k-apl t-b">6</tspan></text>
+<rect x="370" y="249" width="60" height="42" rx="8" class="c-tra"/>
+<text x="400" y="266" class="t t-b" text-anchor="middle">RE</text>
+<text x="400" y="283" class="t t-s t-mono" text-anchor="middle">4 / 4</text>
+<rect x="370" y="359" width="60" height="42" rx="8" class="c-tra"/>
+<text x="400" y="376" class="t t-b" text-anchor="middle">BL</text>
+<text x="400" y="393" class="t t-s t-mono" text-anchor="middle">5 / <tspan class="k-apl t-b">4</tspan></text>
+<text x="20" y="430" class="t t-s t-m">En cada producto: índice / low. Low en rosa: bajó por un arco hacia la pila.</text>
+<path d="M20 450L56 450" class="ln" style="stroke-width:1.8" marker-end="url(#m087-muted)"/><text x="62" y="454" class="t t-s">árbol de la DFS</text>
+<path d="M160 450L196 450" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#m087-apl)"/><text x="202" y="454" class="t t-s">a un vértice en la pila</text>
+<path d="M340 450L376 450" class="ln ln-d" marker-end="url(#m087-muted)"/><text x="382" y="454" class="t t-s">a una componente ya cerrada</text>
+<text x="540" y="22" class="t t-xs t-b t-m">LA PILA CUANDO SE CIERRA UNA COMPONENTE</text>
+<circle cx="538.0" cy="54" r="9" class="c-tra"/><text x="538.0" y="58" class="t t-s t-b k-tra" text-anchor="middle">1</text>
+<text x="551.0" y="58" class="t t-s t-b">termina RE</text>
+<text x="572.0" y="74" class="t t-s t-mono t-m" text-anchor="middle">low = 4</text>
+<rect x="540.0" y="234" width="64" height="23" rx="4" class="caja"/>
+<text x="572.0" y="250" class="t t-s t-mono t-m" text-anchor="middle">CA</text>
+<rect x="540.0" y="208" width="64" height="23" rx="4" class="caja"/>
+<text x="572.0" y="224" class="t t-s t-mono t-m" text-anchor="middle">LI</text>
+<rect x="540.0" y="182" width="64" height="23" rx="4" class="caja"/>
+<text x="572.0" y="198" class="t t-s t-mono t-m" text-anchor="middle">SA</text>
+<rect x="540.0" y="156" width="64" height="23" rx="4" class="caja"/>
+<text x="572.0" y="172" class="t t-s t-mono t-m" text-anchor="middle">OL</text>
+<rect x="540.0" y="130" width="64" height="23" rx="4" class="c-tra"/>
+<text x="572.0" y="146" class="t t-s t-mono t-b" text-anchor="middle">RE</text>
+<rect x="540.0" y="104" width="64" height="23" rx="4" class="c-tra"/>
+<text x="572.0" y="120" class="t t-s t-mono t-b" text-anchor="middle">BL</text>
+<path d="M536.0 262L608.0 262" class="ln"/>
+<text x="572.0" y="282" class="t t-s t-mono" text-anchor="middle">{RE, BL}</text>
+<circle cx="628.0" cy="54" r="9" class="c-tra"/><text x="628.0" y="58" class="t t-s t-b k-tra" text-anchor="middle">2</text>
+<text x="641.0" y="58" class="t t-s t-b">termina OL</text>
+<text x="662.0" y="74" class="t t-s t-mono t-m" text-anchor="middle">low = 3</text>
+<rect x="630.0" y="234" width="64" height="23" rx="4" class="caja"/>
+<text x="662.0" y="250" class="t t-s t-mono t-m" text-anchor="middle">CA</text>
+<rect x="630.0" y="208" width="64" height="23" rx="4" class="caja"/>
+<text x="662.0" y="224" class="t t-s t-mono t-m" text-anchor="middle">LI</text>
+<rect x="630.0" y="182" width="64" height="23" rx="4" class="caja"/>
+<text x="662.0" y="198" class="t t-s t-mono t-m" text-anchor="middle">SA</text>
+<rect x="630.0" y="156" width="64" height="23" rx="4" class="c-fis"/>
+<text x="662.0" y="172" class="t t-s t-mono t-b" text-anchor="middle">OL</text>
+<path d="M626.0 262L698.0 262" class="ln"/>
+<text x="662.0" y="282" class="t t-s t-mono" text-anchor="middle">{OL}</text>
+<circle cx="718.0" cy="54" r="9" class="c-tra"/><text x="718.0" y="58" class="t t-s t-b k-tra" text-anchor="middle">3</text>
+<text x="731.0" y="58" class="t t-s t-b">termina PA</text>
+<text x="752.0" y="74" class="t t-s t-mono t-m" text-anchor="middle">low = 6</text>
+<rect x="720.0" y="234" width="64" height="23" rx="4" class="caja"/>
+<text x="752.0" y="250" class="t t-s t-mono t-m" text-anchor="middle">CA</text>
+<rect x="720.0" y="208" width="64" height="23" rx="4" class="caja"/>
+<text x="752.0" y="224" class="t t-s t-mono t-m" text-anchor="middle">LI</text>
+<rect x="720.0" y="182" width="64" height="23" rx="4" class="caja"/>
+<text x="752.0" y="198" class="t t-s t-mono t-m" text-anchor="middle">SA</text>
+<rect x="720.0" y="156" width="64" height="23" rx="4" class="c-enl"/>
+<text x="752.0" y="172" class="t t-s t-mono t-b" text-anchor="middle">PA</text>
+<rect x="720.0" y="130" width="64" height="23" rx="4" class="c-enl"/>
+<text x="752.0" y="146" class="t t-s t-mono t-b" text-anchor="middle">AU</text>
+<rect x="720.0" y="104" width="64" height="23" rx="4" class="c-enl"/>
+<text x="752.0" y="120" class="t t-s t-mono t-b" text-anchor="middle">CG</text>
+<path d="M716.0 262L788.0 262" class="ln"/>
+<text x="752.0" y="282" class="t t-s t-mono" text-anchor="middle">{PA, AU, CG}</text>
+<circle cx="808.0" cy="54" r="9" class="c-tra"/><text x="808.0" y="58" class="t t-s t-b k-tra" text-anchor="middle">4</text>
+<text x="821.0" y="58" class="t t-s t-b">termina CA</text>
+<text x="842.0" y="74" class="t t-s t-mono t-m" text-anchor="middle">low = 0</text>
+<rect x="810.0" y="234" width="64" height="23" rx="4" class="c-red"/>
+<text x="842.0" y="250" class="t t-s t-mono t-b" text-anchor="middle">CA</text>
+<rect x="810.0" y="208" width="64" height="23" rx="4" class="c-red"/>
+<text x="842.0" y="224" class="t t-s t-mono t-b" text-anchor="middle">LI</text>
+<rect x="810.0" y="182" width="64" height="23" rx="4" class="c-red"/>
+<text x="842.0" y="198" class="t t-s t-mono t-b" text-anchor="middle">SA</text>
+<path d="M806.0 262L878.0 262" class="ln"/>
+<text x="842.0" y="282" class="t t-s t-mono" text-anchor="middle">{CA, LI, SA}</text>
+<text x="540" y="316" class="t t-s t-m">Abajo, el primero que entró. Un vértice que termina con</text>
+<text x="540" y="332" class="t t-s t-m">low igual a su índice es la raíz de una componente: salen</text>
+<text x="540" y="348" class="t t-s t-m">él y los que están encima (en color). Las componentes</text>
+<text x="540" y="364" class="t t-s t-m">salen en orden topológico inverso.</text>
+</svg></div><figcaption><b>El algoritmo de Tarjan sobre el grafo de recomendaciones.</b> A la izquierda, cada producto con su índice de descubrimiento y su low, del color de su componente. Las flechas grises son el árbol de la DFS; las rosadas llegan a un vértice que sigue en la pila y bajan el low (de la sartén a la cafetera, de los bloques al reloj y del cargador al parlante), y las punteadas llegan a una componente ya cerrada, que no cuenta. A la derecha, la pila en los cuatro momentos en que un vértice termina con low igual a su índice: salen él y los que están encima, en color, y las componentes aparecen en orden topológico inverso.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Orden topológico con graphlib y componentes con Kosaraju y Tarjan</h3></div><p>Vas a ordenar las tareas del pedido con Kahn, con la DFS y con <code>graphlib</code>, ver qué pasa cuando una dependencia cierra un ciclo y encontrar las componentes de las recomendaciones con los dos algoritmos. Usa la carpeta <code>algoritmos</code> con el entorno activado.</p><ol class="steps"><li><span>Guarda este programa como <code>dependencias.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Orden topológico de las tareas de un pedido y componentes fuertemente conexas de las recomendaciones."""</span>
+<span class="ln">from collections import deque</span>
+<span class="ln">from graphlib import TopologicalSorter, CycleError</span>
+<span class="ln"></span>
+<span class="ln"># tarea -&gt; tareas que dependen de ella (arcos «va antes que»)</span>
+<span class="ln">pedido = {"PG": ["RI", "FA"], "AR": ["DE"], "RI": ["RC"], "FA": ["ET", "NO"], "RC": ["EM"],</span>
+<span class="ln">          "ET": ["DE"], "EM": ["DE"], "DE": ["NO"], "NO": []}</span>
+<span class="ln">reco = {"CA": ["LI", "OL", "PA"], "LI": ["SA", "OL"], "SA": ["CA"], "OL": ["RE"],</span>
+<span class="ln">        "PA": ["AU", "RE"], "AU": ["CG"], "CG": ["PA"], "RE": ["BL"], "BL": ["RE"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def kahn(ady):</span>
+<span class="ln">    falta = {u: 0 for u in ady}                 # grado de entrada</span>
+<span class="ln">    for u in ady:</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            falta[v] += 1</span>
+<span class="ln">    cola = deque(u for u in ady if falta[u] == 0)</span>
+<span class="ln">    orden = []</span>
+<span class="ln">    while cola:</span>
+<span class="ln">        u = cola.popleft()</span>
+<span class="ln">        orden.append(u)</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            falta[v] -= 1</span>
+<span class="ln">            if falta[v] == 0:</span>
+<span class="ln">                cola.append(v)</span>
+<span class="ln">    return orden if len(orden) == len(ady) else None   # None: hay un ciclo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def por_fin(ady, raices):</span>
+<span class="ln">    """Vértices en orden de tiempo de fin creciente (DFS)."""</span>
+<span class="ln">    visto, fin = set(), []</span>
+<span class="ln">    def visitar(u):</span>
+<span class="ln">        visto.add(u)</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in visto:</span>
+<span class="ln">                visitar(v)</span>
+<span class="ln">        fin.append(u)</span>
+<span class="ln">    for u in raices:</span>
+<span class="ln">        if u not in visto:</span>
+<span class="ln">            visitar(u)</span>
+<span class="ln">    return fin</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def transpuesto(ady):</span>
+<span class="ln">    t = {u: [] for u in ady}</span>
+<span class="ln">    for u in ady:</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            t[v].append(u)</span>
+<span class="ln">    return t</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def kosaraju(ady):</span>
+<span class="ln">    orden = por_fin(ady, ady)[::-1]</span>
+<span class="ln">    t, asignado, componentes = transpuesto(ady), set(), []</span>
+<span class="ln">    for r in orden:</span>
+<span class="ln">        if r in asignado:</span>
+<span class="ln">            continue</span>
+<span class="ln">        grupo, pila = [], [r]                   # DFS iterativo en el transpuesto</span>
+<span class="ln">        asignado.add(r)</span>
+<span class="ln">        while pila:</span>
+<span class="ln">            u = pila.pop()</span>
+<span class="ln">            grupo.append(u)</span>
+<span class="ln">            for v in t[u]:</span>
+<span class="ln">                if v not in asignado:</span>
+<span class="ln">                    asignado.add(v)</span>
+<span class="ln">                    pila.append(v)</span>
+<span class="ln">        componentes.append(grupo)</span>
+<span class="ln">    return componentes</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tarjan(ady):</span>
+<span class="ln">    indice, low, pila, en_pila, componentes = {}, {}, [], set(), []</span>
+<span class="ln">    def visitar(u):</span>
+<span class="ln">        indice[u] = low[u] = len(indice)</span>
+<span class="ln">        pila.append(u); en_pila.add(u)</span>
+<span class="ln">        for v in ady[u]:</span>
+<span class="ln">            if v not in indice:</span>
+<span class="ln">                visitar(v)</span>
+<span class="ln">                low[u] = min(low[u], low[v])</span>
+<span class="ln">            elif v in en_pila:</span>
+<span class="ln">                low[u] = min(low[u], indice[v])</span>
+<span class="ln">        if low[u] == indice[u]:                 # u es la raíz de una componente</span>
+<span class="ln">            grupo = []</span>
+<span class="ln">            while True:</span>
+<span class="ln">                w = pila.pop(); en_pila.discard(w); grupo.append(w)</span>
+<span class="ln">                if w == u:</span>
+<span class="ln">                    break</span>
+<span class="ln">            componentes.append(grupo)</span>
+<span class="ln">    for u in ady:</span>
+<span class="ln">        if u not in indice:</span>
+<span class="ln">            visitar(u)</span>
+<span class="ln">    return componentes, low</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("Kahn:          ", " ".join(kahn(pedido)))</span>
+<span class="ln">print("DFS (fin dec.):", " ".join(por_fin(pedido, pedido)[::-1]))</span>
+<span class="ln">antes = {u: [p for p in pedido if u in pedido[p]] for u in pedido}   # graphlib pide predecesores</span>
+<span class="ln">print("graphlib:      ", " ".join(TopologicalSorter(antes).static_order()))</span>
+<span class="ln"></span>
+<span class="ln">pedido["NO"].append("PG")                       # una dependencia imposible</span>
+<span class="ln">print("\nCon NO -&gt; PG, Kahn devuelve:", kahn(pedido))</span>
+<span class="ln">try:</span>
+<span class="ln">    list(TopologicalSorter({u: [p for p in pedido if u in pedido[p]] for u in pedido}).static_order())</span>
+<span class="ln">except CycleError as e:</span>
+<span class="ln">    print("graphlib encuentra el ciclo:", " -&gt; ".join(e.args[1]))</span>
+<span class="ln"></span>
+<span class="ln">print("\nKosaraju:", kosaraju(reco))</span>
+<span class="ln">componentes, low = tarjan(reco)</span>
+<span class="ln">print("Tarjan:  ", componentes)</span>
+<span class="ln">print("low:     ", low)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 110 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python dependencias.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 dependencias.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> Kahn y <code>graphlib</code> dan el orden de la figura y la DFS, otro también válido. Con la dependencia NO -&gt; PG, Kahn devuelve <code>None</code> porque la cola se vacía antes de tiempo, y <code>graphlib</code> lanza <code>CycleError</code> con el ciclo completo, PG -&gt; RI -&gt; RC -&gt; EM -&gt; DE -&gt; NO -&gt; PG. Kosaraju y Tarjan encuentran las mismas cuatro componentes en órdenes opuestos, y <code>low</code> es 0 en el grupo de cocina, 3 en la olla, 4 en el reloj y los bloques y 6 en el grupo de electrónica: cada componente comparte el índice de su raíz.</p></div></section>
+<section><h2>Grafos bipartitos y detección de ciclos</h2><div class="prose"><p>Un grafo no dirigido es <b>bipartito</b> (<i>bipartite</i>) si sus vértices se pueden pintar con dos colores de modo que cada arista una colores distintos. El historial de compras de la tienda lo es por construcción: clientes de un lado, productos del otro, y cada arista une un cliente con un producto que compró; las recomendaciones salen de ahí. El teorema de Dénes König (1936), en <a href="https://aaramirez.github.io/matematicas-discretas/08-grafos.html" target="_blank" rel="noopener">Matemáticas discretas, cap. 8</a>, dice que un grafo es bipartito si y solo si no tiene ciclos de largo impar.</p><p>La demostración de König ya es un algoritmo, y es BFS: se pinta cada vértice según la paridad de su capa. Por el teorema de BFS, los extremos de una arista están en la misma capa o en capas vecinas, así que el único problema posible es una arista <b>dentro</b> de una capa. Si aparece, los dos caminos de BFS hasta el antepasado común más esa arista forman un ciclo impar, y el grafo no es bipartito; si no, la pintura funciona. Cuesta <span class="math">O(V + E)</span>, con una BFS por componente. En la ciudad, BFS desde Puerto pone a Centro y a Mirador en la capa 1, y la avenida C–M los une: con P forman el triángulo P–C–M. La figura de BFS tiene cinco avenidas así: C–M, V–D, V–R, D–E y R–E.</p><p>Detectar ciclos depende de si el grafo es dirigido:</p><ul><li><b>No dirigido:</b> hay un ciclo si y solo si la DFS encuentra un vecino ya descubierto que no es su padre. Toma <span class="math">O(V)</span> aunque <span class="math">E</span> sea grande, porque un grafo sin ciclos tiene a lo sumo <span class="math">V - 1</span> aristas. Para agregar aristas de a una y preguntar cada vez, conviene la unión-búsqueda (<i>union-find</i>) del capítulo 10.</li><li><b>Dirigido:</b> hay un ciclo si y solo si la DFS encuentra un vértice <b>gris</b>. Uno negro no basta: el arco de cruce PA → RE llega a un vértice terminado y no cierra ningún ciclo. Por eso hacen falta tres colores. Kahn sirve igual: si sobran vértices, hay un ciclo.</li></ul><div class="tbl"><table><thead><tr><th>Pregunta</th><th>Recorrido</th></tr></thead><tbody><tr><td>¿Qué se alcanza desde <span class="math">s</span>?</td><td>BFS o DFS</td></tr><tr><td>¿A cuántos saltos está cada vértice?</td><td>BFS</td></tr><tr><td>¿Hay un ciclo?</td><td>DFS (un gris, en dirigidos)</td></tr><tr><td>¿En qué orden se resuelven las dependencias?</td><td>DFS por fin decreciente, o Kahn</td></tr><tr><td>¿Cuáles son las componentes fuertemente conexas?</td><td>dos DFS (Kosaraju) o una (Tarjan)</td></tr><tr><td>¿Es bipartito?</td><td>BFS con dos colores</td></tr></tbody></table></div><p>Todas cuestan <span class="math">O(V + E)</span>. Nada de esto se programa desde cero en el trabajo diario: NetworkX trae <code>bfs_tree</code>, <code>topological_sort</code>, <code>strongly_connected_components</code> e <code>is_bipartite</code>, y <code>scipy.sparse.csgraph</code> hace lo mismo sobre matrices dispersas.</p></div><div class="caso"><b>Un caso real</b><p>En 2000, Andrei Broder y siete coautores de AltaVista, IBM y Compaq recorrieron con BFS un grafo de la Web de unos 200 millones de páginas y 1.500 millones de enlaces, y calcularon sus componentes fuertemente conexas. El artículo, «Graph structure in the Web», encontró la forma de <b>corbatín</b> (<i>bow-tie</i>): un núcleo fuertemente conexo de unos 56 millones de páginas; de un lado, páginas que llegan al núcleo pero no vuelven; del otro, páginas a las que se llega desde él pero que no regresan. Una consecuencia: entre dos páginas al azar hay un camino de enlaces solo en una de cada cuatro parejas, y un rastreador que sigue enlaces desde pocas semillas nunca verá parte de la Web.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un grafo se guarda como lista de adyacencia, <span class="math">\Theta(V + E)</span> y la opción para grafos dispersos, o como matriz, <span class="math">\Theta(V^2)</span> y una respuesta en un paso a «¿son vecinos?». Sobre la lista, BFS avanza por capas con una cola y da las distancias en saltos: desde Puerto, ningún barrio está a más de 2 tramos. DFS se hunde con una pila y deja tiempos de descubrimiento y de fin que se anidan como paréntesis; con ellos se clasifican las aristas, se detectan ciclos, se obtiene un orden topológico y, con una segunda pasada sobre el transpuesto, las componentes fuertemente conexas. BFS y DFS recorren cualquier grafo en O(V + E), y casi todo algoritmo de grafos es uno de los dos con algo agregado.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Un grafo no dirigido tiene 10.000 vértices y 30.000 aristas. ¿Cuántas casillas ocupa como lista y cuántas como matriz?</summary><p>Como lista, V + 2E = 70.000, porque cada arista aparece en las listas de sus dos extremos. Como matriz, V² = 100.000.000, casi todas ceros.</p></details><details><summary>¿Por qué BFS usa una cola y no una pila?</summary><p>Porque la cola hace salir los vértices por capas (el lema de la cola): todos los de distancia k antes que cualquiera de distancia k + 1. Con una pila las capas se mezclan y las distancias dejan de ser mínimas.</p></details><details><summary>En la DFS de las recomendaciones, ¿qué clase de arco es CA → OL y por qué?</summary><p>De avance: cuando la cafetera lo mira, la olla ya es negra (terminó en el tiempo 10, en la rama de la licuadora) y d[CA] = 1 &lt; d[OL] = 5.</p></details><details><summary>Con los intervalos [1, 8] y [3, 5] de dos vértices u y v en una DFS, ¿qué se puede decir? ¿Y con [1, 4] y [3, 6]?</summary><p>En el primer caso v es descendiente de u. El segundo par es imposible: por el teorema del paréntesis, dos intervalos están separados o uno dentro del otro.</p></details><details><summary>Si se agrega el arco OL → CA a las recomendaciones, ¿cuántas componentes fuertemente conexas quedan?</summary><p>Tres: {CA, LI, SA, OL}, {PA, AU, CG} y {RE, BL}. La olla ya era alcanzable desde la cafetera, y ahora la cafetera también lo es desde la olla.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la búsqueda bidireccional y por qué explora muchos menos vértices que una BFS desde el origen?<small>Pista: compara b^d con 2·b^(d/2) para un grafo donde cada vértice tiene b vecinos.</small></li><li>¿Qué es la profundización iterativa (<i>iterative deepening</i>) y por qué la usan los programas que juegan ajedrez?<small>Pista: busca «iterative deepening depth-first search Korf 1985».</small></li><li>¿Qué son los puntos de articulación y los puentes de un grafo, y cómo los encuentra una DFS con valores low?<small>Pista: busca «Hopcroft Tarjan articulation points bridges DFS».</small></li><li>¿Qué es el problema 2-SAT y por qué se resuelve en tiempo lineal con componentes fuertemente conexas?<small>Pista: busca «2-SAT implication graph strongly connected components Aspvall Plass Tarjan».</small></li><li>¿Qué es el formato CSR (<i>compressed sparse row</i>) y por qué lo prefieren las bibliotecas que guardan grafos enormes?<small>Pista: busca «compressed sparse row graph representation».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jeffe.cs.illinois.edu/teaching/algorithms/" target="_blank" rel="noopener">Algorithms, de Jeff Erickson <small>libro gratuito de la Universidad de Illinois; sus capítulos 5 y 6 tratan los recorridos, la DFS y las componentes fuertemente conexas, en inglés</small></a><a class="vid" href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/" target="_blank" rel="noopener">Breadth-First Search (MIT 6.006) <small>la clase de BFS del curso abierto del MIT, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm" target="_blank" rel="noopener">Tarjan's strongly connected components algorithm <small>el algoritmo de Tarjan (1972) con su pseudocódigo y la referencia al artículo original, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/graphlib.html" target="_blank" rel="noopener">graphlib <small>la documentación del orden topológico de la biblioteca estándar de Python, en inglés</small></a><a class="vid" href="https://doi.org/10.1016/S1389-1286%2800%2900083-9" target="_blank" rel="noopener">Graph structure in the Web <small>el artículo de Broder y coautores (2000) sobre la forma de corbatín de la Web, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="08-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const RECO={dirigido:true,nodos:[
+  {id:'CA',x:60,y:60,nombre:'Cafetera'},{id:'LI',x:200,y:20,nombre:'Licuadora'},{id:'SA',x:200,y:120,nombre:'Sartén'},
+  {id:'OL',x:330,y:70,nombre:'Olla'},{id:'PA',x:60,y:230,nombre:'Parlante'},{id:'AU',x:190,y:300,nombre:'Audífonos'},
+  {id:'CG',x:60,y:360,nombre:'Cargador'},{id:'RE',x:330,y:220,nombre:'Reloj'},{id:'BL',x:440,y:300,nombre:'Bloques'}],
+  aristas:[['CA','LI'],['LI','SA'],['SA','CA'],['CA','OL'],['CA','PA'],['LI','OL'],['OL','RE'],['PA','AU'],['AU','CG'],['CG','PA'],['PA','RE'],['RE','BL'],['BL','RE']].map(([u,v])=>({u,v}))};
+let g=GL.ciudad(),origen='P',modo='origen',sel=null,timer=null,nuevo=0;
+let B,D;
+function reiniciar(){
+  const A=GL.vecinos(g);
+  B={dist:{},est:{},padre:{},cola:[],ops:0,act:null,arista:null,fin:false,orden:[],cur:null,k:0,arbol:new Set()};
+  D={d:{},f:{},est:{},pila:[],t:0,ops:0,arista:null,fin:false,orden:[],arbol:new Set(),clase:{}};
+  g.nodos.forEach(n=>{B.est[n.id]=0;D.est[n.id]=0;});
+  if(!g.nodos.some(n=>n.id===origen))origen=g.nodos.length?g.nodos[0].id:null;
+  if(origen){B.dist[origen]=0;B.est[origen]=1;B.cola=[origen];
+    D.t=1;D.d[origen]=1;D.est[origen]=1;D.pila=[{u:origen,k:0}];D.orden.push(origen);}
+  else{B.fin=D.fin=true;}
+  B.A=A;D.A=A;pintar();
+}
+/* Un paso de BFS = sacar un vértice de la cola o examinar una arista suya. */
+function pasoB(){
+  if(B.fin)return;
+  B.arista=null;
+  if(B.cur===null){
+    if(!B.cola.length){B.fin=true;return;}
+    B.cur=B.cola.shift();B.k=0;B.ops++;B.orden.push(B.cur);B.msg='Saca '+B.cur+' del frente de la cola.';return;
+  }
+  const L=B.A[B.cur];
+  if(B.k>=L.length){B.est[B.cur]=2;B.msg=B.cur+' ya examinó a todos sus vecinos: terminado.';B.cur=null;if(!B.cola.length)B.fin=true;return;}
+  const {v,i}=L[B.k++];B.ops++;B.arista=i;
+  if(B.est[v]===0){B.est[v]=1;B.dist[v]=B.dist[B.cur]+1;B.padre[v]=B.cur;B.cola.push(v);B.arbol.add(i);B.msg='Examina '+B.cur+'→'+v+': '+v+' era nuevo; distancia '+B.dist[v]+' y entra al final de la cola.';}
+  else B.msg='Examina '+B.cur+'→'+v+': '+v+' ya estaba descubierto; no pasa nada.';
+}
+/* Un paso de DFS = examinar la siguiente arista del vértice de arriba de la pila, o terminarlo. */
+function pasoD(){
+  if(D.fin)return;
+  D.arista=null;
+  if(!D.pila.length){D.fin=true;return;}
+  const top=D.pila[D.pila.length-1],u=top.u,L=D.A[u];
+  if(top.k>=L.length){D.pila.pop();D.est[u]=2;D.t++;D.f[u]=D.t;D.ops++;D.msg=u+' no tiene más vecinos por mirar: termina en el tiempo '+D.t+' y sale de la pila.';if(!D.pila.length)D.fin=true;return;}
+  const {v,i}=L[top.k++];D.ops++;D.arista=i;
+  if(!g.dirigido&&top.padreArista===i){D.msg='Examina '+u+'–'+v+': es la arista por la que llegó; se salta.';return;}
+  if(D.est[v]===0){D.est[v]=1;D.t++;D.d[v]=D.t;D.pila.push({u:v,k:0,padreArista:i});D.arbol.add(i);D.orden.push(v);D.clase[i]='árbol';D.msg='Examina '+u+'→'+v+': '+v+' es nuevo; se descubre en el tiempo '+D.t+' y se apila encima.';}
+  else if(D.est[v]===1){D.clase[i]=D.clase[i]||'retroceso';D.msg='Examina '+u+'→'+v+': '+v+' está en la pila (gris). Arista de retroceso: hay un ciclo.';}
+  else{const c=g.dirigido?(D.d[u]<D.d[v]?'avance':'cruce'):'retroceso';D.clase[i]=D.clase[i]||c;D.msg='Examina '+u+'→'+v+': '+v+' ya terminó (negro). Arista de '+c+'.';}
+}
+function paso(){pasoB();pasoD();pintar();if(B.fin&&D.fin)parar();}
+const est=[{relleno:'--card',borde:'--muted'},{relleno:'--c-fis-s',borde:'--c-fis'},{relleno:'--c-red-s',borde:'--c-red'}];
+function estiloNodo(S,id,sub,actual){
+  const e=Object.assign({},est[S.est[id]||0]);
+  if(actual===id){e.borde='--c-apl';e.grosor=3.5;}
+  if(sel===id){e.borde='--accent';e.grosor=3.5;}
+  if(id===origen&&!(S.est[id])){e.borde='--accent';e.grosor=2.5;}
+  e.sub=sub;if(g.dirigido&&id==='LI')e.subArriba=true;return e;
+}
+function estiloArista(S,i){
+  if(S.arista===i)return {color:'--c-apl',ancho:3.5};
+  if(S.arbol.has(i))return {color:'--c-enl',ancho:3.2};
+  if(D===S&&S.clase[i]&&S.clase[i]!=='árbol')return {color:'--muted',ancho:1.6,guion:[5,4]};
+  return {};
+}
+const cb=$('#c8l1-cb'),cd=$('#c8l1-cd');
+const ratio=w=>w<420?0.82:0.68;
+const rb=Lab.canvasWidget(cb,ratio,(ctx,w,h)=>B&&GL.dibujar(ctx,w,h,g,{pesos:false,pad:42,
+  nodo:id=>estiloNodo(B,id,B.dist[id]!==undefined?String(B.dist[id]):'',B.cur),arista:i=>estiloArista(B,i)}));
+const rd=Lab.canvasWidget(cd,ratio,(ctx,w,h)=>D&&GL.dibujar(ctx,w,h,g,{pesos:false,pad:42,
+  nodo:id=>estiloNodo(D,id,D.d[id]?D.d[id]+'/'+(D.f[id]||'·'):'',D.pila.length?D.pila[D.pila.length-1].u:null),arista:i=>estiloArista(D,i)}));
+function celdas(arr,cur){return arr.length?arr.map((x,j)=>'<span class="c8l1-cel'+(j===cur?' cur':'')+'">'+x+'</span>').join(''):'<span style="color:var(--muted)">vacía</span>';}
+function pintar(){
+  rb();rd();
+  const V=g.nodos.length,E=g.aristas.length;
+  $('#c8l1-eb').innerHTML='<div><b>Cola</b> (sale por la izquierda): '+celdas(B.cola,-1)+'</div>'+
+    '<div><b>Orden de salida:</b> '+(B.orden.join(' ')||'—')+'</div>'+
+    '<div><b>Operaciones:</b> '+B.ops+'</div>'+(B.msg?'<div>'+B.msg+'</div>':'');
+  $('#c8l1-ed').innerHTML='<div><b>Pila</b> (la cima a la derecha): '+celdas(D.pila.map(p=>p.u),D.pila.length-1)+'</div>'+
+    '<div><b>Orden de descubrimiento:</b> '+(D.orden.join(' ')||'—')+'</div>'+
+    '<div><b>Operaciones:</b> '+D.ops+'</div>'+(D.msg?'<div>'+D.msg+'</div>':'');
+  const alc=Object.keys(B.dist).length;
+  const lados=g.dirigido?E+' arcos':(2*E)+' miradas de arista (cada arista desde sus dos extremos)';
+  let t='<div>Grafo con V = '+V+' vértices y E = '+E+(g.dirigido?' arcos':' aristas')+'. Origen: <b>'+(origen||'—')+'</b>. ';
+  if(B.fin&&D.fin){
+    t+='<span class="ok">Terminaron los dos.</span> BFS alcanzó '+alc+' vértices con '+B.ops+' operaciones y DFS con '+D.ops+': cada vértice alcanzable sale una vez y cada una de sus aristas se mira una vez, hasta V + '+lados+'. ';
+    if(!g.dirigido&&alc)t+='El vértice más lejano está a '+Math.max(...Object.values(B.dist))+' saltos. ';
+    const cl=Object.values(D.clase);const r=cl.filter(c=>c==='retroceso').length;
+    t+=r?'DFS encontró '+r+' arista'+(r>1?'s':'')+' de retroceso: el grafo tiene ciclos.':'DFS no encontró aristas de retroceso: lo alcanzado no tiene ciclos.';
+    if(alc<V)t+=' <span class="warn">'+(V-alc)+' vértice'+(V-alc>1?'s':'')+' no se alcanza'+(V-alc>1?'n':'')+' desde '+origen+'.</span>';
+  }else t+='BFS avanza por capas: primero todos los vecinos, luego los vecinos de los vecinos. DFS se mete por un camino hasta el fondo y retrocede.';
+  $('#c8l1-out').innerHTML=t+'</div>';
+}
+function parar(){clearInterval(timer);timer=null;$('#c8l1-play').setAttribute('aria-pressed','false');$('#c8l1-play').textContent='Reproducir';}
+$('#c8l1-paso').onclick=()=>{parar();paso();};
+$('#c8l1-fin').onclick=()=>{parar();let n=0;while(!(B.fin&&D.fin)&&n++<5000){pasoB();pasoD();}pintar();};
+$('#c8l1-cero').onclick=()=>{parar();reiniciar();};
+$('#c8l1-play').onclick=()=>{if(timer){parar();return;}if(B.fin&&D.fin)reiniciar();$('#c8l1-play').setAttribute('aria-pressed','true');$('#c8l1-play').textContent='Pausa';timer=setInterval(paso,650);};
+raiz.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+  raiz.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const k=b.dataset.g;parar();sel=null;
+  if(k==='ciudad'){g=GL.ciudad();origen='P';}
+  else if(k==='reco'){g=GL.copia(RECO);origen='CA';}
+  else{g={dirigido:false,nodos:[],aristas:[],marco:[0,0,600,400]};origen=null;setModo('nodo');}
+  reiniciar();
+});
+function setModo(m){modo=m;sel=null;raiz.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===m)));}
+raiz.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{setModo(b.dataset.m);pintar();});
+function toque(c,ev){
+  const [x,y]=GL.posEvento(c,ev);const id=GL.tocar(g,x,y);parar();
+  if(modo==='origen'){if(id){origen=id;reiniciar();}return;}
+  if(modo==='nodo'){
+    if(id){g.nodos=g.nodos.filter(n=>n.id!==id);g.aristas=g.aristas.filter(a=>a.u!==id&&a.v!==id);}
+    else{const T=g._T;let nombre;do{nombre=String.fromCharCode(65+(nuevo%26))+(nuevo>=26?Math.floor(nuevo/26):'');nuevo++;}while(g.nodos.some(n=>n.id===nombre));
+      const nx=T.IX(x),ny=T.IY(y);g.nodos.push({id:nombre,x:nx,y:ny});if(!origen)origen=nombre;}
+    reiniciar();return;
+  }
+  if(modo==='arista'&&id){
+    if(!sel){sel=id;pintar();return;}
+    if(sel!==id){const j=g.aristas.findIndex(a=>(a.u===sel&&a.v===id)||(!g.dirigido&&a.u===id&&a.v===sel));
+      if(j>=0)g.aristas.splice(j,1);else g.aristas.push({u:sel,v:id,w:1});}
+    sel=null;reiniciar();
+  }
+}
+cb.addEventListener('click',ev=>toque(cb,ev));cd.addEventListener('click',ev=>toque(cd,ev));
+reiniciar();
+})();
+</script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="08-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const TAREAS=[['PG','Pago aprobado',30,130],['AR','Asignar repartidor',30,330],['RI','Reservar inventario',170,40],['FA','Generar factura',170,220],
+  ['RC','Recoger en bodega',310,40],['ET','Imprimir etiqueta',310,220],['EM','Empacar',450,40],['DE','Despachar',470,220],['NO','Notificar a la clienta',600,130]];
+const DEP=[['PG','RI'],['PG','FA'],['RI','RC'],['RC','EM'],['FA','ET'],['EM','DE'],['ET','DE'],['AR','DE'],['DE','NO'],['FA','NO']];
+const g={dirigido:true,nodos:TAREAS.map(([id,nombre,x,y])=>({id,nombre,x,y})),aristas:[]};
+let S,sel=null,timer=null;
+function original(){g.aristas=DEP.map(([u,v])=>({u,v}));}
+function contarOrdenes(){
+  const ids=g.nodos.map(n=>n.id),n=ids.length,ix={};ids.forEach((v,i)=>ix[v]=i);
+  const pre=new Array(n).fill(0);g.aristas.forEach(a=>pre[ix[a.v]]|=1<<ix[a.u]);
+  const f=new Array(1<<n).fill(0);f[0]=1;
+  for(let m=0;m<(1<<n);m++){if(!f[m])continue;for(let i=0;i<n;i++)if(!(m>>i&1)&&(pre[i]&m)===pre[i])f[m|1<<i]+=f[m];}
+  return f[(1<<n)-1];
+}
+function ordenDFS(){
+  const A=GL.vecinos(g),est={},L=[];let ciclo=false;
+  function v(u){est[u]=1;A[u].forEach(({v:x})=>{if(!est[x])v(x);else if(est[x]===1)ciclo=true;});est[u]=2;L.push(u);}
+  g.nodos.forEach(n=>{if(!est[n.id])v(n.id);});
+  return ciclo?null:L.reverse();
+}
+function reiniciar(){
+  const A=GL.vecinos(g),ent={};g.nodos.forEach(n=>ent[n.id]=0);g.aristas.forEach(a=>ent[a.v]++);
+  S={A,ent,cola:g.nodos.filter(n=>!ent[n.id]).map(n=>n.id),sal:[],hechas:new Set(),cur:null,k:0,ops:0,arista:null,fin:false,msg:'Al empezar entran a la cola las tareas sin dependencias: '+g.nodos.filter(n=>!ent[n.id]).map(n=>n.id).join(', ')+'.'};
+  pintar();
+}
+function paso(){
+  if(S.fin)return;S.arista=null;
+  if(S.cur===null){
+    if(!S.cola.length){S.fin=true;S.msg='La cola quedó vacía.';return;}
+    S.cur=S.cola.shift();S.k=0;S.sal.push(S.cur);S.ops++;S.msg='Saca '+S.cur+' de la cola y lo agrega al orden: ya no espera a nadie.';return;
+  }
+  const L=S.A[S.cur];
+  if(S.k>=L.length){S.msg=S.cur+' ya avisó a todas las tareas que dependían de él.';S.cur=null;if(!S.cola.length)S.fin=true;return;}
+  const {v,i}=L[S.k++];S.arista=i;S.hechas.add(i);S.ops++;S.ent[v]--;
+  S.msg='Arco '+S.cur+'→'+v+': a '+v+' le '+(S.ent[v]===1?'falta 1 dependencia':'faltan '+S.ent[v]+' dependencias')+'.';
+  if(S.ent[v]===0){S.cola.push(v);S.msg+=' Entra a la cola.';}
+}
+const c=$('#c8l2-c');
+const rc=Lab.canvasWidget(c,w=>w<420?0.75:0.6,(ctx,w,h)=>S&&GL.dibujar(ctx,w,h,g,{pesos:false,
+  nodo:id=>{
+    const e={sub:S.sal.includes(id)?'#'+(S.sal.indexOf(id)+1):'faltan '+S.ent[id]};
+    if(S.sal.includes(id)){e.relleno='--c-red-s';e.borde='--c-red';}
+    else if(S.cola.includes(id)){e.relleno='--c-fis-s';e.borde='--c-fis';}
+    else if(S.fin){e.relleno='--c-apl-s';e.borde='--c-apl';e.grosor=2.5;}
+    if(S.cur===id){e.borde='--c-apl';e.grosor=3.5;}
+    if(sel===id){e.borde='--accent';e.grosor=3.5;}
+    return e;},
+  arista:i=>{
+    if(S.arista===i)return {color:'--c-apl',ancho:3.2};
+    if(S.hechas.has(i))return {color:'--c-enl',ancho:2.4};
+    return {color:'--muted',ancho:1.6};}}));
+function pintar(){
+  rc();
+  $('#c8l2-e').innerHTML='<div><b>Cola de tareas listas:</b> '+(S.cola.map(x=>'<span class="c8l2-cel">'+x+'</span>').join('')||'<span style="color:var(--muted)">vacía</span>')+'</div>'+
+    '<div><b>Orden obtenido:</b> '+(S.sal.map(x=>'<span class="c8l2-cel c8l2-sal">'+x+'</span>').join('')||'—')+'</div>'+
+    '<div><b>Operaciones:</b> '+S.ops+' (V + E = '+g.nodos.length+' + '+g.aristas.length+' = '+(g.nodos.length+g.aristas.length)+')</div><div>'+S.msg+'</div>';
+  let t='';
+  if(S.fin){
+    if(S.sal.length===g.nodos.length){
+      const n=contarOrdenes(),d=ordenDFS();
+      t='<div><span class="ok">Orden topológico completo.</span> Kahn: '+S.sal.join(' → ')+'.</div><div>Con DFS (por tiempo de fin decreciente) sale otro igual de válido: '+d.join(' → ')+'.</div><div>Estas dependencias admiten '+GL.nf(n)+' órdenes válidos en total.</div>';
+    }else{
+      const resto=g.nodos.map(n=>n.id).filter(x=>!S.sal.includes(x));
+      t='<div><span class="warn">No hay orden topológico.</span> Las tareas '+resto.join(', ')+' (en rosa) nunca llegan a cero dependencias: están en un ciclo, donde se esperan unas a otras, o esperan a una tarea que está en él. Kahn lo detecta porque la cola se vacía antes de ordenar las '+g.nodos.length+'.</div>';
+    }
+  }else t='<div>Una tarea entra a la cola cuando le faltan 0 dependencias. Cada arco se mira una sola vez, al salir su tarea de origen.</div>';
+  $('#c8l2-out').innerHTML=t;
+}
+$('#c8l2-ley').innerHTML=TAREAS.map(([id,n])=>'<span><b>'+id+'</b> '+n+'</span>').join('');
+function parar(){clearInterval(timer);timer=null;$('#c8l2-play').setAttribute('aria-pressed','false');$('#c8l2-play').textContent='Reproducir';}
+$('#c8l2-paso').onclick=()=>{parar();paso();pintar();};
+$('#c8l2-fin').onclick=()=>{parar();let n=0;while(!S.fin&&n++<999)paso();pintar();};
+$('#c8l2-cero').onclick=()=>{parar();reiniciar();};
+$('#c8l2-play').onclick=()=>{if(timer){parar();return;}if(S.fin)reiniciar();$('#c8l2-play').setAttribute('aria-pressed','true');$('#c8l2-play').textContent='Pausa';timer=setInterval(()=>{paso();pintar();if(S.fin)parar();},600);};
+$('#c8l2-ciclo').onclick=()=>{parar();if(!g.aristas.some(a=>a.u==='NO'&&a.v==='PG'))g.aristas.push({u:'NO',v:'PG'});reiniciar();};
+$('#c8l2-orig').onclick=()=>{parar();original();sel=null;reiniciar();};
+c.addEventListener('click',ev=>{
+  const [x,y]=GL.posEvento(c,ev),id=GL.tocar(g,x,y);if(!id)return;parar();
+  if(!sel){sel=id;pintar();return;}
+  if(sel!==id){const j=g.aristas.findIndex(a=>a.u===sel&&a.v===id);if(j>=0)g.aristas.splice(j,1);else g.aristas.push({u:sel,v:id});}
+  sel=null;reiniciar();
+});
+original();reiniciar();
+})();
+</script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="08-lab-3"]');
+const $=s=>raiz.querySelector(s);
+const NOD=[['CA','Cafetera',60,60],['LI','Licuadora',200,20],['SA','Sartén',200,120],['OL','Olla',330,70],['PA','Parlante',60,230],['AU','Audífonos',190,300],['CG','Cargador',60,360],['RE','Reloj',330,220],['BL','Bloques',440,300]];
+const ARC=[['CA','LI'],['LI','SA'],['SA','CA'],['CA','OL'],['CA','PA'],['LI','OL'],['OL','RE'],['PA','AU'],['AU','CG'],['CG','PA'],['PA','RE'],['RE','BL'],['BL','RE']];
+const g={dirigido:true,nodos:NOD.map(([id,nombre,x,y])=>({id,nombre,x,y})),aristas:[]};
+let S,sel=null,timer=null;
+const COL=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet','--accent'];
+function original(){g.aristas=ARC.map(([u,v])=>({u,v}));}
+function adyacencia(inv){const A={};g.nodos.forEach(n=>A[n.id]=[]);g.aristas.forEach((a,i)=>{if(inv)A[a.v].push({v:a.u,i});else A[a.u].push({v:a.v,i});});return A;}
+function reiniciar(){
+  S={fase:1,A:adyacencia(false),est:{},d:{},f:{},t:0,pila:[],fin:[],raices:g.nodos.map(n=>n.id),ops1:0,ops2:0,arista:null,comp:{},comps:[],cola:null,terminado:false,msg:'Fase 1: DFS sobre el grafo original. Anota el orden en que terminan los vértices.'};
+  pintar();
+}
+function pasoDFS(A,marca,alTerminar,alDescubrir){
+  // devuelve false si no quedó nada en la pila
+  if(!S.pila.length)return false;
+  const top=S.pila[S.pila.length-1],u=top.u,L=A[u];
+  if(top.k>=L.length){S.pila.pop();alTerminar(u);return true;}
+  const {v,i}=L[top.k++];S.arista=i;
+  if(marca[v]===undefined){alDescubrir(v,u);S.pila.push({u:v,k:0});}
+  else S.msg='Arco '+(S.fase===1?u+'→'+v:v+'→'+u+' (al revés: '+u+'→'+v+')')+': '+v+' ya estaba visitado.';
+  return true;
+}
+function paso(){
+  if(S.terminado)return;S.arista=null;
+  if(S.fase===1){
+    if(!S.pila.length){
+      while(S.raices.length&&S.est[S.raices[0]])S.raices.shift();
+      if(!S.raices.length){S.fase=2;S.msg='Fase 2: invierte todos los arcos. En el grafo transpuesto, las componentes son las mismas, pero entre ellas las flechas van al revés.';return;}
+      const r=S.raices.shift();S.est[r]=1;S.t++;S.d[r]=S.t;S.pila.push({u:r,k:0});S.ops1++;S.msg='Empieza un DFS desde '+r+' (tiempo '+S.t+').';return;
+    }
+    S.ops1++;
+    pasoDFS(S.A,S.est,u=>{S.est[u]=2;S.t++;S.f[u]=S.t;S.fin.push(u);S.msg=u+' termina en el tiempo '+S.t+' y se anota al final de la lista de fin.';},
+      (v,u)=>{S.est[v]=1;S.t++;S.d[v]=S.t;S.msg='Arco '+u+'→'+v+': descubre '+v+' en el tiempo '+S.t+'.';});
+    return;
+  }
+  if(S.fase===2){S.fase=3;S.A=adyacencia(true);S.cola=S.fin.slice().reverse();S.msg='Fase 3: recorre el transpuesto empezando por el que terminó último ('+S.cola[0]+'). Todo lo que alcance es su componente.';return;}
+  if(!S.pila.length){
+    while(S.cola.length&&S.comp[S.cola[0]]!==undefined)S.cola.shift();
+    if(!S.cola.length){S.terminado=true;S.msg='Listo: '+S.comps.length+' componentes fuertemente conexas.';return;}
+    const r=S.cola.shift();S.comps.push([r]);S.comp[r]=S.comps.length-1;S.pila.push({u:r,k:0});S.ops2++;S.msg='Nueva componente desde '+r+', el de mayor tiempo de fin que queda sin color.';return;
+  }
+  S.ops2++;
+  pasoDFS(S.A,S.comp,u=>{S.msg=u+' no alcanza nada nuevo en el transpuesto.';},(v,u)=>{S.comp[v]=S.comps.length-1;S.comps[S.comps.length-1].push(v);S.msg='Arco '+v+'→'+u+' recorrido al revés: '+v+' entra a la componente de '+S.comps[S.comps.length-1][0]+'.';});
+}
+const c=$('#c8l3-c');
+const rc=Lab.canvasWidget(c,w=>w<420?0.85:0.72,(ctx,w,h)=>{if(!S)return;
+  const gg=S.fase>=2?{dirigido:true,nodos:g.nodos,aristas:g.aristas.map(a=>({u:a.v,v:a.u}))}:g;
+  GL.dibujar(ctx,w,h,gg,{pesos:false,pad:44,
+  nodo:id=>{const e={};
+    if(S.comp[id]!==undefined){const k=COL[S.comp[id]%COL.length];e.relleno=k.startsWith('--c-')||k.startsWith('--d-')?k+'-s':'--accent-soft';e.borde=k;e.grosor=2.6;}
+    else if(S.est[id]===2&&S.fase===1){e.relleno='--c-red-s';e.borde='--c-red';}
+    else if(S.est[id]===1&&S.fase===1){e.relleno='--c-fis-s';e.borde='--c-fis';}
+    if(S.pila.length&&S.pila[S.pila.length-1].u===id){e.borde='--c-apl';e.grosor=3.5;}
+    if(sel===id){e.borde='--accent';e.grosor=3.5;}
+    if(S.d[id])e.sub=S.d[id]+'/'+(S.f[id]||'·');
+    if(id==='LI')e.subArriba=true;
+    return e;},
+  arista:i=>S.arista===i?{color:'--c-apl',ancho:3.2}:{color:'--muted',ancho:1.5}});
+  g._T=gg._T;g._R=gg._R;});
+function pintar(){
+  rc();
+  const fases={1:'Fase 1 · DFS en el grafo original',2:'Fase 2 · transponer',3:'Fase 3 · DFS en el transpuesto'};
+  $('#c8l3-e').innerHTML='<div class="c8l3-fase">'+(S.terminado?'Terminado':fases[S.fase])+'</div>'+
+    '<div><b>Lista de fin</b> (el último a la derecha): '+(S.fin.map(x=>'<span class="c8l3-cel">'+x+'</span>').join('')||'—')+'</div>'+
+    (S.comps.length?'<div><b>Componentes:</b> '+S.comps.map((cc,k)=>'<span class="c8l3-cel" style="border-color:var('+COL[k%COL.length]+')">{'+cc.join(', ')+'}</span>').join(' ')+'</div>':'')+
+    '<div><b>Operaciones:</b> fase 1: '+S.ops1+' · fase 3: '+S.ops2+'</div><div>'+S.msg+'</div>';
+  let t='';
+  if(S.terminado){
+    const sing=S.comps.filter(cc=>cc.length===1).length;
+    t='<div><span class="ok">'+S.comps.length+' componentes fuertemente conexas</span> ('+sing+' de un solo producto). Dentro de cada una, desde cualquier producto se llega a cualquier otro siguiendo recomendaciones. El costo total fue '+(S.ops1+S.ops2)+' operaciones para V = '+g.nodos.length+' y E = '+g.aristas.length+': dos recorridos completos, O(V + E).</div>';
+  }else t='<div>Cada vértice muestra su tiempo de descubrimiento y de fin (d/f) de la fase 1. Kosaraju necesita solo esos tiempos y un segundo recorrido con las flechas invertidas.</div>';
+  $('#c8l3-out').innerHTML=t;
+}
+function parar(){clearInterval(timer);timer=null;$('#c8l3-play').setAttribute('aria-pressed','false');$('#c8l3-play').textContent='Reproducir';}
+$('#c8l3-paso').onclick=()=>{parar();paso();pintar();};
+$('#c8l3-fin').onclick=()=>{parar();let n=0;while(!S.terminado&&n++<2000)paso();pintar();};
+$('#c8l3-cero').onclick=()=>{parar();reiniciar();};
+$('#c8l3-orig').onclick=()=>{parar();original();sel=null;reiniciar();};
+$('#c8l3-play').onclick=()=>{if(timer){parar();return;}if(S.terminado)reiniciar();$('#c8l3-play').setAttribute('aria-pressed','true');$('#c8l3-play').textContent='Pausa';timer=setInterval(()=>{paso();pintar();if(S.terminado)parar();},600);};
+c.addEventListener('click',ev=>{
+  const [x,y]=GL.posEvento(c,ev),id=GL.tocar(g,x,y);if(!id)return;parar();
+  if(!sel){sel=id;pintar();return;}
+  if(sel!==id){const j=g.aristas.findIndex(a=>a.u===sel&&a.v===id);if(j>=0)g.aristas.splice(j,1);else g.aristas.push({u:sel,v:id});}
+  sel=null;reiniciar();
+});
+original();reiniciar();
+})();
+</script>
+</body>
+</html>

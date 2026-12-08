@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablas hash · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="tablas-hash">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 14</span><h1>Tablas hash</h1><p class="lede">Cada vez que alguien abre la ficha de un producto, la tienda tiene que encontrarlo por su código de producto. La búsqueda binaria lo hace en 8 comparaciones; una tabla hash, en una o dos, sin importar si el catálogo tiene 200 productos o veinte millones. Este capítulo explica el truco, convertir la llave en una dirección, y demuestra cuánto cuesta cuando dos llaves quieren la misma: con el factor de carga como única perilla.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>El diccionario: insertar, buscar y borrar por llave</h2><div class="prose"><p>El capítulo 1 buscó productos en el catálogo de Tienda Ejemplo, ordenado por SKU (<i>stock keeping unit</i>, el código único de cada producto), con la búsqueda binaria: 8 comparaciones como máximo para 200 productos. Es muy poco, pero el servidor hace esa búsqueda miles de veces por segundo, y no solo con productos: clientes por correo, pedidos por número, sesiones por identificador, carritos por cliente. Todas son la misma operación, <b>dame el dato asociado a esta llave</b>, y todas se pueden hacer en tiempo constante.</p><p>El tipo abstracto se llama <b>diccionario</b> (<i>dictionary</i>), también <b>mapa</b> (<i>map</i>) o arreglo asociativo (<i>associative array</i>), porque se indexa con la llave como un arreglo con su posición. Guarda pares (llave, valor), sin llaves repetidas, y ofrece tres operaciones:</p><ul><li><code>insertar(k, v)</code>: asocia el valor <span class="math">v</span> a la llave <span class="math">k</span> (si <span class="math">k</span> ya estaba, reemplaza su valor);</li><li><code>buscar(k)</code>: devuelve el valor asociado a <span class="math">k</span>, o dice que no está;</li><li><code>borrar(k)</code>: quita la llave y su valor.</li></ul><p>A diferencia del árbol de búsqueda del capítulo 6, el diccionario no promete nada sobre el <b>orden</b>: no sabe cuál es la llave siguiente ni puede recorrerlas de menor a mayor. A cambio, es más rápido.</p><p>Hay un caso en que el diccionario es trivial. Los SKU de la tienda van de <code>SKU-00001</code> a <code>SKU-00200</code>: si se guarda cada producto en la posición de su número en un arreglo de 201 casillas, buscar <code>SKU-00017</code> es leer la casilla 17. Es una <b>tabla de acceso directo</b> (<i>direct-address table</i>), y hace todo en <span class="math">O(1)</span>. Su problema es el tamaño: necesita una casilla por cada llave <b>posible</b>, no por cada llave usada. Los correos de los clientes son cadenas de hasta 254 caracteres; el conjunto de todas las cadenas posibles, el <b>universo</b> (<i>universe</i>) <span class="math">U</span> de las llaves, es astronómico, y la tienda tiene unos pocos miles de clientes.</p></div><div class="analogia"><b>Imagínalo así</b><p>En un guardarropa de teatro no te piden el abrigo por tu nombre ni buscan entre todos los abrigos: te dan una ficha con un número y el abrigo va al gancho de ese número. Una tabla hash hace lo mismo, pero calcula el número a partir de la llave, sin ficha: con tu nombre se obtiene siempre el mismo gancho. Como hay muchos más nombres que ganchos, a veces dos personas reciben el mismo, y hay que decidir qué hacer entonces.</p></div><div class="prose"><p>Una <b>tabla hash</b> (<i>hash table</i>), o tabla de dispersión, usa un arreglo de solo <span class="math">m</span> casillas, llamadas <b>cubetas</b> (<i>buckets</i>), con <span class="math">m</span> del orden de la cantidad de llaves guardadas, y una <b>función hash</b> (<i>hash function</i>)</p><div class="math-display">h : U \to \{0, 1, \dots, m - 1\}</div><p>que convierte cada llave en una cubeta. La llave <span class="math">k</span> se guarda en la cubeta <span class="math">h(k)</span>, y para buscarla se calcula <span class="math">h(k)</span> y se mira ahí. Como <span class="math">|U|</span> es mucho mayor que <span class="math">m</span>, el principio del palomar (<i>pigeonhole principle</i>: si hay más palomas que nidos, algún nido recibe dos) del capítulo 3 de <a href="https://aaramirez.github.io/matematicas-discretas/03-palomar-e-inclusion-exclusion.html" target="_blank" rel="noopener">Matemáticas discretas</a> garantiza que habrá llaves distintas con la misma cubeta: una <b>colisión</b> (<i>collision</i>).</p></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 820 332" style="min-width:680px" role="img" aria-label="De la tabla de acceso directo a la tabla hash. A la izquierda, el universo de 100.000 SKU posibles con cinco llaves usadas: 17, 40, 61, 136 y 175. En el medio, la tabla de acceso directo con una casilla por cada llave posible, de 0 a 99.999, casi todas vacías. A la derecha, una tabla hash de 13 cubetas con h(k) = k mod 13: 40 va a la cubeta 1, 17 a la 4, 61 a la 9, y 136 y 175 caen los dos en la cubeta 6, una colisión.">
+<defs><marker id="c05d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">UNIVERSO U DE LLAVES POSIBLES</text>
+<text x="285.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">TABLA DE ACCESO DIRECTO</text>
+<text x="545.0" y="26.0" class="t t-xs t-b k-red" text-anchor="start">TABLA HASH CON m = 13 CUBETAS</text>
+<ellipse cx="130" cy="168" rx="112" ry="112" class="caja"/>
+<circle cx="154.6" cy="217.3" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="178.0" cy="254.2" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="35.8" cy="161.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="123.8" cy="116.3" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="85.9" cy="252.9" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="137.8" cy="204.3" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="208.7" cy="127.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="90.3" cy="189.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="97.6" cy="129.2" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="193.7" cy="164.1" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="170.9" cy="77.6" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="180.0" cy="238.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="103.2" cy="184.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="69.3" cy="220.2" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="98.9" cy="138.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="51.6" cy="218.7" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="189.4" cy="241.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="48.2" cy="135.5" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="152.2" cy="253.3" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="98.0" cy="254.5" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="139.0" cy="129.7" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="227.3" cy="174.8" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="148.8" cy="234.6" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="121.1" cy="152.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="36.5" cy="166.7" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="156.1" cy="226.8" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="51.3" cy="154.6" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="59.8" cy="238.3" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="89.0" cy="158.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="225.2" cy="158.5" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="127.6" cy="214.8" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="125.8" cy="125.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="110.8" cy="95.9" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="129.9" cy="135.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="47.8" cy="121.6" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="186.4" cy="242.9" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="162.8" cy="221.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="102.7" cy="209.7" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="86.2" cy="165.1" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="88.8" cy="258.9" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="159.9" cy="184.5" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="32.3" cy="177.6" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="80.1" cy="203.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="159.5" cy="228.7" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="99.6" cy="197.4" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="177.6" cy="235.0" r="2.4" style="fill:var(--muted);opacity:.45"/>
+<circle cx="78" cy="110" r="5.5" class="c-red"/>
+<text x="88.0" y="114.5" class="t t-s t-b t-mono k-red" text-anchor="start">17</text>
+<circle cx="168" cy="92" r="5.5" class="c-red"/>
+<text x="178.0" y="96.5" class="t t-s t-b t-mono k-red" text-anchor="start">40</text>
+<circle cx="108" cy="170" r="5.5" class="c-red"/>
+<text x="118.0" y="174.5" class="t t-s t-b t-mono k-red" text-anchor="start">61</text>
+<circle cx="178" cy="196" r="5.5" class="c-red"/>
+<text x="188.0" y="200.5" class="t t-s t-b t-mono k-red" text-anchor="start">136</text>
+<circle cx="92" cy="236" r="5.5" class="c-red"/>
+<text x="102.0" y="240.5" class="t t-s t-b t-mono k-red" text-anchor="start">175</text>
+<text x="130.0" y="302.0" class="t t-s t-m" text-anchor="middle">SKU-00000 a SKU-99999: 100.000 posibles</text>
+<text x="130.0" y="318.0" class="t t-s t-m" text-anchor="middle">5 llaves usadas (azul)</text>
+<rect x="355.0" y="45.0" width="90.0" height="15.0" rx="2" class="caja"/>
+<text x="347.0" y="56.5" class="t t-s t-mono t-m" text-anchor="end">0</text>
+<rect x="355.0" y="62.0" width="90.0" height="15.0" rx="2" class="caja"/>
+<text x="347.0" y="73.5" class="t t-s t-mono t-m" text-anchor="end">1</text>
+<text x="400.0" y="91.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="96.0" width="90.0" height="15.0" rx="2" class="c-red"/>
+<text x="347.0" y="107.5" class="t t-s t-mono t-m" text-anchor="end">17</text>
+<text x="400.0" y="107.5" class="t t-xs t-mono" text-anchor="middle">SKU-00017</text>
+<text x="400.0" y="125.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="130.0" width="90.0" height="15.0" rx="2" class="c-red"/>
+<text x="347.0" y="141.5" class="t t-s t-mono t-m" text-anchor="end">40</text>
+<text x="400.0" y="141.5" class="t t-xs t-mono" text-anchor="middle">SKU-00040</text>
+<text x="400.0" y="159.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="164.0" width="90.0" height="15.0" rx="2" class="c-red"/>
+<text x="347.0" y="175.5" class="t t-s t-mono t-m" text-anchor="end">61</text>
+<text x="400.0" y="175.5" class="t t-xs t-mono" text-anchor="middle">SKU-00061</text>
+<text x="400.0" y="193.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="198.0" width="90.0" height="15.0" rx="2" class="c-red"/>
+<text x="347.0" y="209.5" class="t t-s t-mono t-m" text-anchor="end">136</text>
+<text x="400.0" y="209.5" class="t t-xs t-mono" text-anchor="middle">SKU-00136</text>
+<text x="400.0" y="227.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="232.0" width="90.0" height="15.0" rx="2" class="c-red"/>
+<text x="347.0" y="243.5" class="t t-s t-mono t-m" text-anchor="end">175</text>
+<text x="400.0" y="243.5" class="t t-xs t-mono" text-anchor="middle">SKU-00175</text>
+<text x="400.0" y="261.0" class="t t-m" text-anchor="middle">⋮</text>
+<rect x="355.0" y="266.0" width="90.0" height="15.0" rx="2" class="caja"/>
+<text x="347.0" y="277.5" class="t t-s t-mono t-m" text-anchor="end">99.999</text>
+<text x="390.0" y="302.0" class="t t-s t-m" text-anchor="middle">una casilla por llave posible:</text>
+<text x="390.0" y="318.0" class="t t-s t-m" text-anchor="middle">99.995 de 100.000 vacías</text>
+<text x="560.0" y="52.0" class="t t-s t-mono t-m" text-anchor="start">h(k) = k mod 13</text>
+<rect x="700.0" y="45.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="57.0" class="t t-s t-mono t-m" text-anchor="start">0</text>
+<rect x="700.0" y="63.0" width="96.0" height="16.0" rx="2" class="c-red"/>
+<text x="804.0" y="75.0" class="t t-s t-mono t-m" text-anchor="start">1</text>
+<text x="748.0" y="75.0" class="t t-s t-mono t-b" text-anchor="middle">40</text>
+<rect x="700.0" y="81.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="93.0" class="t t-s t-mono t-m" text-anchor="start">2</text>
+<rect x="700.0" y="99.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="111.0" class="t t-s t-mono t-m" text-anchor="start">3</text>
+<rect x="700.0" y="117.0" width="96.0" height="16.0" rx="2" class="c-red"/>
+<text x="804.0" y="129.0" class="t t-s t-mono t-m" text-anchor="start">4</text>
+<text x="748.0" y="129.0" class="t t-s t-mono t-b" text-anchor="middle">17</text>
+<rect x="700.0" y="135.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="147.0" class="t t-s t-mono t-m" text-anchor="start">5</text>
+<rect x="700.0" y="153.0" width="96.0" height="16.0" rx="2" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="804.0" y="165.0" class="t t-s t-mono t-m" text-anchor="start">6</text>
+<text x="748.0" y="165.0" class="t t-s t-mono t-b" text-anchor="middle">136 → 175</text>
+<rect x="700.0" y="171.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="183.0" class="t t-s t-mono t-m" text-anchor="start">7</text>
+<rect x="700.0" y="189.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="201.0" class="t t-s t-mono t-m" text-anchor="start">8</text>
+<rect x="700.0" y="207.0" width="96.0" height="16.0" rx="2" class="c-red"/>
+<text x="804.0" y="219.0" class="t t-s t-mono t-m" text-anchor="start">9</text>
+<text x="748.0" y="219.0" class="t t-s t-mono t-b" text-anchor="middle">61</text>
+<rect x="700.0" y="225.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="237.0" class="t t-s t-mono t-m" text-anchor="start">10</text>
+<rect x="700.0" y="243.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="255.0" class="t t-s t-mono t-m" text-anchor="start">11</text>
+<rect x="700.0" y="261.0" width="96.0" height="16.0" rx="2" class="caja"/>
+<text x="804.0" y="273.0" class="t t-s t-mono t-m" text-anchor="start">12</text>
+<rect x="560.0" y="55.0" width="48.0" height="22.0" rx="11" class="c-red"/>
+<text x="584.0" y="70.5" class="t t-s t-mono t-b" text-anchor="middle">40</text>
+<line x1="610.0" y1="66.0" x2="697.0" y2="71.0" class="ln" marker-end="url(#c05d1-m)"/>
+<rect x="560.0" y="101.0" width="48.0" height="22.0" rx="11" class="c-red"/>
+<text x="584.0" y="116.5" class="t t-s t-mono t-b" text-anchor="middle">17</text>
+<line x1="610.0" y1="112.0" x2="697.0" y2="125.0" class="ln" marker-end="url(#c05d1-m)"/>
+<rect x="560.0" y="147.0" width="48.0" height="22.0" rx="11" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="584.0" y="162.5" class="t t-s t-mono t-b" text-anchor="middle">136</text>
+<line x1="610.0" y1="158.0" x2="697.0" y2="161.0" class="ln s-warm" marker-end="url(#c05d1-w)" style="stroke-width:2"/>
+<rect x="560.0" y="193.0" width="48.0" height="22.0" rx="11" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="584.0" y="208.5" class="t t-s t-mono t-b" text-anchor="middle">175</text>
+<line x1="610.0" y1="204.0" x2="697.0" y2="161.0" class="ln s-warm" marker-end="url(#c05d1-w)" style="stroke-width:2"/>
+<rect x="560.0" y="239.0" width="48.0" height="22.0" rx="11" class="c-red"/>
+<text x="584.0" y="254.5" class="t t-s t-mono t-b" text-anchor="middle">61</text>
+<line x1="610.0" y1="250.0" x2="697.0" y2="215.0" class="ln" marker-end="url(#c05d1-m)"/>
+<text x="680.0" y="302.0" class="t t-s k-warm t-b" text-anchor="middle">136 y 175 caen en la cubeta 6:</text>
+<text x="680.0" y="318.0" class="t t-s k-warm t-b" text-anchor="middle">una colisión</text>
+</svg></div><figcaption><b>De la tabla de acceso directo a la tabla hash.</b> A la izquierda, el universo de llaves posibles, enorme, con unas pocas llaves usadas (puntos azules). En el medio, la tabla de acceso directo: una casilla por cada llave posible, casi todas vacías. A la derecha, la tabla hash: solo m cubetas, y la función h lleva cada llave usada a una de ellas. Dos llaves que caen en la misma cubeta (flechas naranjas) son una colisión.</figcaption></figure></section>
+<section><h2>Funciones hash: división, multiplicación y hash de cadenas</h2><div class="prose"><p>Una buena función hash tiene tres cualidades: es <b>determinista</b> (la misma llave da siempre la misma cubeta, o no se la podría encontrar), es <b>rápida</b> (se calcula en cada operación) y <b>reparte</b> las llaves de manera pareja. La tercera se formaliza con un supuesto que usan todos los análisis del capítulo:</p></div><div class="enunciado enunciado-definicion" id="c5-suha"><p class="enunciado-t"><b>Definición 5.1</b> <span class="nombre">(hashing uniforme simple)</span></p><p>Se supone <b>hashing uniforme simple</b> (<i>simple uniform hashing</i>) cuando cada llave cae en cada una de las <span class="math">m</span> cubetas con probabilidad <span class="math">1/m</span>, independientemente de dónde cayeron las demás.</p></div><div class="prose"><p>Ninguna función fija cumple esto para todos los conjuntos de llaves: para cualquier <span class="math">h</span>, un adversario puede elegir <span class="math">n</span> llaves que caigan todas en la misma cubeta. El supuesto describe llaves que no conspiran contra la función. Para llaves numéricas hay dos métodos clásicos.</p><p><b>El método de la división.</b> <span class="math">h(k) = k \bmod m</span>. Es una sola operación, pero <span class="math">m</span> importa. Si <span class="math">m = 2^p</span>, el resto es simplemente los <span class="math">p</span> bits más bajos de <span class="math">k</span>, y la función ignora todo lo demás. En la tienda, con <span class="math">m = 16</span>, los SKU 40, 72, 88 y 136 caen los cuatro en la cubeta 8, porque los cuatro son múltiplos de 8 que no son múltiplos de 16. La recomendación clásica es un <span class="math">m</span> <b>primo</b> que no esté cerca de una potencia de 2: con <span class="math">m = 13</span>, esos cuatro SKU van a las cubetas 1, 7, 10 y 6.</p><p><b>El método de la multiplicación.</b> Se elige una constante <span class="math">0 &lt; A &lt; 1</span> y</p><div class="math-display">h(k) = \big\lfloor m \cdot \operatorname{frac}(kA) \big\rfloor,</div><p>donde <span class="math">\operatorname{frac}(x) = x - \lfloor x \rfloor</span> es la parte fraccionaria. Aquí <span class="math">m</span> puede ser una potencia de 2, lo que permite calcularla con una multiplicación entera y un corrimiento de bits. Donald Knuth sugiere <span class="math">A = (\sqrt{5} - 1)/2 \approx 0{,}6180</span>, el inverso de la razón áurea, que reparte especialmente bien las llaves consecutivas; con esa constante se le llama <b>hashing de Fibonacci</b> (<i>Fibonacci hashing</i>).</p><p><b>Cadenas.</b> La mayoría de las llaves reales son texto. Una idea ingenua es sumar los códigos de sus caracteres, pero entonces «amor» y «roma», y cualquier par de anagramas, chocan siempre. Lo habitual es tratar la cadena <span class="math">s_0 s_1 \cdots s_{L-1}</span> como un número en una base <span class="math">b</span>:</p><div class="math-display">h(s) = \left( \sum_{i=0}^{L-1} s_i \, b^{\,L-1-i} \right) \bmod m,</div><p>que se calcula sin números enormes con la regla de Horner (<i>Horner's rule</i>: evaluar el polinomio de adentro hacia afuera, multiplicando por <span class="math">b</span> y sumando un coeficiente por vez): <code>v = (v * b + ord(c)) % m</code> para cada carácter. Java usa esta fórmula con <span class="math">b = 31</span> en <code>String.hashCode</code>, con aritmética de 32 bits. Las bibliotecas modernas usan funciones diseñadas para mezclar mejor y más rápido, todas no criptográficas: FNV (por sus autores, Fowler, Noll y Vo), MurmurHash, xxHash y, cuando hay riesgo de ataques, <b>SipHash</b>, que lleva una clave secreta (se verá en la última sección).</p></div><figure class="fig fig-comparacion" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 800 520" style="min-width:680px" role="img" aria-label="La misma función de división con dos tamaños de tabla, para los SKU 17, 40, 61, 72, 88, 102, 136 y 175. Con m = 16, los SKU 40, 72, 88 y 136, que terminan en 1000 en binario, caen los cuatro en la cubeta 8; 17 va a la 1, 61 a la 13, 102 a la 6 y 175 a la 15. Con m = 13, primo, van a las cubetas 4, 1, 9, 7, 10, 11, 6 y 6: siete cubetas distintas y una sola colisión, 136 y 175 en la 6. Abajo, el método de la multiplicación con A ≈ 0,618 y m = 16 los lleva a las cubetas 8, 11, 11, 7, 6, 0, 0 y 2: los múltiplos de 8 quedan separados.">
+<text x="20.0" y="24.0" class="t t-xs t-b k-warm" text-anchor="start">DIVISIÓN, m = 16 (POTENCIA DE 2)</text>
+<text x="420.0" y="24.0" class="t t-xs t-b k-red" text-anchor="start">DIVISIÓN, m = 13 (PRIMO)</text>
+<text x="20.0" y="42.0" class="t t-s t-m" text-anchor="start">4 de las 8 llaves caen en la cubeta 8</text>
+<text x="420.0" y="42.0" class="t t-s t-m" text-anchor="start">7 cubetas distintas, 1 colisión</text>
+<rect x="60.0" y="53.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="66.0" class="t t-s t-mono t-m" text-anchor="end">0</text>
+<rect x="60.0" y="73.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="52.0" y="86.0" class="t t-s t-mono t-m" text-anchor="end">1</text>
+<text x="70.0" y="86.0" class="t t-s t-mono t-b" text-anchor="start">17</text>
+<rect x="60.0" y="93.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="106.0" class="t t-s t-mono t-m" text-anchor="end">2</text>
+<rect x="60.0" y="113.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="126.0" class="t t-s t-mono t-m" text-anchor="end">3</text>
+<rect x="60.0" y="133.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="146.0" class="t t-s t-mono t-m" text-anchor="end">4</text>
+<rect x="60.0" y="153.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="166.0" class="t t-s t-mono t-m" text-anchor="end">5</text>
+<rect x="60.0" y="173.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="52.0" y="186.0" class="t t-s t-mono t-m" text-anchor="end">6</text>
+<text x="70.0" y="186.0" class="t t-s t-mono t-b" text-anchor="start">102</text>
+<rect x="60.0" y="193.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="206.0" class="t t-s t-mono t-m" text-anchor="end">7</text>
+<rect x="60.0" y="213.0" width="270.0" height="18.0" rx="2" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="52.0" y="226.0" class="t t-s t-mono t-m" text-anchor="end">8</text>
+<text x="70.0" y="226.0" class="t t-s t-mono t-b" text-anchor="start">40   72   88   136</text>
+<text x="322.0" y="226.0" class="t t-s k-warm" text-anchor="end">todas …1000 en binario</text>
+<rect x="60.0" y="233.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="246.0" class="t t-s t-mono t-m" text-anchor="end">9</text>
+<rect x="60.0" y="253.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="266.0" class="t t-s t-mono t-m" text-anchor="end">10</text>
+<rect x="60.0" y="273.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="286.0" class="t t-s t-mono t-m" text-anchor="end">11</text>
+<rect x="60.0" y="293.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="306.0" class="t t-s t-mono t-m" text-anchor="end">12</text>
+<rect x="60.0" y="313.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="52.0" y="326.0" class="t t-s t-mono t-m" text-anchor="end">13</text>
+<text x="70.0" y="326.0" class="t t-s t-mono t-b" text-anchor="start">61</text>
+<rect x="60.0" y="333.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="52.0" y="346.0" class="t t-s t-mono t-m" text-anchor="end">14</text>
+<rect x="60.0" y="353.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="52.0" y="366.0" class="t t-s t-mono t-m" text-anchor="end">15</text>
+<text x="70.0" y="366.0" class="t t-s t-mono t-b" text-anchor="start">175</text>
+<rect x="460.0" y="53.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="66.0" class="t t-s t-mono t-m" text-anchor="end">0</text>
+<rect x="460.0" y="73.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="86.0" class="t t-s t-mono t-m" text-anchor="end">1</text>
+<text x="470.0" y="86.0" class="t t-s t-mono t-b" text-anchor="start">40</text>
+<rect x="460.0" y="93.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="106.0" class="t t-s t-mono t-m" text-anchor="end">2</text>
+<rect x="460.0" y="113.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="126.0" class="t t-s t-mono t-m" text-anchor="end">3</text>
+<rect x="460.0" y="133.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="146.0" class="t t-s t-mono t-m" text-anchor="end">4</text>
+<text x="470.0" y="146.0" class="t t-s t-mono t-b" text-anchor="start">17</text>
+<rect x="460.0" y="153.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="166.0" class="t t-s t-mono t-m" text-anchor="end">5</text>
+<rect x="460.0" y="173.0" width="270.0" height="18.0" rx="2" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="452.0" y="186.0" class="t t-s t-mono t-m" text-anchor="end">6</text>
+<text x="470.0" y="186.0" class="t t-s t-mono t-b" text-anchor="start">136   175</text>
+<text x="722.0" y="186.0" class="t t-s k-warm" text-anchor="end">136 y 175: resto 6</text>
+<rect x="460.0" y="193.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="206.0" class="t t-s t-mono t-m" text-anchor="end">7</text>
+<text x="470.0" y="206.0" class="t t-s t-mono t-b" text-anchor="start">72</text>
+<rect x="460.0" y="213.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="226.0" class="t t-s t-mono t-m" text-anchor="end">8</text>
+<rect x="460.0" y="233.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="246.0" class="t t-s t-mono t-m" text-anchor="end">9</text>
+<text x="470.0" y="246.0" class="t t-s t-mono t-b" text-anchor="start">61</text>
+<rect x="460.0" y="253.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="266.0" class="t t-s t-mono t-m" text-anchor="end">10</text>
+<text x="470.0" y="266.0" class="t t-s t-mono t-b" text-anchor="start">88</text>
+<rect x="460.0" y="273.0" width="270.0" height="18.0" rx="2" class="c-red"/>
+<text x="452.0" y="286.0" class="t t-s t-mono t-m" text-anchor="end">11</text>
+<text x="470.0" y="286.0" class="t t-s t-mono t-b" text-anchor="start">102</text>
+<rect x="460.0" y="293.0" width="270.0" height="18.0" rx="2" class="caja"/>
+<text x="452.0" y="306.0" class="t t-s t-mono t-m" text-anchor="end">12</text>
+<text x="460.0" y="336.0" class="t t-s t-m" text-anchor="start">Un primo lejos de 8, 16 o 32 hace que el resto</text>
+<text x="460.0" y="352.0" class="t t-s t-m" text-anchor="start">dependa de todos los bits de k, no solo de los bajos.</text>
+<text x="20.0" y="420.0" class="t t-xs t-b k-enl" text-anchor="start">MULTIPLICACIÓN, A ≈ 0,618 Y m = 16:  h(k) = ⌊16 · frac(k · A)⌋</text>
+<rect x="33.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="55.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">102</text>
+<text x="55.0" y="463.0" class="t t-s t-mono t-b" text-anchor="middle">136</text>
+<text x="55.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">0</text>
+<rect x="79.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="101.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">1</text>
+<rect x="125.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="147.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">175</text>
+<text x="147.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">2</text>
+<rect x="171.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="193.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">3</text>
+<rect x="217.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="239.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">4</text>
+<rect x="263.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="285.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">5</text>
+<rect x="309.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="331.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">88</text>
+<text x="331.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">6</text>
+<rect x="355.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="377.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">72</text>
+<text x="377.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">7</text>
+<rect x="401.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="423.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">17</text>
+<text x="423.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">8</text>
+<rect x="447.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="469.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">9</text>
+<rect x="493.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="515.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">10</text>
+<rect x="539.0" y="432.0" width="44.0" height="40.0" rx="2" class="c-enl"/>
+<text x="561.0" y="448.0" class="t t-s t-mono t-b" text-anchor="middle">40</text>
+<text x="561.0" y="463.0" class="t t-s t-mono t-b" text-anchor="middle">61</text>
+<text x="561.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">11</text>
+<rect x="585.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="607.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">12</text>
+<rect x="631.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="653.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">13</text>
+<rect x="677.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="699.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">14</text>
+<rect x="723.0" y="432.0" width="44.0" height="40.0" rx="2" class="caja"/>
+<text x="745.0" y="487.0" class="t t-s t-mono t-m" text-anchor="middle">15</text>
+<text x="20.0" y="512.0" class="t t-s t-m" text-anchor="start">Los cuatro múltiplos de 8 (40, 72, 88 y 136) van a las cubetas 11, 7, 6 y 0: la multiplicación mezcla todos los dígitos.</text>
+</svg></div><figcaption><b>La misma función con dos tamaños de tabla.</b> Ocho SKU de la muestra del catálogo y su cubeta con el método de la división. Con m = 16 (izquierda), cuatro de los ocho caen en la cubeta 8: 40, 72, 88 y 136 terminan igual en binario (…1000), y la división por una potencia de 2 solo mira esos bits. Con m = 13 (derecha), primo, se reparten en siete cubetas distintas, con una sola colisión (136 y 175 en la 6). Abajo, el método de la multiplicación con A ≈ 0,618 y m = 16: aunque m sea potencia de 2, mezcla todos los dígitos.</figcaption></figure><div class="prose"><p>Ojo: una función hash para tablas <b>no</b> es una función hash criptográfica como SHA-256 (<i>Secure Hash Algorithm</i>, con salida de 256 bits), la que protege contraseñas y firmas digitales. Las segundas están diseñadas para que nadie pueda encontrar dos entradas con la misma salida, y son mucho más lentas; las primeras solo necesitan repartir bien. Las criptográficas están en <a href="https://aaramirez.github.io/criptografia/temario.html" target="_blank" rel="noopener">Criptografía</a>.</p></div></section>
+<section><h2>Colisiones inevitables: la paradoja del cumpleaños (la probabilidad está en Matemáticas discretas)</h2><div class="prose"><p>¿Basta una tabla mucho más grande que la cantidad de llaves para evitar colisiones? No. Es la <b>paradoja del cumpleaños</b> (<i>birthday paradox</i>): en un grupo de 23 personas, la probabilidad de que dos cumplan años el mismo día ya pasa del 50 %, aunque el año tenga 365 días. El capítulo 14 de <a href="https://aaramirez.github.io/matematicas-discretas/14-probabilidad-discreta.html" target="_blank" rel="noopener">Matemáticas discretas</a> demuestra que, si se reparten <span class="math">n</span> llaves al azar en <span class="math">m</span> cubetas,</p><div class="math-display">P(\text{ninguna colisión}) = \prod_{i=0}^{n-1}\left(1 - \frac{i}{m}\right) \le e^{-n(n-1)/(2m)},</div><p>y que el número esperado de pares que chocan es <span class="math">\binom{n}{2}/m</span>. Las colisiones aparecen alrededor de <span class="math">n \approx \sqrt{m}</span> llaves, no de <span class="math">n \approx m</span>.</p><p>Para la tienda: con los 200 productos en una tabla de 1.000 cubetas se esperan <span class="math">\binom{200}{2}/1.000 = 19.900/1.000 \approx 19{,}9</span> pares en colisión, y la probabilidad de no tener ninguna es menor que <span class="math">e^{-19{,}9} \approx 2 \cdot 10^{-9}</span>. Para tener al menos un 50 % de chance de cero colisiones con 200 llaves harían falta unas 28.800 cubetas: 144 veces más que productos. No vale la pena: las colisiones se aceptan, y lo que se necesita es <b>resolverlas</b> bien.</p><p>Cuando el conjunto de llaves no cambia (las palabras reservadas de un lenguaje, por ejemplo), se puede construir una función sin ninguna colisión: el <b>hashing perfecto</b> (<i>perfect hashing</i>). Está, con el <b>hashing universal</b> (<i>universal hashing</i>: elegir la función al azar de una familia, para que ningún conjunto de llaves sea malo en promedio), en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p></div></section>
+<section><h2>Encadenamiento y su análisis con el factor de carga</h2><div class="prose"><p>En el <b>encadenamiento</b> (<i>chaining</i>, o <i>separate chaining</i>), cada cubeta guarda una lista enlazada, como las del capítulo 4, con todas las llaves que cayeron ahí. Insertar es agregar a la lista de <span class="math">h(k)</span>; buscar es recorrer esa lista; borrar es quitar el nodo.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class TablaEncadenada:</span>
+<span class="ln">    def __init__(self, m):</span>
+<span class="ln">        self.cubetas = [[] for _ in range(m)]</span>
+<span class="ln"></span>
+<span class="ln">    def buscar(self, k):</span>
+<span class="ln">        for llave, valor in self.cubetas[hash(k) % len(self.cubetas)]:</span>
+<span class="ln">            if llave == k:</span>
+<span class="ln">                return valor</span>
+<span class="ln">        return None</span>
+<span class="ln"></span>
+<span class="ln">    def insertar(self, k, v):</span>
+<span class="ln">        lista = self.cubetas[hash(k) % len(self.cubetas)]</span>
+<span class="ln">        for i, (llave, _) in enumerate(lista):</span>
+<span class="ln">            if llave == k:</span>
+<span class="ln">                lista[i] = (k, v)       # ya estaba: se reemplaza el valor</span>
+<span class="ln">                return</span>
+<span class="ln">        lista.append((k, v))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El costo de buscar es calcular <span class="math">h(k)</span> más recorrer una lista. En el peor caso, todas las llaves caen en la misma cubeta y la tabla se degenera en una lista: <span class="math">\Theta(n)</span>. El caso que importa es el medio, y depende de un solo número.</p></div><div class="enunciado enunciado-definicion" id="c5-carga"><p class="enunciado-t"><b>Definición 5.2</b> <span class="nombre">(factor de carga)</span></p><p>El <b>factor de carga</b> (<i>load factor</i>) de una tabla con <span class="math">n</span> llaves y <span class="math">m</span> cubetas es <span class="math">\alpha = n/m</span>: el promedio de llaves por cubeta.</p></div><div class="prose"><p>Con encadenamiento, <span class="math">\alpha</span> puede ser mayor que 1. Lo que se cuenta es cuántas <b>llaves se comparan</b> con la buscada; a eso se suma el costo constante de calcular <span class="math">h(k)</span>.</p></div><div class="enunciado enunciado-teorema" id="c5-fallida-enc"><p class="enunciado-t"><b>Teorema 5.3</b> <span class="nombre">(búsqueda fallida con encadenamiento)</span></p><p>Con hashing uniforme simple, una búsqueda de una llave que no está compara, en promedio, <span class="math">\alpha</span> llaves. Su tiempo esperado es <span class="math">\Theta(1 + \alpha)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-fallida-enc">Teorema 5.3</a></summary><p>Sea <span class="math">n_j</span> la longitud de la lista de la cubeta <span class="math">j</span>, con <span class="math">n_0 + n_1 + \dots + n_{m-1} = n</span>. La llave buscada <span class="math">k</span> no está, así que se compara con toda la lista de <span class="math">h(k)</span>. Por el supuesto, <span class="math">h(k) = j</span> con probabilidad <span class="math">1/m</span> para cada <span class="math">j</span>, así que el número esperado de comparaciones es</p><div class="math-display">\sum_{j=0}^{m-1} \frac{1}{m}\, n_j = \frac{n}{m} = \alpha.</div><p>Sumando el cálculo de <span class="math">h(k)</span>, que es <span class="math">\Theta(1)</span>, el tiempo es <span class="math">\Theta(1 + \alpha)</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La búsqueda exitosa pide más cuidado: la llave buscada es una de las que están, y las listas largas tienen más.</p></div><div class="enunciado enunciado-teorema" id="c5-exitosa-enc"><p class="enunciado-t"><b>Teorema 5.4</b> <span class="nombre">(búsqueda exitosa con encadenamiento)</span></p><p>Con hashing uniforme simple, si las llaves se agregan al final de su lista y se busca una de las <span class="math">n</span> llaves guardadas, elegida al azar, el número esperado de comparaciones es</p><div class="math-display" id="eq:c5-exitosa">1 + \frac{n-1}{2m} = 1 + \frac{\alpha}{2} - \frac{\alpha}{2n}.\tag{5.1}</div></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-exitosa-enc">Teorema 5.4</a></summary><p>Sean <span class="math">x_1, \dots, x_n</span> las llaves en el orden en que se insertaron. Como cada una se agrega al final de su lista, buscar <span class="math">x_i</span> compara con <span class="math">x_i</span> misma y con las que llegaron antes a su misma cubeta. Sea <span class="math">X_{ji}</span> la variable indicadora de « <span class="math">h(x_j) = h(x_i)</span> ». Para <span class="math">j \ne i</span>, por el supuesto, <span class="math">E[X_{ji}] = 1/m</span>. Promediando sobre la llave buscada y usando la linealidad de la esperanza:</p><div class="math-display">E\left[\frac{1}{n}\sum_{i=1}^{n}\Big(1 + \sum_{j&lt;i} X_{ji}\Big)\right] = 1 + \frac{1}{n}\sum_{i=1}^{n}\frac{i-1}{m} = 1 + \frac{1}{nm}\cdot\frac{n(n-1)}{2} = 1 + \frac{n-1}{2m}.</div><p>Reescribiendo con <span class="math">\alpha = n/m</span> se obtiene <a class="ref" href="#eq:c5-exitosa">(5.1)</a>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-corolario" id="c5-constante"><p class="enunciado-t"><b>Corolario 5.5</b></p><p>Si la cantidad de cubetas crece en proporción a la de llaves, <span class="math">m = \Theta(n)</span>, entonces <span class="math">\alpha = O(1)</span> y buscar, insertar y borrar cuestan <span class="math">O(1)</span> en promedio.</p></div><div class="prose"><p>Ese es el resultado central del capítulo. Con <span class="math">\alpha = 1</span>, una búsqueda fallida compara una llave en promedio y una exitosa 1,5, haya 200 productos o veinte millones: importa la proporción entre llaves y cubetas.</p></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:680px" role="img" aria-label="Encadenamiento con m = 13 y doce productos. Cubeta 1: 40 y 1. Cubeta 4: 17 y 199. Cubeta 6: 136 y 175. Cubeta 7: 72 y 150. Cubeta 9: 61 y 100. Cubeta 10: 88. Cubeta 11: 102. Las cubetas 0, 2, 3, 5, 8 y 12 están vacías; el factor de carga es 12/13, unos 0,92. Buscar SKU-00199 va a la cubeta 4 y compara con 17 y con 199: dos comparaciones. Buscar SKU-00014 va a la cubeta 1, compara con 40 y con 1 y responde que no está.">
+<defs><marker id="c05d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">ENCADENAMIENTO, m = 13, h(k) = k mod 13, 12 PRODUCTOS</text>
+<rect x="40.0" y="42.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="58.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<text x="100.0" y="58.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="40.0" y="69.0" width="44.0" height="23.0" rx="3" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="62.0" y="85.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<line x1="84.0" y1="80.5" x2="108.0" y2="80.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="70.0" width="70.0" height="21.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="136.0" y="85.0" class="t t-s t-mono t-b" text-anchor="middle">40</text>
+<text x="168.0" y="85.0" class="t t-s t-b" text-anchor="middle">①</text>
+<line x1="180.0" y1="80.5" x2="208.0" y2="80.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="210.0" y="70.0" width="70.0" height="21.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="236.0" y="85.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="268.0" y="85.0" class="t t-s t-b" text-anchor="middle">②</text>
+<text x="320.0" y="85.0" class="t t-s t-b k-warm" text-anchor="start">∅  no está</text>
+<rect x="40.0" y="96.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="112.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<text x="100.0" y="112.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="40.0" y="123.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="139.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<text x="100.0" y="139.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="40.0" y="150.0" width="44.0" height="23.0" rx="3" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+<text x="62.0" y="166.0" class="t t-s t-mono t-b" text-anchor="middle">4</text>
+<line x1="84.0" y1="161.5" x2="108.0" y2="161.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="151.0" width="70.0" height="21.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="136.0" y="166.0" class="t t-s t-mono t-b" text-anchor="middle">17</text>
+<text x="168.0" y="166.0" class="t t-s t-b" text-anchor="middle">①</text>
+<line x1="180.0" y1="161.5" x2="208.0" y2="161.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="210.0" y="151.0" width="70.0" height="21.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="236.0" y="166.0" class="t t-s t-mono t-b" text-anchor="middle">199</text>
+<text x="268.0" y="166.0" class="t t-s t-b" text-anchor="middle">②</text>
+<rect x="40.0" y="177.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="193.0" class="t t-s t-mono t-b" text-anchor="middle">5</text>
+<text x="100.0" y="193.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="40.0" y="204.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="220.0" class="t t-s t-mono t-b" text-anchor="middle">6</text>
+<line x1="84.0" y1="215.5" x2="108.0" y2="215.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="205.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="145.0" y="220.0" class="t t-s t-mono t-b" text-anchor="middle">136</text>
+<line x1="180.0" y1="215.5" x2="208.0" y2="215.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="210.0" y="205.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="245.0" y="220.0" class="t t-s t-mono t-b" text-anchor="middle">175</text>
+<rect x="40.0" y="231.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="247.0" class="t t-s t-mono t-b" text-anchor="middle">7</text>
+<line x1="84.0" y1="242.5" x2="108.0" y2="242.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="232.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="145.0" y="247.0" class="t t-s t-mono t-b" text-anchor="middle">72</text>
+<line x1="180.0" y1="242.5" x2="208.0" y2="242.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="210.0" y="232.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="245.0" y="247.0" class="t t-s t-mono t-b" text-anchor="middle">150</text>
+<rect x="40.0" y="258.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="274.0" class="t t-s t-mono t-b" text-anchor="middle">8</text>
+<text x="100.0" y="274.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="40.0" y="285.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="301.0" class="t t-s t-mono t-b" text-anchor="middle">9</text>
+<line x1="84.0" y1="296.5" x2="108.0" y2="296.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="286.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="145.0" y="301.0" class="t t-s t-mono t-b" text-anchor="middle">61</text>
+<line x1="180.0" y1="296.5" x2="208.0" y2="296.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="210.0" y="286.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="245.0" y="301.0" class="t t-s t-mono t-b" text-anchor="middle">100</text>
+<rect x="40.0" y="312.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="328.0" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<line x1="84.0" y1="323.5" x2="108.0" y2="323.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="313.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="145.0" y="328.0" class="t t-s t-mono t-b" text-anchor="middle">88</text>
+<rect x="40.0" y="339.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="355.0" class="t t-s t-mono t-b" text-anchor="middle">11</text>
+<line x1="84.0" y1="350.5" x2="108.0" y2="350.5" class="ln" marker-end="url(#c05d3-m)"/>
+<rect x="110.0" y="340.0" width="70.0" height="21.0" rx="4" class="c-red"/>
+<text x="145.0" y="355.0" class="t t-s t-mono t-b" text-anchor="middle">102</text>
+<rect x="40.0" y="366.0" width="44.0" height="23.0" rx="3" class="caja"/>
+<text x="62.0" y="382.0" class="t t-s t-mono t-b" text-anchor="middle">12</text>
+<text x="100.0" y="382.0" class="t t-s t-m" text-anchor="start">vacía</text>
+<rect x="440.0" y="50.0" width="340.0" height="104.0" rx="8" class="caja"/>
+<text x="454.0" y="72.0" class="t t-xs t-b k-enl" text-anchor="start">BUSCAR SKU-00199</text>
+<text x="454.0" y="92.0" class="t t-s t-mono" text-anchor="start">h = 199 mod 13 = 4</text>
+<text x="454.0" y="112.0" class="t t-s" text-anchor="start">① compara con 17: no es</text>
+<text x="454.0" y="130.0" class="t t-s" text-anchor="start">② compara con 199: encontrado</text>
+<text x="454.0" y="146.0" class="t t-s t-m" text-anchor="start">2 comparaciones</text>
+<rect x="440.0" y="170.0" width="340.0" height="104.0" rx="8" class="caja"/>
+<text x="454.0" y="192.0" class="t t-xs t-b k-warm" text-anchor="start">BUSCAR SKU-00014 (NO ESTÁ)</text>
+<text x="454.0" y="212.0" class="t t-s t-mono" text-anchor="start">h = 14 mod 13 = 1</text>
+<text x="454.0" y="232.0" class="t t-s" text-anchor="start">① compara con 40, ② con 1: fin de la lista</text>
+<text x="454.0" y="250.0" class="t t-s" text-anchor="start">respuesta: «no está»</text>
+<text x="454.0" y="266.0" class="t t-s t-m" text-anchor="start">2 comparaciones, toda la lista</text>
+<rect x="440.0" y="290.0" width="340.0" height="84.0" rx="8" class="caja"/>
+<text x="454.0" y="312.0" class="t t-xs t-b t-m" text-anchor="start">FACTOR DE CARGA</text>
+<text x="454.0" y="332.0" class="t t-s t-mono" text-anchor="start">α = n/m = 12/13 ≈ 0,92</text>
+<text x="454.0" y="350.0" class="t t-s" text-anchor="start">5 cubetas con 2 llaves, 2 con 1,</text>
+<text x="454.0" y="366.0" class="t t-s" text-anchor="start">6 vacías</text>
+</svg></div><figcaption><b>Encadenamiento con m = 13 y doce productos.</b> Cada fila es una cubeta, con su lista. Cinco cubetas tienen dos llaves, dos tienen una y seis están vacías: el factor de carga es 12/13 ≈ 0,92. Buscar SKU-00199 calcula h = 199 mod 13 = 4 y recorre la lista de la cubeta 4: compara con 17 y después con 199, dos comparaciones. Buscar un SKU que no está, como el 14 (cubeta 1), recorre la lista entera de la cubeta 1: dos comparaciones y la respuesta «no está».</figcaption></figure><div class="prose"><p>Un detalle: el promedio esconde la cubeta más llena. Con <span class="math">n = m</span> llaves al azar, la lista más larga mide, con alta probabilidad, unas <span class="math">\Theta(\log n / \log \log n)</span> llaves: crece, pero muy despacio. Con un millón de llaves, es del orden de 10.</p></div></section>
+<section><h2>Direccionamiento abierto: sondeo lineal, cuadrático y doble hash; el agrupamiento</h2><div class="prose"><p>En el <b>direccionamiento abierto</b> (<i>open addressing</i>), las llaves van <b>dentro del arreglo</b>, sin listas, a lo sumo una por casilla. Si la casilla <span class="math">h(k)</span> está ocupada, se prueba otra, y otra, siguiendo una <b>secuencia de sondeo</b> (<i>probe sequence</i>) <span class="math">h(k, 0), h(k, 1), h(k, 2), \dots</span> que depende de la llave. Para insertar, se avanza hasta la primera casilla libre. Para buscar, se recorre la misma secuencia hasta encontrar la llave o una casilla <b>vacía</b>, que prueba que la llave no está: si estuviera, al insertarla se habría detenido ahí. Como todo está en el arreglo, <span class="math">\alpha \le 1</span> siempre, y la tabla puede llenarse.</p><p>Hay tres secuencias clásicas, con una función auxiliar <span class="math">h'</span>:</p><ul><li><b>Sondeo lineal</b> (<i>linear probing</i>): <span class="math">h(k, i) = (h'(k) + i) \bmod m</span>. Prueba la casilla siguiente, y la siguiente.</li><li><b>Sondeo cuadrático</b> (<i>quadratic probing</i>): <span class="math">h(k, i) = (h'(k) + c_1 i + c_2 i^2) \bmod m</span>. Salta cada vez más lejos. Con <span class="math">m</span> potencia de 2 y <span class="math">c_1 = c_2 = 1/2</span>, los saltos son los números triangulares <span class="math">0, 1, 3, 6, 10, \dots</span> y la secuencia visita todas las casillas.</li><li><b>Doble hash</b> (<i>double hashing</i>): <span class="math">h(k, i) = (h_1(k) + i\,h_2(k)) \bmod m</span>. El salto depende de la llave a través de una segunda función. Para visitar todas las casillas, <span class="math">h_2(k)</span> y <span class="math">m</span> no pueden tener factores comunes: por ejemplo, <span class="math">m</span> primo y <span class="math">h_2(k) = 1 + (k \bmod (m - 1))</span>.</li></ul></div><figure class="fig fig-flujo" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 490" style="min-width:720px" role="img" aria-label="Tres secuencias de sondeo en una tabla de 13 casillas con las mismas llaves guardadas: 40 en la casilla 1, 17 en la 4, 199 en la 5, 136 en la 6, 72 en la 7, 61 en la 9 y 102 en la 11. Llega SKU-00134, con h′ = 4 y salto h₂ = 3. Sondeo lineal: prueba 4, 5, 6, 7 y queda en la 8, pegada al racimo, 5 casillas. Sondeo cuadrático: prueba 4, 5, 7 y queda en la 10, 4 casillas. Doble hash: prueba 4, 7 y queda en la 10, 3 casillas. Abajo, el agrupamiento primario: el racimo 4 a 7 mide 4, y la casilla 8 se llena con probabilidad 5/13 en vez de 1/13.">
+<defs><marker id="c05d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20.0" y="24.0" class="t t-xs t-b t-m" text-anchor="start">LLEGA SKU-00134:  h′(134) = 134 mod 13 = 4,  h₂(134) = 1 + (134 mod 12) = 3</text>
+<text x="20.0" y="96.0" class="t t-b" text-anchor="start">Sondeo lineal</text>
+<text x="20.0" y="113.0" class="t t-s t-mono t-m" text-anchor="start">(4 + i) mod 13</text>
+<rect x="216.0" y="82.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="237.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<rect x="260.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="281.0" y="104.0" class="t t-s t-mono" text-anchor="middle">40</text>
+<text x="281.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<rect x="304.0" y="82.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="325.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">2</text>
+<rect x="348.0" y="82.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="369.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">3</text>
+<rect x="392.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="413.0" y="104.0" class="t t-s t-mono" text-anchor="middle">17</text>
+<text x="413.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<rect x="436.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="457.0" y="104.0" class="t t-s t-mono" text-anchor="middle">199</text>
+<text x="457.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">5</text>
+<rect x="480.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="501.0" y="104.0" class="t t-s t-mono" text-anchor="middle">136</text>
+<text x="501.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<rect x="524.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="545.0" y="104.0" class="t t-s t-mono" text-anchor="middle">72</text>
+<text x="545.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">7</text>
+<rect x="568.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="589.0" y="104.0" class="t t-s t-mono t-b" text-anchor="middle">134</text>
+<text x="589.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">8</text>
+<rect x="612.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="633.0" y="104.0" class="t t-s t-mono" text-anchor="middle">61</text>
+<text x="633.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">9</text>
+<rect x="656.0" y="82.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="677.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">10</text>
+<rect x="700.0" y="82.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="721.0" y="104.0" class="t t-s t-mono" text-anchor="middle">102</text>
+<text x="721.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">11</text>
+<rect x="744.0" y="82.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="765.0" y="130.0" class="t t-xs t-mono t-m" text-anchor="middle">12</text>
+<text x="413.0" y="147.0" class="t t-b k-warm" text-anchor="middle">①</text>
+<text x="457.0" y="147.0" class="t t-b k-warm" text-anchor="middle">②</text>
+<text x="501.0" y="147.0" class="t t-b k-warm" text-anchor="middle">③</text>
+<text x="545.0" y="147.0" class="t t-b k-warm" text-anchor="middle">④</text>
+<text x="589.0" y="147.0" class="t t-b k-enl" text-anchor="middle">⑤</text>
+<path d="M413.0 80Q435.0 50 455.0 79" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M457.0 80Q479.0 50 499.0 79" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M501.0 80Q523.0 50 543.0 79" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M545.0 80Q567.0 50 587.0 79" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<text x="800.0" y="104.0" class="t t-s t-b" text-anchor="start">5 casillas</text>
+<text x="20.0" y="204.0" class="t t-b" text-anchor="start">Sondeo cuadrático</text>
+<text x="20.0" y="221.0" class="t t-s t-mono t-m" text-anchor="start">(4 + i(i + 1)/2) mod 13</text>
+<rect x="216.0" y="190.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="237.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<rect x="260.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="281.0" y="212.0" class="t t-s t-mono" text-anchor="middle">40</text>
+<text x="281.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<rect x="304.0" y="190.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="325.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">2</text>
+<rect x="348.0" y="190.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="369.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">3</text>
+<rect x="392.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="413.0" y="212.0" class="t t-s t-mono" text-anchor="middle">17</text>
+<text x="413.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<rect x="436.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="457.0" y="212.0" class="t t-s t-mono" text-anchor="middle">199</text>
+<text x="457.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">5</text>
+<rect x="480.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="501.0" y="212.0" class="t t-s t-mono" text-anchor="middle">136</text>
+<text x="501.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<rect x="524.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="545.0" y="212.0" class="t t-s t-mono" text-anchor="middle">72</text>
+<text x="545.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">7</text>
+<rect x="568.0" y="190.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="589.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">8</text>
+<rect x="612.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="633.0" y="212.0" class="t t-s t-mono" text-anchor="middle">61</text>
+<text x="633.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">9</text>
+<rect x="656.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="677.0" y="212.0" class="t t-s t-mono t-b" text-anchor="middle">134</text>
+<text x="677.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">10</text>
+<rect x="700.0" y="190.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="721.0" y="212.0" class="t t-s t-mono" text-anchor="middle">102</text>
+<text x="721.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">11</text>
+<rect x="744.0" y="190.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="765.0" y="238.0" class="t t-xs t-mono t-m" text-anchor="middle">12</text>
+<text x="413.0" y="255.0" class="t t-b k-warm" text-anchor="middle">①</text>
+<text x="457.0" y="255.0" class="t t-b k-warm" text-anchor="middle">②</text>
+<text x="545.0" y="255.0" class="t t-b k-warm" text-anchor="middle">③</text>
+<text x="677.0" y="255.0" class="t t-b k-enl" text-anchor="middle">④</text>
+<path d="M413.0 188Q435.0 158 455.0 187" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M457.0 188Q501.0 148 543.0 187" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M545.0 188Q611.0 138 675.0 187" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<text x="800.0" y="212.0" class="t t-s t-b" text-anchor="start">4 casillas</text>
+<text x="20.0" y="312.0" class="t t-b" text-anchor="start">Doble hash</text>
+<text x="20.0" y="329.0" class="t t-s t-mono t-m" text-anchor="start">(4 + 3i) mod 13</text>
+<rect x="216.0" y="298.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="237.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<rect x="260.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="281.0" y="320.0" class="t t-s t-mono" text-anchor="middle">40</text>
+<text x="281.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<rect x="304.0" y="298.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="325.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">2</text>
+<rect x="348.0" y="298.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="369.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">3</text>
+<rect x="392.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="413.0" y="320.0" class="t t-s t-mono" text-anchor="middle">17</text>
+<text x="413.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<rect x="436.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="457.0" y="320.0" class="t t-s t-mono" text-anchor="middle">199</text>
+<text x="457.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">5</text>
+<rect x="480.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="501.0" y="320.0" class="t t-s t-mono" text-anchor="middle">136</text>
+<text x="501.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<rect x="524.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="545.0" y="320.0" class="t t-s t-mono" text-anchor="middle">72</text>
+<text x="545.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">7</text>
+<rect x="568.0" y="298.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="589.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">8</text>
+<rect x="612.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="633.0" y="320.0" class="t t-s t-mono" text-anchor="middle">61</text>
+<text x="633.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">9</text>
+<rect x="656.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="677.0" y="320.0" class="t t-s t-mono t-b" text-anchor="middle">134</text>
+<text x="677.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">10</text>
+<rect x="700.0" y="298.0" width="42.0" height="34.0" rx="3" style="fill:var(--grid);stroke:var(--muted);stroke-width:1.2"/>
+<text x="721.0" y="320.0" class="t t-s t-mono" text-anchor="middle">102</text>
+<text x="721.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">11</text>
+<rect x="744.0" y="298.0" width="42.0" height="34.0" rx="3" class="caja"/>
+<text x="765.0" y="346.0" class="t t-xs t-mono t-m" text-anchor="middle">12</text>
+<text x="413.0" y="363.0" class="t t-b k-warm" text-anchor="middle">①</text>
+<text x="545.0" y="363.0" class="t t-b k-warm" text-anchor="middle">②</text>
+<text x="677.0" y="363.0" class="t t-b k-enl" text-anchor="middle">③</text>
+<path d="M413.0 296Q479.0 246 543.0 295" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<path d="M545.0 296Q611.0 246 675.0 295" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#c05d4-w)"/>
+<text x="800.0" y="320.0" class="t t-s t-b" text-anchor="start">3 casillas</text>
+<rect x="20.0" y="410.0" width="840.0" height="66.0" rx="8" class="caja"/>
+<text x="34.0" y="430.0" class="t t-xs t-b k-warm" text-anchor="start">AGRUPAMIENTO PRIMARIO (SONDEO LINEAL)</text>
+<text x="34.0" y="448.0" class="t t-s" text-anchor="start">El racimo 4–7 mide L = 4. Toda llave que cae en 4, 5, 6, 7 u 8 termina en la casilla 8:</text>
+<text x="34.0" y="465.0" class="t t-s" text-anchor="start">esa casilla se llena con probabilidad (L + 1)/m = 5/13, y una casilla libre aislada, como la 3, con 1/13.</text>
+</svg></div><figcaption><b>Tres secuencias de sondeo y el agrupamiento.</b> Tres filas de 13 casillas con las mismas siete llaves ya guardadas (gris). En cada fila llega SKU-00134, con h′(134) = 134 mod 13 = 4, y las flechas y los números ①②③ muestran, en orden, las casillas que prueba hasta encontrar una libre (verde). Sondeo lineal: 4, 5, 6, 7 y 8, y queda pegada al racimo, que crece. Sondeo cuadrático: 4, 5, 7 y 10, salta fuera del racimo. Doble hash, con h₂(134) = 1 + (134 mod 12) = 3 como salto: 4, 7 y 10. Abajo, el agrupamiento primario: con sondeo lineal, una llave que cae en cualquier casilla de un racimo de largo L termina al final de él, así que el racimo crece con probabilidad (L + 1)/m y no 1/m.</figcaption></figure><div class="prose"><p>El sondeo lineal tiene un defecto conocido: el <b>agrupamiento primario</b> (<i>primary clustering</i>). Las casillas ocupadas forman <b>racimos</b> (<i>clusters</i>) seguidos, y una llave que cae en cualquier casilla de un racimo de largo <span class="math">L</span> termina en la primera libre después de él, alargándolo. Un racimo largo atrae llaves en proporción a su largo: los ricos se hacen más ricos. El sondeo cuadrático rompe los racimos, pero dos llaves con el mismo <span class="math">h'(k)</span> siguen la misma secuencia completa (<b>agrupamiento secundario</b>, <i>secondary clustering</i>). El doble hash da secuencias distintas a llaves distintas y se acerca al ideal.</p><p><b>Borrar</b> es delicado. No se puede vaciar la casilla de la llave borrada: una llave insertada después que saltó por encima de ella quedaría inalcanzable, porque su búsqueda se detendría en la casilla vacía. Se deja una <b>lápida</b> (<i>tombstone</i>), una marca que dice «aquí hubo algo»: la búsqueda la salta y la inserción puede reusarla. Las lápidas se acumulan y alargan las búsquedas, así que de vez en cuando se reconstruye la tabla.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tabla hash en vivo: inserta los productos de la tienda y mira las colisiones con encadenamiento y con sondeo lineal</h3></div><p class="hint">Doce productos del catálogo llegan uno por uno a dos tablas de 13 casillas. Pulsa «Insertar el siguiente producto» y lee la cuenta de h: a la izquierda, las colisiones alargan una lista; a la derecha, empujan la llave a la casilla siguiente. Inserta todos y busca SKU-00199 y SKU-00014. Después borra SKU-00136 y busca SKU-00175: ¿por qué hace falta la lápida? Por último, cambia m a 16 y mira qué pasa con la cubeta 8, y prueba el método de la multiplicación con el mismo m.</p><style>
+[id="05-lab-1"] select,[id="05-lab-1"] input{font:500 .86rem var(--f-display);padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink)}
+[id="05-lab-1"] .c5a-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="05-lab-1"] .c5a-fila input{width:6.5em;font-family:var(--f-mono)}
+[id="05-lab-1"] .c5a-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+[id="05-lab-1"] .c5a-tab{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+[id="05-lab-1"] .c5a-tab h4{margin:0 0 6px;font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="05-lab-1"] .c5a-cub{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;align-items:center;min-height:30px;border-top:1px dashed var(--line);padding:2px 0}
+[id="05-lab-1"] .c5a-cub>span:first-child{font:600 .8rem var(--f-mono);color:var(--muted);text-align:right}
+[id="05-lab-1"] .c5a-cub.h{background:var(--accent-soft);border-radius:6px}
+[id="05-lab-1"] .c5a-lls{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+[id="05-lab-1"] .c5a-ll{font:600 .78rem var(--f-mono);padding:2px 6px;border-radius:5px;border:1.5px solid var(--muted);background:var(--paper);color:var(--ink);white-space:nowrap}
+[id="05-lab-1"] .c5a-ll.nuevo{border-color:var(--accent);background:var(--accent);color:var(--card)}
+[id="05-lab-1"] .c5a-ll.cmp{border-color:var(--warm);background:var(--warm-soft)}
+[id="05-lab-1"] .c5a-ll.ok{border-color:var(--good);background:var(--good-soft)}
+[id="05-lab-1"] .c5a-ll.lap{border-style:dashed;color:var(--muted)}
+[id="05-lab-1"] .c5a-fl{color:var(--muted);font:600 .8rem var(--f-mono)}
+[id="05-lab-1"] .c5a-met{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="05-lab-1"] .c5a-met b{font:600 .85rem var(--f-mono);color:var(--ink)}
+</style>
+<div class="opciones">
+  <label>Tamaño de la tabla m
+    <select id="c5a-m"><option value="7">7</option><option value="11">11</option><option value="13" selected>13 (primo)</option><option value="16">16 (potencia de 2)</option></select></label>
+  <label>Función hash
+    <select id="c5a-h"><option value="div" selected>División: número del SKU mod m</option><option value="mul">Multiplicación: ⌊m · frac(k · 0,618…)⌋</option><option value="cad">Cadena: el texto «SKU-00017» en base 31, mod m</option></select></label>
+</div>
+<div class="btns">
+  <button class="primary" id="c5a-sig">Insertar el siguiente producto</button>
+  <button id="c5a-todos">Insertar todos</button>
+  <button id="c5a-reset">Vaciar</button>
+</div>
+<div class="c5a-fila">
+  <label for="c5a-q" style="font:600 .86rem var(--f-display)">SKU-</label>
+  <input id="c5a-q" type="text" inputmode="numeric" value="00199" aria-label="Número del SKU">
+  <button id="c5a-buscar">Buscar</button>
+  <button id="c5a-borrar">Borrar</button>
+</div>
+<div class="c5a-par">
+  <div class="c5a-tab"><h4>Encadenamiento: una lista por cubeta</h4><div id="c5a-enc"></div><div class="c5a-met" id="c5a-menc"></div></div>
+  <div class="c5a-tab"><h4>Sondeo lineal: una llave por casilla</h4><div id="c5a-lin"></div><div class="c5a-met" id="c5a-mlin"></div></div>
+</div>
+<div class="readout texto" id="c5a-out" aria-live="polite"></div></div><div class="prose"><h3>Cuánto cuesta, con la tabla casi llena</h3><p>El análisis del direccionamiento abierto usa un supuesto más fuerte que el del encadenamiento: el <b>hashing uniforme</b> (<i>uniform hashing</i>), según el cual la secuencia de sondeo de cada llave es una permutación de <span class="math">\{0, \dots, m-1\}</span> elegida al azar entre las <span class="math">m!</span> posibles. El doble hash se comporta casi así; el sondeo lineal, no.</p></div><div class="enunciado enunciado-teorema" id="c5-fallida-abierto"><p class="enunciado-t"><b>Teorema 5.6</b> <span class="nombre">(búsqueda fallida con direccionamiento abierto)</span></p><p>Con hashing uniforme y factor de carga <span class="math">\alpha = n/m &lt; 1</span>, una búsqueda fallida examina, en promedio, a lo sumo <span class="math">\dfrac{1}{1 - \alpha}</span> casillas. Insertar una llave nueva cuesta lo mismo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-fallida-abierto">Teorema 5.6</a></summary><p>Sea <span class="math">X</span> el número de casillas examinadas. La búsqueda examina una casilla más cada vez que la anterior estaba ocupada. La primera casilla está ocupada con probabilidad <span class="math">n/m</span>. Si lo estaba, la segunda es una de las <span class="math">m - 1</span> restantes, todas igual de probables, de las que <span class="math">n - 1</span> están ocupadas, y así. Entonces, para <span class="math">i \ge 1</span>,</p><div class="math-display">P(X \ge i) = \frac{n}{m}\cdot\frac{n-1}{m-1}\cdots\frac{n-i+2}{m-i+2} \le \left(\frac{n}{m}\right)^{i-1} = \alpha^{\,i-1},</div><p>porque <span class="math">(n-j)/(m-j) \le n/m</span> cuando <span class="math">n \le m</span>. Como <span class="math">X</span> toma valores enteros positivos, <span class="math">E[X] = \sum_{i \ge 1} P(X \ge i)</span>, y</p><div class="math-display">E[X] \le \sum_{i=1}^{\infty} \alpha^{\,i-1} = \frac{1}{1-\alpha}.</div><p>Insertar una llave nueva hace exactamente el recorrido de una búsqueda fallida, más la escritura.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Una lectura intuitiva: con la tabla a la mitad, cada casilla probada está libre con probabilidad 1/2, como tirar una moneda hasta que salga cara, y en promedio se necesitan 2 intentos. Con la tabla al 90 %, 10 intentos.</p></div><div class="enunciado enunciado-teorema" id="c5-exitosa-abierto"><p class="enunciado-t"><b>Teorema 5.7</b> <span class="nombre">(búsqueda exitosa con direccionamiento abierto)</span></p><p>Con hashing uniforme y <span class="math">\alpha &lt; 1</span>, buscar una llave guardada, elegida al azar, examina en promedio a lo sumo <span class="math">\dfrac{1}{\alpha}\ln\dfrac{1}{1-\alpha}</span> casillas.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-exitosa-abierto">Teorema 5.7</a></summary><p>Buscar una llave recorre la misma secuencia que se recorrió al insertarla. Si fue la llave número <span class="math">i + 1</span> en llegar, cuando había <span class="math">i</span> llaves y el factor de carga era <span class="math">i/m</span>, su inserción examinó en promedio a lo sumo <span class="math">1/(1 - i/m) = m/(m - i)</span> casillas, por el <a class="ref" href="#c5-fallida-abierto">Teorema 5.6</a>. Promediando sobre las <span class="math">n</span> llaves:</p><div class="math-display">\frac{1}{n}\sum_{i=0}^{n-1}\frac{m}{m-i} = \frac{m}{n}\sum_{k=m-n+1}^{m}\frac{1}{k} \le \frac{1}{\alpha}\int_{m-n}^{m}\frac{dx}{x} = \frac{1}{\alpha}\ln\frac{m}{m-n} = \frac{1}{\alpha}\ln\frac{1}{1-\alpha}.</div><p>La desigualdad acota cada <span class="math">1/k</span> por el área bajo <span class="math">1/x</span> entre <span class="math">k - 1</span> y <span class="math">k</span>, porque <span class="math">1/x</span> es decreciente.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con <span class="math">\alpha = 0{,}5</span> son 1,39 casillas; con <span class="math">\alpha = 0{,}9</span>, 2,56. Las búsquedas exitosas se degradan mucho más despacio que las fallidas, porque la mayoría de las llaves se insertó cuando la tabla todavía estaba vacía.</p><p>Para el sondeo lineal, que no cumple el supuesto, Knuth hizo en 1963 el análisis exacto (fue, según él, el primer algoritmo no trivial que analizó a fondo). Para tablas grandes, las búsquedas exitosas y fallidas examinan en promedio</p><div class="math-display">\frac{1}{2}\left(1 + \frac{1}{1-\alpha}\right) \qquad \text{y} \qquad \frac{1}{2}\left(1 + \frac{1}{(1-\alpha)^2}\right)</div><p>casillas. Con <span class="math">\alpha = 0{,}5</span> son 1,5 y 2,5, casi lo mismo que el ideal. Con <span class="math">\alpha = 0{,}9</span> son 5,5 y <b>50,5</b>: el cuadrado del denominador es el agrupamiento. Por eso las tablas con sondeo lineal se mantienen por debajo de un 70 u 80 % de carga.</p><p>Aun así, el sondeo lineal es el preferido de muchas implementaciones modernas. La razón no está en el modelo RAM del capítulo 1 (<i>RAM model</i>, en el que todo acceso a memoria cuesta lo mismo) sino en la memoria real: las casillas seguidas están en la misma línea de caché (<i>cache line</i>, el bloque de memoria, típicamente de 64 bytes, que el procesador trae de una sola vez), y examinar 3 casillas contiguas cuesta menos que saltar a 2 lugares lejanos. Con una carga moderada, la localidad le gana al agrupamiento.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Dos tablas hash a mano, contra las fórmulas</h3></div><p>Vas a construir una tabla con encadenamiento y otra con sondeo lineal para los 200 SKU del catálogo, con cuatro factores de carga, y medir cuántas comparaciones hace cada búsqueda. Después vas a repetir con un catálogo hipotético de 20.000 SKU, cien veces el de la tienda. Solo usa la biblioteca estándar. Entra a la carpeta del curso y activa el entorno; necesitas el módulo <code>catalogo.py</code> del capítulo 1:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>tabla_hash.py</code>. Usa como función hash <code>zlib.crc32</code>, de la biblioteca estándar: calcula el CRC-32 (<i>Cyclic Redundancy Check</i>, código de redundancia cíclica), una suma de verificación (<i>checksum</i>) pensada para detectar errores en datos transmitidos o guardados, que, a diferencia de <code>hash()</code>, da el mismo número en cada ejecución:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Dos tablas hash hechas a mano (encadenamiento y sondeo lineal) con los SKU del catálogo."""</span>
+<span class="ln">import zlib</span>
+<span class="ln"></span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def h(sku, m):</span>
+<span class="ln">    return zlib.crc32(sku.encode()) % m       # una función hash determinista de la biblioteca estándar</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def con_encadenamiento(llaves, m):</span>
+<span class="ln">    T = [[] for _ in range(m)]</span>
+<span class="ln">    for k in llaves:</span>
+<span class="ln">        T[h(k, m)].append(k)</span>
+<span class="ln">    return T</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def con_sondeo_lineal(llaves, m):</span>
+<span class="ln">    T = [None] * m</span>
+<span class="ln">    for k in llaves:</span>
+<span class="ln">        i = h(k, m)</span>
+<span class="ln">        while T[i] is not None:</span>
+<span class="ln">            i = (i + 1) % m</span>
+<span class="ln">        T[i] = k</span>
+<span class="ln">    return T</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def comparaciones_enc(T, k, m):</span>
+<span class="ln">    lista = T[h(k, m)]</span>
+<span class="ln">    return lista.index(k) + 1 if k in lista else len(lista)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def casillas_lin(T, k, m):</span>
+<span class="ln">    i, c = h(k, m), 1</span>
+<span class="ln">    while T[i] is not None and T[i] != k:</span>
+<span class="ln">        i, c = (i + 1) % m, c + 1</span>
+<span class="ln">    return c</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def medir(llaves, ausentes, alfas):</span>
+<span class="ln">    n = len(llaves)</span>
+<span class="ln">    for a in alfas:</span>
+<span class="ln">        m = round(n / a)</span>
+<span class="ln">        E, L = con_encadenamiento(llaves, m), con_sondeo_lineal(llaves, m)</span>
+<span class="ln">        e_ok = sum(comparaciones_enc(E, k, m) for k in llaves) / n</span>
+<span class="ln">        e_no = sum(comparaciones_enc(E, k, m) for k in ausentes) / len(ausentes)</span>
+<span class="ln">        l_ok = sum(casillas_lin(L, k, m) for k in llaves) / n</span>
+<span class="ln">        l_no = sum(casillas_lin(L, k, m) for k in ausentes) / len(ausentes)</span>
+<span class="ln">        print(f"{n:6d} {m:6d} {a:5.2f} | {e_ok:5.2f} ({1 + a / 2:4.2f}) {e_no:5.2f} ({a:4.2f}) {max(map(len, E)):3d}"</span>
+<span class="ln">              f" | {l_ok:5.2f} ({(1 + 1 / (1 - a)) / 2:5.2f}) {l_no:6.2f} ({(1 + 1 / (1 - a) ** 2) / 2:6.2f})")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("     n      m  alfa | encadenamiento: exitosa, fallida, cadena max | sondeo lineal: exitosa, fallida")</span>
+<span class="ln">skus = [p[0] for p in catalogo()]</span>
+<span class="ln">medir(skus, [f"SKU-{i:05d}" for i in range(201, 20201)], (0.25, 0.5, 0.75, 0.9))</span>
+<span class="ln">grande = [f"SKU-{i:05d}" for i in range(1, 20001)]               # si el catálogo creciera a 20.000</span>
+<span class="ln">medir(grande, [f"SKU-{i:05d}" for i in range(20001, 40001)], (0.25, 0.5, 0.75, 0.9))</span>
+<span class="ln">print("Entre paréntesis, lo que predicen las fórmulas del capítulo.")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 58 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python tabla_hash.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 tabla_hash.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Lee cada fila: el tamaño de la tabla, el factor de carga y, para cada método, lo medido con la fórmula al lado.</span></li></ol><p><b>Qué observar:</b> con encadenamiento, lo medido coincide con las fórmulas al centésimo en el catálogo de 20.000 y a unas pocas centésimas en el de 200: a α = 0,9, una búsqueda exitosa compara 1,45 llaves en el grande (1,48 en el chico) y una fallida 0,9, y la lista más larga tiene apenas 5 llaves entre 200 y 8 entre 20.000. Con sondeo lineal, a α = 0,5 todo sigue barato (2,5 casillas para una fallida), pero a α = 0,9 la búsqueda fallida examina unas 49 casillas en la tabla grande, cerca de las 50,5 de la fórmula de Knuth. En la tabla de 200, el sondeo lineal mide menos que la fórmula a carga alta (unas 23 en vez de 50,5): la fórmula describe tablas grandes, y con 222 casillas los racimos no alcanzan a crecer tanto.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mueve el factor de carga de 0,1 a 0,95 y mira crecer las comparaciones por búsqueda contra la fórmula</h3></div><p class="hint">Elige un método y mueve α. A la izquierda, una tabla chica de 401 cubetas pintada según su ocupación; en sondeo lineal, el racimo más largo sale en naranja. A la derecha, las fórmulas del capítulo como curvas y lo medido en una tabla de 4.001 como puntos. Lleva α a 0,9 con los tres métodos: ¿cuál se despega antes? ¿Qué le pasa al racimo más largo del sondeo lineal entre 0,7 y 0,9?</p><style>
+[id="05-lab-2"] .c5b-par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:start}
+@media (max-width:720px){[id="05-lab-2"] .c5b-par{grid-template-columns:minmax(0,1fr)}}
+[id="05-lab-2"] .c5b-par svg{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="05-lab-2"] .c5b-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="05-lab-2"] .c5b-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--f-display);color:var(--muted);margin-top:4px}
+[id="05-lab-2"] .c5b-ley i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+[id="05-lab-2"] .c5b-ley i.p{background:none!important;border-top:2px dashed}
+[id="05-lab-2"] .c5b-ley i.c{width:10px;height:10px;border-radius:50%}
+</style>
+<div class="btns" id="c5b-met" role="group" aria-label="Cómo se resuelven las colisiones">
+  <button data-m="enc" aria-pressed="true">Encadenamiento</button>
+  <button data-m="lin" aria-pressed="false">Sondeo lineal</button>
+  <button data-m="dob" aria-pressed="false">Doble hash</button>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c5b-a">Factor de carga α = n/m</label><input type="range" id="c5b-a" min="0.1" max="0.95" step="0.05" value="0.5"><output id="c5b-a-o">0,50</output></div>
+</div>
+<div class="c5b-par">
+  <div>
+    <span class="c5b-rot">Una tabla chica de m = 401 cubetas</span>
+    <svg id="c5b-t" viewBox="0 0 300 315" role="img" aria-label="La tabla de 401 cubetas como una cuadrícula de 20 columnas, coloreada según su ocupación"></svg>
+    <div class="c5b-ley" id="c5b-tley"></div>
+  </div>
+  <div>
+    <span class="c5b-rot">Comparaciones por búsqueda (tabla de m = 4.001)</span>
+    <svg id="c5b-g" viewBox="0 0 420 300" role="img" aria-label="Comparaciones medias por búsqueda según el factor de carga: la fórmula como curva y lo medido como puntos"></svg>
+    <div class="c5b-ley"><span><i style="background:var(--good)"></i>Exitosa: fórmula</span><span><i class="p" style="border-color:var(--warm)"></i>Fallida: fórmula</span><span><i class="c" style="background:var(--accent)"></i>Medido</span></div>
+  </div>
+</div>
+<div class="readout" id="c5b-out" aria-live="polite"></div></div></section>
+<section><h2>Redimensionar y rehacer la tabla</h2><div class="prose"><p>Como <span class="math">n</span> crece a medida que la tienda agrega productos, una tabla de tamaño fijo se va llenando y <span class="math">\alpha</span> sube. La solución es la del arreglo dinámico del capítulo 4: cuando <span class="math">\alpha</span> pasa de un <b>umbral</b> (<i>threshold</i>), se pide una tabla más grande, típicamente del doble, y se mueven todas las llaves.</p><p>A diferencia del arreglo dinámico, las llaves no se copian a la misma posición, porque <span class="math">h(k)</span> depende de <span class="math">m</span>. Cada llave se <b>rehace</b> (<i>rehash</i>): se calcula su cubeta en la tabla nueva y se inserta otra vez. Las lápidas no se copian, así que redimensionar también limpia la tabla.</p><p>¿No es carísimo? Un redimensionado cuesta <span class="math">\Theta(n)</span>, pero ocurre pocas veces. Si la tabla empieza con 8 casillas y se duplica cada vez que la ocupación pasa de 2/3, cada redimensionado mueve las llaves que ya están: 5, 10, 21, 42, 85, … Cada término es al menos el doble del anterior, así que la suma no llega al doble del último, y el último es menor que <span class="math">n</span>: al insertar <span class="math">n</span> llaves se mueven menos de <span class="math">2n</span> en total (con <span class="math">n = 86</span>, se mueven <span class="math">5 + 10 + 21 + 42 + 85 = 163 &lt; 172</span>). Repartido entre las <span class="math">n</span> inserciones, es un costo constante por inserción: <span class="math">O(1)</span> <b>amortizado</b> (<i>amortized</i>). El razonamiento es el mismo del capítulo 4; el análisis amortizado a fondo, con sus métodos, está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p></div><figure class="fig fig-comparacion" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 490" style="min-width:680px" role="img" aria-label="Costo de cada una de las inserciones 1 a 64 en una tabla que se duplica al pasar de 2/3 de ocupación, Casi todas cuestan 1; las inserciones 6, 11, 22 y 43 rehacen todas las llaves y cuestan 6, 11, 22 y 43, Arriba, el tamaño de la tabla en escalones: 8, 16, 32, 64 y 128, La línea punteada es el promedio acumulado, que nunca pasa de 2,81 y termina en 2,22.">
+<defs><marker id="c05d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20.0" y="22.0" class="t t-xs t-b t-m" text-anchor="start">TRABAJO DE CADA INSERCIÓN, CON UMBRAL 2/3 Y DUPLICANDO LA TABLA</text>
+<text x="20.0" y="46.0" class="t t-s t-m" text-anchor="start">tamaño m</text>
+<line x1="70.0" y1="104.0" x2="125.0" y2="104.0" class="ln s-red" style="stroke-width:2.4"/>
+<text x="97.5" y="98.0" class="t t-s t-mono t-b k-red" text-anchor="middle">8</text>
+<line x1="125.0" y1="104.0" x2="125.0" y2="91.0" class="ln s-red" style="stroke-width:1.2"/>
+<line x1="125.0" y1="91.0" x2="180.0" y2="91.0" class="ln s-red" style="stroke-width:2.4"/>
+<text x="152.5" y="85.0" class="t t-s t-mono t-b k-red" text-anchor="middle">16</text>
+<line x1="180.0" y1="91.0" x2="180.0" y2="78.0" class="ln s-red" style="stroke-width:1.2"/>
+<line x1="180.0" y1="78.0" x2="301.0" y2="78.0" class="ln s-red" style="stroke-width:2.4"/>
+<text x="240.5" y="72.0" class="t t-s t-mono t-b k-red" text-anchor="middle">32</text>
+<line x1="301.0" y1="78.0" x2="301.0" y2="65.0" class="ln s-red" style="stroke-width:1.2"/>
+<line x1="301.0" y1="65.0" x2="532.0" y2="65.0" class="ln s-red" style="stroke-width:2.4"/>
+<text x="416.5" y="59.0" class="t t-s t-mono t-b k-red" text-anchor="middle">64</text>
+<line x1="532.0" y1="65.0" x2="532.0" y2="52.0" class="ln s-red" style="stroke-width:1.2"/>
+<line x1="532.0" y1="52.0" x2="774.0" y2="52.0" class="ln s-red" style="stroke-width:2.4"/>
+<text x="653.0" y="46.0" class="t t-s t-mono t-b k-red" text-anchor="middle">128</text>
+<line x1="70.0" y1="390.0" x2="774.0" y2="390.0" class="ln" style="stroke:var(--grid);stroke-width:1"/>
+<text x="62.0" y="394.0" class="t t-s t-mono t-m" text-anchor="end">0</text>
+<line x1="70.0" y1="330.0" x2="774.0" y2="330.0" class="ln" style="stroke:var(--grid);stroke-width:1"/>
+<text x="62.0" y="334.0" class="t t-s t-mono t-m" text-anchor="end">10</text>
+<line x1="70.0" y1="270.0" x2="774.0" y2="270.0" class="ln" style="stroke:var(--grid);stroke-width:1"/>
+<text x="62.0" y="274.0" class="t t-s t-mono t-m" text-anchor="end">20</text>
+<line x1="70.0" y1="210.0" x2="774.0" y2="210.0" class="ln" style="stroke:var(--grid);stroke-width:1"/>
+<text x="62.0" y="214.0" class="t t-s t-mono t-m" text-anchor="end">30</text>
+<line x1="70.0" y1="150.0" x2="774.0" y2="150.0" class="ln" style="stroke:var(--grid);stroke-width:1"/>
+<text x="62.0" y="154.0" class="t t-s t-mono t-m" text-anchor="end">40</text>
+<text x="20.0" y="132.0" class="t t-s t-m" text-anchor="start">llaves rehechas por inserción</text>
+<rect x="71.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="82.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="93.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="104.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="115.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="126.7" y="354.0" width="7.6" height="36.0" rx="1" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="130.5" y="348.0" class="t t-s t-mono t-b k-warm" text-anchor="middle">6</text>
+<rect x="137.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="148.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="159.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="170.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="181.7" y="324.0" width="7.6" height="66.0" rx="1" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="185.5" y="318.0" class="t t-s t-mono t-b k-warm" text-anchor="middle">11</text>
+<rect x="192.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="203.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="214.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="225.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="236.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="247.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="258.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="269.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="280.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="291.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="302.7" y="258.0" width="7.6" height="132.0" rx="1" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="306.5" y="252.0" class="t t-s t-mono t-b k-warm" text-anchor="middle">22</text>
+<rect x="313.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="324.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="335.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="346.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="357.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="368.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="379.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="390.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="401.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="412.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="423.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="434.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="445.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="456.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="467.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="478.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="489.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="500.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="511.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="522.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="533.7" y="132.0" width="7.6" height="258.0" rx="1" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="537.5" y="126.0" class="t t-s t-mono t-b k-warm" text-anchor="middle">43</text>
+<rect x="544.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="555.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="566.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="577.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="588.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="599.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="610.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="621.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="632.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="643.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="654.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="665.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="676.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="687.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="698.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="709.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="720.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="731.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="742.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="753.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<rect x="764.7" y="384.0" width="7.6" height="6.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<polyline points="75.5,384.0 86.5,384.0 97.5,384.0 108.5,384.0 119.5,384.0 130.5,379.0 141.5,379.7 152.5,380.2 163.5,380.7 174.5,381.0 185.5,375.8 196.5,376.5 207.5,377.1 218.5,377.6 229.5,378.0 240.5,378.4 251.5,378.7 262.5,379.0 273.5,379.3 284.5,379.5 295.5,379.7 306.5,374.2 317.5,374.6 328.5,375.0 339.5,375.4 350.5,375.7 361.5,376.0 372.5,376.3 383.5,376.6 394.5,376.8 405.5,377.0 416.5,377.2 427.5,377.5 438.5,377.6 449.5,377.8 460.5,378.0 471.5,378.2 482.5,378.3 493.5,378.5 504.5,378.6 515.5,378.7 526.5,378.9 537.5,373.1 548.5,373.4 559.5,373.6 570.5,373.8 581.5,374.0 592.5,374.2 603.5,374.4 614.5,374.6 625.5,374.8 636.5,375.0 647.5,375.2 658.5,375.3 669.5,375.5 680.5,375.6 691.5,375.8 702.5,375.9 713.5,376.1 724.5,376.2 735.5,376.3 746.5,376.5 757.5,376.6 768.5,376.7" class="ln ln-d" style="stroke:var(--ink);stroke-width:1.6"/>
+<line x1="70.0" y1="390.0" x2="774.0" y2="390.0" class="ln"/>
+<text x="75.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">1</text>
+<text x="152.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">8</text>
+<text x="240.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">16</text>
+<text x="328.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">24</text>
+<text x="416.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">32</text>
+<text x="504.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">40</text>
+<text x="592.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">48</text>
+<text x="680.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">56</text>
+<text x="768.5" y="406.0" class="t t-s t-mono t-m" text-anchor="middle">64</text>
+<text x="422.0" y="424.0" class="t t-s t-m" text-anchor="middle">número de la inserción</text>
+<rect x="70.0" y="440.0" width="8.0" height="12.0" rx="1" style="fill:var(--c-red-s);stroke:var(--c-red)"/>
+<text x="84.0" y="450.0" class="t t-s" text-anchor="start">inserción normal: 1</text>
+<rect x="220.0" y="440.0" width="8.0" height="12.0" rx="1" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="234.0" y="450.0" class="t t-s" text-anchor="start">cruza el umbral: mueve 5, 10, 21 o 42 llaves y suma la nueva</text>
+<line x1="70.0" y1="470.0" x2="98.0" y2="470.0" class="ln ln-d" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="104.0" y="474.0" class="t t-s" text-anchor="start">promedio acumulado: nunca pasa de 2,81 (al final, 2,22)</text>
+</svg></div><figcaption><b>El costo de cada inserción cuando la tabla se duplica.</b> El eje horizontal son las inserciones 1 a 64, y cada barra es el trabajo de una: casi todas cuestan 1, pero las que cruzan el umbral de carga (2/3 de la tabla, como en Python) mueven las 5, 10, 21 o 42 llaves que ya estaban, suman la nueva y forman picos de 6, 11, 22 y 43. Arriba, el tamaño de la tabla en escalones: 8, 16, 32, 64, 128. La línea punteada es el costo promedio acumulado, que nunca pasa de 2,81: los picos son caros, pero escasos.</figcaption></figure><div class="prose"><p>Tres decisiones de diseño completan el cuadro:</p><ul><li><b>El umbral.</b> Java usa <span class="math">\alpha = 0{,}75</span> con encadenamiento; el diccionario de Python, <span class="math">2/3</span> con direccionamiento abierto. Más bajo gasta memoria; más alto, tiempo.</li><li><b>Achicar.</b> Si se borran muchas llaves, la tabla puede achicarse a la mitad cuando <span class="math">\alpha</span> baja de <span class="math">1/4</span>, no de <span class="math">1/2</span>: si el umbral para achicar fuera el mismo que para crecer, una secuencia de inserciones y borrados en el borde la haría redimensionar en cada operación.</li><li><b>Los picos.</b> Un redimensionado de golpe congela la tabla durante <span class="math">\Theta(n)</span>. Los sistemas que no pueden permitirse esa pausa rehacen <b>de a poco</b>: Redis, la base de datos en memoria, mantiene la tabla vieja y la nueva a la vez y mueve unas pocas cubetas en cada operación, hasta que la vieja queda vacía.</li></ul></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cuándo crece un diccionario de Python y qué hash reciben las llaves</h3></div><p>Vas a meter los 200 precios del catálogo en un diccionario de Python y ver en qué inserciones cambia de tamaño en memoria; después vas a comprobar que el hash de una cadena cambia de una ejecución a otra, y cómo fijarlo. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en la práctica anterior.</p><ol class="steps"><li><span>Guarda este programa como <code>crece_dict.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Cuándo cambia de tamaño un diccionario de Python, y qué hash reciben las llaves."""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln">precios = {}</span>
+<span class="ln">antes = sys.getsizeof(precios)</span>
+<span class="ln">for sku, nombre, categoria, precio in catalogo():</span>
+<span class="ln">    precios[sku] = precio</span>
+<span class="ln">    ahora = sys.getsizeof(precios)</span>
+<span class="ln">    if ahora != antes:</span>
+<span class="ln">        print(f"Al insertar la llave {len(precios):3d}: {antes:5d} -&gt; {ahora:5d} bytes")</span>
+<span class="ln">        antes = ahora</span>
+<span class="ln"></span>
+<span class="ln">print("\nhash de un entero:", hash(17), "| de 2**61 - 1:", hash(2**61 - 1), "| de -1:", hash(-1))</span>
+<span class="ln">print("hash de 'SKU-00017':", hash("SKU-00017"))</span>
+<span class="ln">print("Algoritmo para cadenas:", sys.hash_info.algorithm)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo dos veces y compara las dos salidas:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python crece_dict.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python crece_dict.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 crece_dict.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 crece_dict.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Ahora fija la semilla del hash de cadenas y pide el hash del mismo SKU dos veces:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:PYTHONHASHSEED = "0"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "print(hash('SKU-00017'))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "print(hash('SKU-00017'))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item Env:PYTHONHASHSEED</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>PYTHONHASHSEED=0 python3 -c "print(hash('SKU-00017'))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>PYTHONHASHSEED=0 python3 -c "print(hash('SKU-00017'))"</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la primera línea, en la llave 1, no es un redimensionado: el diccionario vacío todavía no tiene tabla propia y la reserva, de 8 casillas, al recibir la primera llave. Después, el diccionario cambia de tamaño al insertar la llave 6, 11, 22, 43, 86 y 171 (en Python 3.12; otras versiones pueden variar un poco). Son los puntos en que el número de llaves pasa de 2/3 de la tabla: 5 de 8, 10 de 16, 21 de 32, 42 de 64, 85 de 128 y 170 de 256. Los bytes casi se duplican en cada salto. El hash de un entero es el propio número, salvo que llegue a <span class="math">2^{61} - 1</span> o más (se reduce módulo ese primo, así que <span class="math">2^{61} - 1</span> da 0) y salvo el −1, que da −2. El hash de <code>'SKU-00017'</code> cambia de una ejecución a otra, porque el algoritmo de cadenas, SipHash, lleva una clave secreta que Python sortea al arrancar; con <code>PYTHONHASHSEED=0</code> la clave queda fija y el número se repite. Eso solo cambia dónde queda cada llave por dentro.</p></div></section>
+<section><h2>Conjuntos y diccionarios de Python por dentro (hashing universal, cuckoo y filtros de Bloom están en Algoritmos avanzados)</h2><div class="prose"><p>El <code>dict</code> de Python es probablemente la tabla hash más usada del mundo: los atributos de cada objeto, las variables globales de cada módulo y los argumentos con nombre viven en diccionarios. Su diseño reúne casi todo lo del capítulo:</p><ul><li><b>Direccionamiento abierto</b> con una tabla cuyo tamaño es una potencia de 2, que crece cuando la ocupación llega a 2/3.</li><li><b>Una secuencia de sondeo que mezcla todos los bits.</b> Como <span class="math">m = 2^p</span>, la cubeta inicial son los <span class="math">p</span> bits bajos del hash, que es el defecto del método de la división. Para compensarlo, la secuencia es <span class="math">j \leftarrow (5j + 1 + \textit{perturb}) \bmod 2^p</span>, con <span class="math">\textit{perturb}</span> igual al hash completo al principio y desplazado 5 bits a la derecha en cada paso. Así, las llaves que coinciden en los bits bajos se separan pronto. Sin la perturbación, <span class="math">5j + 1 \bmod 2^p</span> ya recorre todas las casillas.</li><li><b>Una disposición compacta</b> (<i>compact dict</i>), desde Python 3.6. La tabla de sondeo no guarda las llaves: guarda <b>índices</b> pequeños (de 1 byte en tablas chicas) hacia un segundo arreglo de <b>entradas</b> <span class="math">(\text{hash}, \text{llave}, \text{valor})</span>, que se llena en el orden de inserción. La tabla de índices puede tener huecos sin desperdiciar mucha memoria, y recorrer el diccionario es recorrer las entradas en orden. Por eso, desde Python 3.7, el lenguaje <b>garantiza</b> que un <code>dict</code> recuerda el orden de inserción.</li><li><b>El hash se guarda</b> junto a cada llave. Al comparar, Python mira primero si los hash coinciden, que es comparar dos enteros, y solo entonces compara las llaves, que pueden ser cadenas largas.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 800 438" style="min-width:680px" role="img" aria-label="El diccionario compacto de Python con tres productos insertados en orden: SKU-00017 con precio 13,90, SKU-00040 con 22,90 y SKU-00061 con 67,90. A la izquierda, la tabla de índices de 8 casillas: la casilla 3 guarda el índice 0, la 7 el índice 1 y la 6 el índice 2; las demás están vacías. A la derecha, el arreglo de entradas sin huecos, con el hash, la llave y el precio en el orden de llegada. SKU-00040 también pedía la casilla 3 y el sondeo la llevó a la 7. Buscarla calcula el hash, va a la casilla 3, ve que el hash de la entrada 0 no coincide, sigue a la casilla 7, compara el hash y la llave de la entrada 1 y devuelve 22,90.">
+<defs><marker id="c05d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d6-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d6-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="30.0" y="26.0" class="t t-xs t-b k-red" text-anchor="start">TABLA DE ÍNDICES (8 CASILLAS)</text>
+<text x="330.0" y="26.0" class="t t-xs t-b k-enl" text-anchor="start">ENTRADAS, EN ORDEN DE INSERCIÓN</text>
+<rect x="60.0" y="56.0" width="56.0" height="24.0" rx="3" class="caja"/>
+<text x="52.0" y="73.0" class="t t-s t-mono t-m" text-anchor="end">0</text>
+<text x="88.0" y="73.0" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="60.0" y="84.0" width="56.0" height="24.0" rx="3" class="caja"/>
+<text x="52.0" y="101.0" class="t t-s t-mono t-m" text-anchor="end">1</text>
+<text x="88.0" y="101.0" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="60.0" y="112.0" width="56.0" height="24.0" rx="3" class="caja"/>
+<text x="52.0" y="129.0" class="t t-s t-mono t-m" text-anchor="end">2</text>
+<text x="88.0" y="129.0" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="60.0" y="140.0" width="56.0" height="24.0" rx="3" class="c-red"/>
+<text x="52.0" y="157.0" class="t t-s t-mono t-m" text-anchor="end">3</text>
+<text x="88.0" y="157.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="60.0" y="168.0" width="56.0" height="24.0" rx="3" class="caja"/>
+<text x="52.0" y="185.0" class="t t-s t-mono t-m" text-anchor="end">4</text>
+<text x="88.0" y="185.0" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="60.0" y="196.0" width="56.0" height="24.0" rx="3" class="caja"/>
+<text x="52.0" y="213.0" class="t t-s t-mono t-m" text-anchor="end">5</text>
+<text x="88.0" y="213.0" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="60.0" y="224.0" width="56.0" height="24.0" rx="3" class="c-red"/>
+<text x="52.0" y="241.0" class="t t-s t-mono t-m" text-anchor="end">6</text>
+<text x="88.0" y="241.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<rect x="60.0" y="252.0" width="56.0" height="24.0" rx="3" class="c-red"/>
+<text x="52.0" y="269.0" class="t t-s t-mono t-m" text-anchor="end">7</text>
+<text x="88.0" y="269.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="348.0" y="46.0" class="t t-xs t-m" text-anchor="middle">#</text>
+<text x="451.0" y="46.0" class="t t-xs t-m" text-anchor="middle">hash (bits bajos)</text>
+<text x="596.0" y="46.0" class="t t-xs t-m" text-anchor="middle">llave</text>
+<text x="698.0" y="46.0" class="t t-xs t-m" text-anchor="middle">precio</text>
+<rect x="330.0" y="56.0" width="36.0" height="24.0" rx="2" class="c-enl"/>
+<text x="348.0" y="73.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="366.0" y="56.0" width="170.0" height="24.0" rx="2" class="c-enl"/>
+<text x="451.0" y="73.0" class="t t-s t-mono" text-anchor="middle">…85ab  (…011)</text>
+<rect x="536.0" y="56.0" width="120.0" height="24.0" rx="2" class="c-enl"/>
+<text x="596.0" y="73.0" class="t t-s t-mono" text-anchor="middle">SKU-00017</text>
+<rect x="656.0" y="56.0" width="84.0" height="24.0" rx="2" class="c-enl"/>
+<text x="698.0" y="73.0" class="t t-s t-mono" text-anchor="middle">13,90</text>
+<rect x="330.0" y="84.0" width="36.0" height="24.0" rx="2" class="c-enl"/>
+<text x="348.0" y="101.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<rect x="366.0" y="84.0" width="170.0" height="24.0" rx="2" class="c-enl"/>
+<text x="451.0" y="101.0" class="t t-s t-mono" text-anchor="middle">…a6e3  (…011)</text>
+<rect x="536.0" y="84.0" width="120.0" height="24.0" rx="2" class="c-enl"/>
+<text x="596.0" y="101.0" class="t t-s t-mono" text-anchor="middle">SKU-00040</text>
+<rect x="656.0" y="84.0" width="84.0" height="24.0" rx="2" class="c-enl"/>
+<text x="698.0" y="101.0" class="t t-s t-mono" text-anchor="middle">22,90</text>
+<rect x="330.0" y="112.0" width="36.0" height="24.0" rx="2" class="c-enl"/>
+<text x="348.0" y="129.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<rect x="366.0" y="112.0" width="170.0" height="24.0" rx="2" class="c-enl"/>
+<text x="451.0" y="129.0" class="t t-s t-mono" text-anchor="middle">…a6c6  (…110)</text>
+<rect x="536.0" y="112.0" width="120.0" height="24.0" rx="2" class="c-enl"/>
+<text x="596.0" y="129.0" class="t t-s t-mono" text-anchor="middle">SKU-00061</text>
+<rect x="656.0" y="112.0" width="84.0" height="24.0" rx="2" class="c-enl"/>
+<text x="698.0" y="129.0" class="t t-s t-mono" text-anchor="middle">67,90</text>
+<path d="M118 152.0C220 152.0 230 68.0 326 68.0" class="ln" marker-end="url(#c05d6-m)"/>
+<path d="M118 264.0C220 264.0 230 96.0 326 96.0" class="ln" marker-end="url(#c05d6-m)"/>
+<path d="M118 236.0C220 236.0 230 124.0 326 124.0" class="ln" marker-end="url(#c05d6-m)"/>
+<text x="330.0" y="164.0" class="t t-s t-m" text-anchor="start">SKU-00040 también pedía la casilla 3 (bits bajos 011), que ya</text>
+<text x="330.0" y="180.0" class="t t-s t-m" text-anchor="start">tenía el índice 0: el sondeo con perturb la llevó a la casilla 7.</text>
+<text x="330.0" y="204.0" class="t t-s t-m" text-anchor="start">Hash de Python 3.12 con PYTHONHASHSEED=0; sin semilla fija,</text>
+<text x="330.0" y="220.0" class="t t-s t-m" text-anchor="start">cambian en cada ejecución y las casillas también.</text>
+<rect x="20.0" y="298.0" width="760.0" height="106.0" rx="8" class="caja"/>
+<text x="34.0" y="318.0" class="t t-xs t-b k-red" text-anchor="start">BUSCAR SKU-00040</text>
+<text x="34.0" y="338.0" class="t t-s" text-anchor="start">① calcula el hash; sus 3 bits bajos, 011, dan la casilla 3</text>
+<text x="34.0" y="356.0" class="t t-s" text-anchor="start">② la casilla 3 dice «entrada 0»: su hash guardado no es el buscado, sigue el sondeo</text>
+<text x="34.0" y="374.0" class="t t-s" text-anchor="start">③ la casilla 7 dice «entrada 1»: el hash guardado coincide</text>
+<text x="34.0" y="392.0" class="t t-s" text-anchor="start">④ compara la llave: es SKU-00040, devuelve 22,90</text>
+<text x="400.0" y="424.0" class="t t-s t-m" text-anchor="middle">Recorrer el diccionario es leer las entradas de arriba abajo: 17, 40, 61, el orden de inserción.</text>
+</svg></div><figcaption><b>El diccionario compacto de Python.</b> Tres productos insertados en orden: SKU-00017, SKU-00040 y SKU-00061. A la izquierda, la tabla de índices de 8 casillas, casi toda vacía, con los números 0, 1 y 2 en las casillas que eligió el sondeo (SKU-00040 también pedía la casilla 3, ya ocupada, y la perturbación la llevó a la 7). A la derecha, el arreglo de entradas, sin huecos, con el hash, la llave y el precio de cada producto en el orden en que llegaron. Una búsqueda calcula el hash, sondea la tabla de índices, salta a la entrada y compara primero el hash guardado y después la llave. Recorrer el diccionario es leer las entradas de arriba abajo: por eso conserva el orden de inserción.</figcaption></figure><div class="prose"><p>Para que un objeto sirva de llave, Python le pide dos métodos coherentes entre sí: <code>__hash__</code> y <code>__eq__</code>, con la regla de que <b>dos objetos iguales deben tener el mismo hash</b>. Si se rompe, el diccionario busca en la cubeta equivocada y no encuentra lo que está. Por eso las listas no sirven como llave: si una cambiara después de insertarse, su hash cambiaría y quedaría perdida en una cubeta que ya no le corresponde. Las tuplas de cosas inmutables sí sirven.</p><p>El <code>set</code> tiene su propia implementación, parecida pero no igual: crece al 60 % de ocupación y, antes de saltar con la perturbación, prueba hasta 9 casillas seguidas, para aprovechar la caché como el sondeo lineal.</p><h3>El ataque que cambió las tablas hash</h3><p>En 2003, Scott Crosby y Dan Wallach mostraron que un atacante que conoce la función hash de un servidor puede mandarle llaves elegidas para que caigan todas en la misma cubeta: cada inserción cuesta <span class="math">\Theta(n)</span> y el servidor se ahoga con poco tráfico. En diciembre de 2011, Alexander Klink y Julian Wälde lo demostraron contra los servidores web de casi todos los lenguajes populares: una sola petición con miles de parámetros elegidos mantenía ocupado un procesador durante minutos. Se le llamó <b>inundación de hash</b> (<i>hash flooding</i>).</p><p>La respuesta fue sacar la función hash del alcance del atacante. Python activó en la versión 3.3 la aleatorización del hash de cadenas y adoptó en 3.4 SipHash, una función con una clave secreta sorteada al arrancar el proceso, diseñada por Jean-Philippe Aumasson y Daniel J. Bernstein (PEP 456; un PEP, <i>Python Enhancement Proposal</i>, es el documento con que se propone y discute un cambio al lenguaje). Desde la 3.11 usa la variante SipHash-1-3, más rápida. Rust y otros lenguajes también la usan. Java tomó otro camino: desde Java 8, una cubeta de <code>HashMap</code> con 8 o más llaves se convierte en un árbol rojinegro (si la tabla ya tiene al menos 64 cubetas), el del capítulo 6, y el peor caso de una cubeta baja de <span class="math">\Theta(n)</span> a <span class="math">O(\log n)</span>.</p></div><figure class="fig fig-flujo" id="05-diagrama-7"><div class="lienzo"><svg viewBox="0 0 860 482" style="min-width:700px" role="img" aria-label="Flujo de la inundación de hash entre el atacante, el servidor web y la tabla hash del servidor. Sin clave secreta: uno, el atacante conoce la función y calcula miles de llaves con el mismo hash; dos, manda una petición con n parámetros elegidos; tres, el servidor guarda cada parámetro en la tabla; cuatro, todos caen en la misma cubeta y cada uno se compara con los anteriores; cinco, son n(n − 1)/2 comparaciones, unos 1.250 millones con n = 50.000, y el procesador queda ocupado minutos: costo cuadrático. Con SipHash: seis, el servidor sortea una clave secreta al arrancar; siete, llegan las mismas llaves; ocho, se reparten en cubetas distintas y cada inserción cuesta O(1) en promedio: costo lineal.">
+<defs><marker id="c05d7-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c05d7-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c05d7-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="c05d7-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="25.0" y="16.0" width="190.0" height="38.0" rx="8" class="caja"/>
+<text x="120.0" y="40.0" class="t t-b" text-anchor="middle">Atacante</text>
+<line x1="120.0" y1="54.0" x2="120.0" y2="470.0" class="vida"/>
+<rect x="305.0" y="16.0" width="190.0" height="38.0" rx="8" class="caja"/>
+<text x="400.0" y="40.0" class="t t-b" text-anchor="middle">Servidor web</text>
+<line x1="400.0" y1="54.0" x2="400.0" y2="470.0" class="vida"/>
+<rect x="545.0" y="16.0" width="190.0" height="38.0" rx="8" class="caja"/>
+<text x="640.0" y="40.0" class="t t-b" text-anchor="middle">Tabla hash del servidor</text>
+<line x1="640.0" y1="54.0" x2="640.0" y2="470.0" class="vida"/>
+<text x="20.0" y="78.0" class="t t-xs t-b k-warm" text-anchor="start">SIN CLAVE SECRETA</text>
+<rect x="5.0" y="88.0" width="230.0" height="46.0" rx="6" class="caja"/>
+<text x="120.0" y="105.0" class="t t-s" text-anchor="middle">① conoce la función hash y calcula</text>
+<text x="120.0" y="121.0" class="t t-s" text-anchor="middle">miles de llaves con el mismo h</text>
+<line x1="124.0" y1="162.0" x2="396.0" y2="162.0" class="ln s-warm" marker-end="url(#c05d7-w)" style="stroke-width:1.6"/>
+<text x="260.0" y="155.0" class="t t-s" text-anchor="middle">② una petición con n parámetros elegidos</text>
+<line x1="404.0" y1="192.0" x2="636.0" y2="192.0" class="ln" marker-end="url(#c05d7-m)" style="stroke-width:1.6"/>
+<text x="520.0" y="185.0" class="t t-s" text-anchor="middle">③ guarda cada parámetro</text>
+<rect x="525.0" y="206.0" width="230.0" height="46.0" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="640.0" y="223.0" class="t t-s" text-anchor="middle">④ todas en la misma cubeta: la i-ésima</text>
+<text x="640.0" y="239.0" class="t t-s" text-anchor="middle">compara con las i − 1 anteriores</text>
+<line x1="636.0" y1="274.0" x2="404.0" y2="274.0" class="ln s-warm ln-d" marker-end="url(#c05d7-w)" style="stroke-width:1.6"/>
+<text x="520.0" y="267.0" class="t t-s" text-anchor="middle">⑤ n(n − 1)/2 comparaciones</text>
+<rect x="285.0" y="286.0" width="230.0" height="46.0" rx="6" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:2"/>
+<text x="400.0" y="303.0" class="t t-s" text-anchor="middle">con n = 50.000, unos 1.250 millones:</text>
+<text x="400.0" y="319.0" class="t t-s" text-anchor="middle">el procesador queda ocupado minutos</text>
+<line x1="20.0" y1="346.0" x2="720.0" y2="346.0" class="ln ln-d" style="stroke:var(--line)"/>
+<text x="20.0" y="366.0" class="t t-xs t-b k-enl" text-anchor="start">CON SIPHASH Y CLAVE SECRETA</text>
+<rect x="285.0" y="376.0" width="230.0" height="30.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:2"/>
+<text x="400.0" y="393.0" class="t t-s" text-anchor="middle">⑥ al arrancar, sortea una clave secreta</text>
+<line x1="124.0" y1="428.0" x2="396.0" y2="428.0" class="ln" marker-end="url(#c05d7-m)" style="stroke-width:1.6"/>
+<text x="260.0" y="421.0" class="t t-s" text-anchor="middle">⑦ las mismas n llaves</text>
+<line x1="404.0" y1="428.0" x2="636.0" y2="428.0" class="ln" marker-end="url(#c05d7-g)" style="stroke-width:1.6"/>
+<text x="520.0" y="421.0" class="t t-s" text-anchor="middle">⑧ se reparten en cubetas distintas</text>
+<text x="640.0" y="458.0" class="t t-s t-m" text-anchor="middle">cada inserción O(1) en promedio</text>
+<rect x="764.0" y="88.0" width="8.0" height="250.0" rx="3" style="fill:var(--warm)"/>
+<text x="782.0" y="200.0" class="t t-xs t-b k-warm" text-anchor="start">ATAQUE</text>
+<text x="782.0" y="218.0" class="t t-s t-mono t-b" text-anchor="start">Θ(n²)</text>
+<rect x="764.0" y="376.0" width="8.0" height="90.0" rx="3" style="fill:var(--good)"/>
+<text x="782.0" y="416.0" class="t t-xs t-b k-enl" text-anchor="start">DEFENSA</text>
+<text x="782.0" y="434.0" class="t t-s t-mono t-b" text-anchor="start">Θ(n)</text>
+</svg></div><figcaption><b>La inundación de hash, paso a paso.</b> Tres participantes: el atacante, el servidor web y la tabla hash donde el servidor guarda los parámetros de cada petición; el tiempo corre hacia abajo. Arriba, sin clave secreta: ① el atacante conoce la función y calcula de antemano miles de llaves con el mismo hash; ② las manda en una sola petición; ③ el servidor guarda cada parámetro; ④ todos caen en la misma cubeta, y cada uno se compara con los anteriores; ⑤ son n(n − 1)/2 comparaciones: con n = 50.000, por ejemplo, unos 1.250 millones. Abajo, con SipHash: ⑥ el servidor sortea una clave secreta al arrancar; ⑦ llegan las mismas llaves; ⑧ como el atacante no conoce la clave, se reparten como cualquier otras. La barra de la derecha resume el costo de cada fase: cuadrático con la función conocida, lineal con la clave secreta.</figcaption></figure><div class="prose"><p>La idea de fondo de SipHash, elegir la función al azar de una familia (una función por cada clave posible), es el hashing universal de Carter y Wegman (1979). Junto con el <b>hashing cuckoo</b> (con búsqueda en el peor caso de dos casillas) y los <b>filtros de Bloom</b> (que responden «seguro que no está» o «quizá está» con muy poca memoria), está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</p></div><div class="caso"><b>Un caso real</b><p>Los catálogos de las tiendas en línea suelen vivir en tres capas, y las tres son tablas hash. En la base de datos, el índice por SKU puede ser un árbol B (capítulo 6) o un índice hash. Delante de la base, un almacén en memoria como Redis o Memcached (dos almacenes de llave y valor de código abierto que guardan todo en la RAM) guarda las fichas más pedidas en una tabla hash enorme, repartida entre varias máquinas con otra función hash que decide a qué máquina va cada llave. Y dentro de cada servidor de la aplicación, el código guarda en un diccionario lo que acaba de leer. Cuando una tienda agrega servidores de caché, la función que reparte llaves entre máquinas tiene que cambiar sin que casi todas las llaves cambien de máquina, y para eso se usa el <b>hashing consistente</b> (<i>consistent hashing</i>), que se ve en <a href="https://aaramirez.github.io/sistemas-distribuidos/temario.html" target="_blank" rel="noopener">Sistemas distribuidos</a>.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una tabla hash convierte la llave en una dirección con una función <span class="math">h</span> y guarda la llave ahí. Como hay muchas más llaves posibles que cubetas, las colisiones son inevitables y, por la paradoja del cumpleaños, aparecen muy pronto: con <span class="math">\sqrt{m}</span> llaves. Con encadenamiento, cada cubeta guarda una lista, y bajo hashing uniforme una búsqueda fallida compara <span class="math">\alpha</span> llaves y una exitosa <span class="math">1 + \alpha/2</span> en promedio. Con direccionamiento abierto, todo va en el arreglo y las búsquedas fallidas cuestan a lo sumo <span class="math">1/(1 - \alpha)</span>, o mucho más con sondeo lineal cuando la tabla se llena, por el agrupamiento. En los dos casos, todo depende del factor de carga, y la tabla se rehace al doble de tamaño antes de llenarse, con costo amortizado constante.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué no conviene usar m = 16 con el método de la división para los SKU?</summary><p>Porque k mod 16 son solo los 4 bits más bajos de k, y la función ignora el resto. Los SKU 40, 72, 88 y 136 terminan en …1000 en binario y caen los cuatro en la cubeta 8. Un m primo, lejos de una potencia de 2, usa todos los dígitos.</p></details><details><summary>Una tabla con encadenamiento tiene 1.000 llaves y 500 cubetas. ¿Cuántas llaves compara en promedio una búsqueda fallida y cuántas una exitosa?</summary><p>α = 2. Fallida: 2 llaves. Exitosa: 1 + (n − 1)/(2m) = 1 + 999/1.000 ≈ 2,0.</p></details><details><summary>Con direccionamiento abierto y hashing uniforme, ¿hasta qué factor de carga una inserción examina en promedio 4 casillas o menos?</summary><p>1/(1 − α) ≤ 4 cuando α ≤ 0,75.</p></details><details><summary>En una tabla con sondeo lineal se borró una llave vaciando su casilla. ¿Qué puede salir mal?</summary><p>Una llave que se insertó después y pasó por esa casilla (porque estaba ocupada) quedó más adelante. Al buscarla, la búsqueda se detiene en la casilla vacía y responde «no está», aunque está. Por eso se deja una lápida.</p></details><details><summary>¿Por qué redimensionar al doble cuesta O(1) amortizado por inserción, si un redimensionado cuesta Θ(n)?</summary><p>Porque los redimensionados son cada vez más espaciados: para llegar a n llaves se mueven 5 + 10 + 21 + 42 + … llaves, cada término al menos el doble del anterior, y la suma no llega a 2n, que repartidas entre las n inserciones dan una constante.</p></details><details><summary>¿Por qué una lista de Python no puede ser llave de un diccionario y una tupla sí?</summary><p>Porque la lista puede cambiar después de insertarse, y su hash cambiaría: quedaría en una cubeta que ya no le corresponde y no se la encontraría. Una tupla de objetos inmutables no cambia, así que su hash es fijo.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el <i>Robin Hood hashing</i> y cómo reduce la varianza de las búsquedas con sondeo lineal?<small>Pista: busca «Robin Hood hashing Celis 1986 backward shift deletion».</small></li><li>¿Cómo funcionan las tablas «suizas» (<i>SwissTable</i>) de Google, y por qué usan instrucciones SIMD para revisar 16 casillas de una vez?<small>Pista: busca «Abseil SwissTable design».</small></li><li>¿Qué es la construcción de <i>Merkle-Damgård</i>, sobre la que se arman SHA-256 y otras funciones criptográficas, y por qué la expone a los ataques de extensión de longitud?<small>Pista: busca «Merkle-Damgård length extension attack».</small></li><li>¿Qué es el «efecto avalancha» de una función hash y cómo se mide?<small>Pista: busca «avalanche effect hash function strict avalanche criterion».</small></li><li>¿Por qué el <i>CRC-32</i> detecta siempre los errores en ráfaga (<i>burst errors</i>, varios bits seguidos dañados) de hasta 32 bits, y qué tiene que ver con la división de polinomios?<small>Pista: busca «CRC burst error detection polynomial division».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://peps.python.org/pep-0456/" target="_blank" rel="noopener">PEP 456: Secure and interchangeable hash algorithm <small>por qué Python adoptó SipHash para las cadenas, en inglés</small></a><a class="vid" href="https://www.usenix.org/legacy/events/sec03/tech/full_papers/crosby/crosby.pdf" target="_blank" rel="noopener">Denial of Service via Algorithmic Complexity Attacks <small>el artículo de Crosby y Wallach (2003) sobre los ataques a tablas hash, en inglés</small></a><a class="vid" href="https://opendatastructures.org/ods-python/5_Hash_Tables.html" target="_blank" rel="noopener">Open Data Structures: Hash Tables <small>el capítulo de tablas hash del libro abierto de Pat Morin, en inglés</small></a><a class="vid" href="https://www.cs.usfca.edu/~galles/visualization/OpenHash.html" target="_blank" rel="noopener">Open Hashing <small>el visualizador de encadenamiento de David Galles (Universidad de San Francisco), en inglés</small></a><a class="vid" href="https://www.cs.usfca.edu/~galles/visualization/ClosedHash.html" target="_blank" rel="noopener">Closed Hashing <small>el visualizador de direccionamiento abierto, con sondeo lineal, cuadrático y doble hash, del mismo autor, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-1"]');
+  const $=id=>raiz.querySelector('#'+id);
+  /* Doce productos del catálogo de Tienda Ejemplo (capítulo 1): la muestra de ocho y cuatro más. */
+  const PRODUCTOS=[['SKU-00017','Reloj de pared modelo C'],['SKU-00040','Cafetera modelo A'],['SKU-00061','Olla modelo E'],['SKU-00072','Teclado modelo A'],
+    ['SKU-00088','Parlante modelo D'],['SKU-00102','Cuaderno modelo A'],['SKU-00136','Mat de yoga modelo A'],['SKU-00175','Bloques modelo B'],
+    ['SKU-00001','Lámpara de mesa modelo A'],['SKU-00100','Parlante modelo F'],['SKU-00150','Mancuernas modelo C'],['SKU-00199','Bloques modelo F']];
+  const NOMBRE=Object.fromEntries(PRODUCTOS);
+  const A=(Math.sqrt(5)-1)/2;
+  let m=13,hf='div',enc=[],lin=[],k=0,marcaE={},marcaL={},cubE=-1,cubL=[],colE=0,colL=0;
+  const num=s=>parseInt(s.slice(4),10);
+  const corto=s=>s.slice(4).replace(/^0+/,'');
+  function h(s){
+    if(hf==='div')return num(s)%m;
+    if(hf==='mul'){const x=num(s)*A;return Math.floor(m*(x-Math.floor(x)));}
+    let v=0;for(const c of s)v=(v*31+c.charCodeAt(0))%m;return v;}
+  function explicar(s){
+    if(hf==='div')return `h(${s}) = ${num(s)} mod ${m} = <b>${h(s)}</b>`;
+    if(hf==='mul'){const x=num(s)*A;return `h(${s}) = ⌊${m} · frac(${num(s)} · 0,6180…)⌋ = ⌊${m} · ${(x-Math.floor(x)).toFixed(3).replace('.',',')}⌋ = <b>${h(s)}</b>`;}
+    return `h(«${s}») = (S·31⁸ + K·31⁷ + … + 7) mod ${m} = <b>${h(s)}</b>`;}
+  function vaciar(){enc=Array.from({length:m},()=>[]);lin=new Array(m).fill(null);k=0;marcaE={};marcaL={};cubE=-1;cubL=[];colE=0;colL=0;}
+  function ocupadas(){return lin.filter(x=>x&&x!=='LAPIDA').length;}
+  function insertar(s){
+    marcaE={};marcaL={};cubL=[];
+    const b=h(s);let txt=`Insertar <b>${s}</b> («${NOMBRE[s]||'producto'}»): ${explicar(s)}. `;
+    /* encadenamiento: se revisa la lista para no duplicar y se agrega al final */
+    let ce=0;for(const x of enc[b]){ce++;marcaE[x]='cmp';}
+    if(enc[b].length)colE++;
+    enc[b].push(s);marcaE[s]='nuevo';cubE=b;
+    txt+=`Con encadenamiento, la cubeta ${b} ${ce?`ya tenía ${ce} llave${ce>1?'s':''} (colisión): se compara con ${ce===1?'ella':'todas'} para no repetir y se agrega a la lista`:'estaba vacía'}. `;
+    /* sondeo lineal */
+    if(ocupadas()>=m){txt+=`<span class="warn">Con sondeo lineal no cabe: las ${m} casillas están llenas. Una tabla así se redimensiona mucho antes, al pasar de cierto factor de carga.</span>`;}
+    else{let i=0,pos=-1,lap=-1;
+      while(i<m){const j=(b+i)%m;cubL.push(j);
+        if(lin[j]===null){pos=j;break;}
+        if(lin[j]==='LAPIDA'){if(lap<0)lap=j;}else marcaL[j]='cmp';
+        i++;}
+      const dest=lap>=0?lap:pos;lin[dest]=s;marcaL[dest]='nuevo';
+      if(i>0)colL++;
+      txt+=`Con sondeo lineal ${i===0?`la casilla ${b} estaba libre`:`la casilla ${b} estaba ocupada y se probaron ${i} más (${cubL.join(' → ')})`}${lap>=0?`; queda en la lápida de la casilla ${lap}`:''}.`;}
+    return txt;
+  }
+  function buscar(s,borrar){
+    marcaE={};marcaL={};cubL=[];const b=h(s);cubE=b;
+    let ce=0,est=enc[b].indexOf(s);
+    for(const x of enc[b]){ce++;if(x===s){marcaE[x]='ok';break;}marcaE[x]='cmp';}
+    let cl=0,pos=-1;
+    for(let i=0;i<m;i++){const j=(b+i)%m;cubL.push(j);if(lin[j]===null)break;cl++;
+      if(lin[j]===s){pos=j;marcaL[j]='ok';break;}if(lin[j]!=='LAPIDA')marcaL[j]='cmp';}
+    let txt=`${borrar?'Borrar':'Buscar'} <b>${s}</b>: ${explicar(s)}. `;
+    txt+=`Encadenamiento: ${est>=0?`está en la cubeta ${b}, encontrado`:`no está; se recorrió la cubeta ${b} entera`} con ${ce} comparaci${ce===1?'ón':'ones'}. `;
+    txt+=`Sondeo lineal: ${pos>=0?`encontrado en la casilla ${pos}`:'no está'} tras examinar ${cl} casilla${cl===1?'':'s'} ocupada${cl===1?'':'s'} (${cubL.join(' → ')})${pos<0&&cl<m?', hasta dar con una vacía':''}.`;
+    if(borrar){
+      if(est>=0)enc[b].splice(est,1);
+      if(pos>=0){lin[pos]='LAPIDA';marcaL[pos]='lap';txt+=` <span class="warn">En sondeo lineal la casilla ${pos} no se vacía: queda una lápida.</span> Si se vaciara, una búsqueda de una llave que se insertó después y saltó por encima de ella se detendría ahí y diría «no está».`;}
+      if(est<0&&pos<0)txt+=' No había nada que borrar.';
+    }
+    return txt;
+  }
+  function ficha(x,marca){const c=marca[x]||'';return `<span class="c5a-ll ${c}" title="${NOMBRE[x]||''}">${corto(x)}</span>`;}
+  function dibujar(txt){
+    let he='',hl='';
+    for(let i=0;i<m;i++){
+      he+=`<div class="c5a-cub${i===cubE?' h':''}"><span>${i}</span><span class="c5a-lls">${enc[i].length?enc[i].map((x,j)=>(j?'<span class="c5a-fl">→</span>':'')+ficha(x,marcaE)).join(''):'<span class="c5a-fl">·</span>'}</span></div>`;
+      const v=lin[i];
+      hl+=`<div class="c5a-cub${cubL.includes(i)?' h':''}"><span>${i}</span><span class="c5a-lls">${v===null?'<span class="c5a-fl">·</span>':v==='LAPIDA'?'<span class="c5a-ll lap">lápida</span>':ficha(v,marcaL)}</span></div>`;}
+    $('c5a-enc').innerHTML=he;$('c5a-lin').innerHTML=hl;
+    const nE=enc.reduce((a,c)=>a+c.length,0),largo=Math.max(0,...enc.map(c=>c.length));
+    let run=0,best=0;for(let i=0;i<2*m;i++){const v=lin[i%m];if(v&&v!=='LAPIDA'){run++;best=Math.max(best,Math.min(run,m));}else run=0;}
+    const f=x=>x.toFixed(2).replace('.',',');
+    $('c5a-menc').innerHTML=`<span>α = <b>${f(nE/m)}</b></span><span>colisiones <b>${colE}</b></span><span>cadena más larga <b>${largo}</b></span>`;
+    $('c5a-mlin').innerHTML=`<span>α = <b>${f(ocupadas()/m)}</b></span><span>colisiones <b>${colL}</b></span><span>racimo más largo <b>${best}</b></span>`;
+    $('c5a-out').innerHTML='<span>'+txt+'</span>';
+    $('c5a-sig').disabled=k>=PRODUCTOS.length;$('c5a-todos').disabled=k>=PRODUCTOS.length;
+  }
+  function leerSku(){const d=($('c5a-q').value||'').replace(/\D/g,'').slice(-5);return d?'SKU-'+d.padStart(5,'0'):null;}
+  function reset(){m=+$('c5a-m').value;hf=$('c5a-h').value;vaciar();
+    dibujar(`Tabla vacía de ${m} cubetas. Los productos llegan en este orden: ${PRODUCTOS.map(p=>corto(p[0])).join(', ')} (se muestra el número del SKU). Pulsa «Insertar el siguiente producto».`);}
+  $('c5a-m').addEventListener('change',reset);$('c5a-h').addEventListener('change',reset);$('c5a-reset').addEventListener('click',reset);
+  $('c5a-sig').addEventListener('click',()=>{if(k<PRODUCTOS.length)dibujar(insertar(PRODUCTOS[k++][0]));});
+  $('c5a-todos').addEventListener('click',()=>{let t='';while(k<PRODUCTOS.length)t=insertar(PRODUCTOS[k++][0]);marcaE={};marcaL={};cubE=-1;cubL=[];
+    dibujar(`Se insertaron los ${PRODUCTOS.length} productos. Mira las cubetas con más de una llave y los racimos del sondeo lineal; después busca SKU-00199 o un SKU que no está, como SKU-00014.`);});
+  $('c5a-buscar').addEventListener('click',()=>{const s=leerSku();if(s)dibujar(buscar(s,false));});
+  $('c5a-q').addEventListener('keydown',e=>{if(e.key==='Enter'){const s=leerSku();if(s)dibujar(buscar(s,false));}});
+  $('c5a-borrar').addEventListener('click',()=>{const s=leerSku();if(s)dibujar(buscar(s,true));});
+  reset();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-2"]');
+  const $=id=>raiz.querySelector('#'+id);
+  const NS='http://www.w3.org/2000/svg';
+  const nf=(x,d=2)=>isFinite(x)?x.toFixed(d).replace('.',','):'—';
+  function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
+  function rnd(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  let met='enc';
+  /* Fórmulas del capítulo. Encadenamiento: llaves comparadas. Direccionamiento abierto: casillas examinadas. */
+  const F={
+    enc:{ok:a=>1+a/2,no:a=>a},
+    lin:{ok:a=>0.5*(1+1/(1-a)),no:a=>0.5*(1+1/((1-a)*(1-a)))},
+    dob:{ok:a=>Math.log(1/(1-a))/a,no:a=>1/(1-a)}
+  };
+  /* Construye una tabla con n llaves al azar y mide. */
+  function medir(m,n,metodo,semilla){
+    const r=rnd(semilla),usadas=new Set(),llaves=[];
+    while(llaves.length<n){const k=Math.floor(r()*2147483647);if(!usadas.has(k)){usadas.add(k);llaves.push(k);}}
+    const h1=k=>k%m,h2=k=>1+(k%(m-1));
+    let ok=0,no=0,largo=0;const ocup=new Int32Array(m);
+    if(metodo==='enc'){const T=Array.from({length:m},()=>[]);
+      for(const k of llaves)T[h1(k)].push(k);
+      for(const k of llaves){ok+=T[h1(k)].indexOf(k)+1;}
+      for(let i=0;i<m;i++){ocup[i]=T[i].length;largo=Math.max(largo,T[i].length);}
+      let q=0;for(let t=0;t<3000;t++){const k=Math.floor(r()*2147483647);if(usadas.has(k))continue;q++;no+=T[h1(k)].length;}
+      return {ok:ok/n,no:no/q,ocup,largo};}
+    const T=new Float64Array(m).fill(-1);
+    const sonda=(k,i)=>metodo==='lin'?(h1(k)+i)%m:(h1(k)+i*h2(k))%m;
+    for(const k of llaves){let i=0;while(T[sonda(k,i)]!==-1)i++;T[sonda(k,i)]=k;ok+=i+1;}
+    let q=0;for(let t=0;t<3000;t++){const k=Math.floor(r()*2147483647);if(usadas.has(k))continue;q++;let i=0;while(T[sonda(k,i)]!==-1)i++;no+=i+1;}
+    let run=0;for(let i=0;i<2*m;i++){if(T[i%m]!==-1){run++;largo=Math.max(largo,Math.min(run,m));}else run=0;}
+    for(let i=0;i<m;i++)ocup[i]=T[i]!==-1?1:0;
+    return {ok:ok/n,no:no/q,ocup,largo};
+  }
+  const ALFAS=[];for(let a=0.1;a<0.951;a+=0.05)ALFAS.push(Math.round(a*100)/100);
+  const cache={};
+  function puntos(metodo){if(!cache[metodo])cache[metodo]=ALFAS.map(a=>({a,...medir(4001,Math.round(a*4001),metodo,11)}));return cache[metodo];}
+  function tabla(a){
+    const m=401,n=Math.round(a*m),res=medir(m,n,met,5),svg=$('c5b-t');svg.innerHTML='';
+    /* marcar el racimo más largo en direccionamiento abierto */
+    const enRacimo=new Uint8Array(m);
+    if(met!=='enc'){let best=0,ini=0,run=0,st=0;for(let i=0;i<2*m;i++){if(res.ocup[i%m]){if(!run)st=i;run++;if(run>best&&run<=m){best=run;ini=st;}}else run=0;}
+      for(let j=0;j<best;j++)enRacimo[(ini+j)%m]=1;}
+    for(let i=0;i<m;i++){const x=(i%20)*15,y=Math.floor(i/20)*15;let f='var(--paper)';const o=res.ocup[i];
+      if(met==='enc'){f=o===0?'var(--paper)':o===1?'var(--accent-soft)':o===2?'var(--accent)':'var(--warm)';}
+      else f=o?(enRacimo[i]?'var(--warm)':'var(--accent)'):'var(--paper)';
+      svg.appendChild(el('rect',{x:x+1,y:y+1,width:13,height:13,rx:2,style:`fill:${f};stroke:var(--line);stroke-width:.6`}));}
+    $('c5b-tley').innerHTML=met==='enc'
+      ?'<span><i class="c" style="background:var(--paper);border:1px solid var(--line)"></i>vacía</span><span><i class="c" style="background:var(--accent-soft)"></i>1 llave</span><span><i class="c" style="background:var(--accent)"></i>2</span><span><i class="c" style="background:var(--warm)"></i>3 o más</span>'
+      :'<span><i class="c" style="background:var(--paper);border:1px solid var(--line)"></i>libre</span><span><i class="c" style="background:var(--accent)"></i>ocupada</span><span><i class="c" style="background:var(--warm)"></i>el racimo más largo</span>';
+    return res;
+  }
+  function grafico(a){
+    const svg=$('c5b-g');svg.innerHTML='';const YMAX=10;
+    const X=x=>44+(x-0)/(1)*360,Y=y=>268-Math.min(y,YMAX)/YMAX*248;
+    svg.appendChild(el('line',{x1:44,y1:268,x2:410,y2:268,style:'stroke:var(--muted)'}));
+    svg.appendChild(el('line',{x1:44,y1:20,x2:44,y2:268,style:'stroke:var(--muted)'}));
+    for(let y=2;y<=YMAX;y+=2){svg.appendChild(el('line',{x1:44,y1:Y(y),x2:410,y2:Y(y),style:'stroke:var(--grid)'}));svg.appendChild(el('text',{x:38,y:Y(y)+4,'text-anchor':'end',style:'font:500 11px var(--f-mono);fill:var(--muted)'},String(y)));}
+    for(const x of [0.25,0.5,0.75,1]){svg.appendChild(el('text',{x:X(x),y:286,'text-anchor':'middle',style:'font:500 11px var(--f-mono);fill:var(--muted)'},nf(x,2)));}
+    svg.appendChild(el('text',{x:404,y:298,'text-anchor':'end',style:'font:500 11px var(--f-display);fill:var(--muted)'},'α'));
+    const curva=(f,c,dash)=>{let d='';for(let x=0.02;x<=0.97;x+=0.005){const y=f(x);d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}svg.appendChild(el('path',{d,style:`fill:none;stroke:${c};stroke-width:2.2${dash?';stroke-dasharray:6 4':''}`}));};
+    curva(F[met].ok,'var(--good)');curva(F[met].no,'var(--warm)',true);
+    for(const p of puntos(met)){const act=Math.abs(p.a-a)<1e-6;
+      for(const v of [p.ok,p.no]){if(v>YMAX)continue;svg.appendChild(el('circle',{cx:X(p.a),cy:Y(v),r:act?5.5:3,style:`fill:var(--accent);stroke:var(--card);stroke-width:1`}));}}
+    svg.appendChild(el('line',{x1:X(a),y1:20,x2:X(a),y2:268,style:'stroke:var(--accent);stroke-dasharray:2 3'}));
+    svg.appendChild(el('text',{x:50,y:16,style:'font:500 11px var(--f-display);fill:var(--muted)'},'lo que pasa de 10 se sale del gráfico'));
+  }
+  function actualizar(){
+    const a=+$('c5b-a').value;$('c5b-a-o').textContent=nf(a,2);
+    const res=tabla(a);grafico(a);
+    const p=puntos(met).find(q=>Math.abs(q.a-a)<1e-6);
+    const unidad=met==='enc'?'llaves comparadas':'casillas examinadas';
+    const nombre={enc:'Encadenamiento',lin:'Sondeo lineal',dob:'Doble hash'}[met];
+    $('c5b-out').innerHTML=`<span class="big">${nombre} con α = ${nf(a,2)}: ${String(Math.round(a*4001)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')} llaves en 4.001 cubetas</span>`+
+      `<span>Búsqueda exitosa: medido ${nf(p.ok)} · fórmula ${nf(F[met].ok(a))} ${unidad}</span>`+
+      `<span>Búsqueda fallida: medido ${nf(p.no)} · fórmula ${nf(F[met].no(a))} ${unidad}</span>`+
+      `<span>${met==='enc'?'La cadena más larga':'El racimo más largo'} en la tabla chica de 401: ${res.largo} ${met==='enc'?'llaves':'casillas seguidas'}</span>`+
+      (met!=='enc'&&a>=0.85?'<span class="warn">Con la tabla casi llena, cada búsqueda fallida recorre racimos enormes.</span>':'');
+  }
+  $('c5b-met').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;met=b.dataset.m;raiz.querySelectorAll('#c5b-met button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));actualizar();});
+  $('c5b-a').addEventListener('input',actualizar);
+  actualizar();
+})();
+</script>
+</body>
+</html>

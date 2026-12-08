@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Búsqueda en cadenas · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="busqueda-en-cadenas">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 14</span><h1>Búsqueda en cadenas</h1><p class="lede">Buscar «acero» en las descripciones del catálogo parece trivial: comparar letra por letra en cada posición. Pero en el peor caso eso cuesta n × m comparaciones, y hay algoritmos que nunca retroceden en el texto o que saltan letras sin mirarlas. Este capítulo arma cuatro buscadores, demuestra por qué KMP es lineal y muestra qué usan la herramienta de búsqueda de la terminal y Python cuando escribes una búsqueda.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>El problema: buscar una palabra en las descripciones del catálogo</h2><div class="prose"><p>Cada producto de la tienda tiene una descripción: «Cafetera modelo A de acero inoxidable para doce tazas», «Olla modelo E de acero con tapa de vidrio». El equipo del buscador quiere encontrar todos los productos cuya descripción contiene «acero». Es la misma operación que haces con Ctrl+F en un navegador, con <code>grep</code> (el programa de la terminal de Linux y macOS que muestra las líneas de un archivo que contienen un patrón) o con <code>"acero" in texto</code> en Python.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que tienes una regla de cartón con una ventanita del ancho de la palabra «acero». La pones al principio de una línea de texto y comparas lo que se ve por la ventanita con la palabra. Si no coincide, corres la regla un lugar y vuelves a mirar. Así se hace a mano, y así lo hace el algoritmo más sencillo. La pregunta del capítulo es cuánto se puede correr la regla de una vez sin saltarse ninguna aparición, aprovechando lo que ya viste por la ventanita.</p></div><div class="prose"><p>Con precisión: el <b>texto</b> (<i>text</i>) es una cadena <span class="math">T[1..n]</span> y el <b>patrón</b> (<i>pattern</i>) es una cadena <span class="math">P[1..m]</span>, con <span class="math">m \le n</span>, sobre un alfabeto <span class="math">\Sigma</span>. Un <b>desplazamiento válido</b> (<i>valid shift</i>) es un <span class="math">s</span> con <span class="math">0 \le s \le n - m</span> tal que <span class="math">T[s+1..s+m] = P[1..m]</span>: el patrón aparece en el texto empezando en la posición <span class="math">s+1</span>. El <b>problema de la búsqueda de cadenas</b> (<i>string matching</i>) pide todos los desplazamientos válidos.</p><p>La medida de costo de este capítulo es el número de <b>comparaciones de caracteres</b>, el equivalente del contador de comparaciones del capítulo 1. Es lo que cuenta el laboratorio de la carrera y lo que domina el tiempo real cuando el texto es grande.</p><p>Una aclaración antes de seguir. El buscador de la tienda no recorre las descripciones de sus 200 productos cada vez que alguien escribe, y menos lo haría si el catálogo creciera a cientos de miles: arma antes un <b>índice invertido</b> (<i>inverted index</i>), una tabla hash del capítulo 5 que lleva cada palabra a la lista de productos que la contienen. Los algoritmos de este capítulo sirven cuando no hay índice o cuando lo que se busca no es una palabra entera: un trozo de palabra («inox»), un código dentro de un registro, una secuencia de ADN o una línea en un archivo de registro (<i>log</i>) de varios gigabytes.</p></div></section>
+<section><h2>Fuerza bruta y su peor caso</h2><div class="prose"><p>El algoritmo de <b>fuerza bruta</b> (<i>naive</i> o <i>brute-force string matching</i>) es la regla de cartón: prueba cada desplazamiento <span class="math">s = 0, 1, \dots, n-m</span> y compara el patrón con el texto letra por letra, de izquierda a derecha, hasta la primera diferencia.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def fuerza_bruta(T, P):</span>
+<span class="ln">    n, m = len(T), len(P)</span>
+<span class="ln">    posiciones = []</span>
+<span class="ln">    for s in range(n - m + 1):</span>
+<span class="ln">        j = 0</span>
+<span class="ln">        while j &lt; m and T[s + j] == P[j]:</span>
+<span class="ln">            j += 1</span>
+<span class="ln">        if j == m:</span>
+<span class="ln">            posiciones.append(s)</span>
+<span class="ln">    return posiciones</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay <span class="math">n - m + 1</span> desplazamientos y cada uno compara hasta <span class="math">m</span> letras: el tiempo es <span class="math">O((n - m + 1)\,m)</span>. La cota se alcanza. Con el texto <span class="math">T = \texttt{a}^{n}</span> (mil letras a) y el patrón <span class="math">P = \texttt{a}^{m-1}\texttt{b}</span> (nueve a y una b), cada desplazamiento compara las nueve a, que coinciden, y falla en la b: <span class="math">991 \times 10 = 9.910</span> comparaciones para no encontrar nada. Si <span class="math">m = n/2</span>, eso es <span class="math">\Theta(n^2)</span>.</p></div><figure class="fig fig-esquema" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 680 458" style="min-width:600px" role="img" aria-label="Fuerza bruta: el patrón acero se prueba en los desplazamientos 0, 3, 7 y 8 del texto olla de acero, con las letras que coinciden, la primera diferencia y las que no se miran; abajo, el peor caso con el patrón aaab sobre un texto de solo a, donde se repiten comparaciones">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">LA VENTANA SE CORRE DE A UN LUGAR</text>
+<text x="110" y="62" class="t t-s t-m" text-anchor="end">texto</text>
+<rect x="120" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="62.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<rect x="148" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="162.0" y="62.0" class="t t-mono t-b" text-anchor="middle">l</text>
+<rect x="176" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="190.0" y="62.0" class="t t-mono t-b" text-anchor="middle">l</text>
+<rect x="204" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="218.0" y="62.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="232" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="246.0" y="62.0" class="t t-mono t-b" text-anchor="middle">·</text>
+<rect x="260" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="274.0" y="62.0" class="t t-mono t-b" text-anchor="middle">d</text>
+<rect x="288" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="302.0" y="62.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="316" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="330.0" y="62.0" class="t t-mono t-b" text-anchor="middle">·</text>
+<rect x="344" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="358.0" y="62.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="372" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="386.0" y="62.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="400" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="414.0" y="62.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="428" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="442.0" y="62.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="456" y="44" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="470.0" y="62.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="134.0" y="40" class="t t-xs t-m" text-anchor="middle">0</text>
+<text x="162.0" y="40" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="190.0" y="40" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="218.0" y="40" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="246.0" y="40" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="274.0" y="40" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="302.0" y="40" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="330.0" y="40" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="358.0" y="40" class="t t-xs t-m" text-anchor="middle">8</text>
+<text x="386.0" y="40" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="414.0" y="40" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="442.0" y="40" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="470.0" y="40" class="t t-xs t-m" text-anchor="middle">12</text>
+<text x="110" y="106" class="t t-s t-mono" text-anchor="end">s = 0</text>
+<rect x="120" y="88" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="134.0" y="106.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="148" y="88" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="162.0" y="106.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="176" y="88" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="190.0" y="106.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="204" y="88" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="218.0" y="106.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="232" y="88" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="246.0" y="106.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="498" y="106" class="t t-s" text-anchor="start">falla en la 1.ª letra</text>
+<text x="110" y="142" class="t t-s t-mono" text-anchor="end">s = 3</text>
+<rect x="204" y="124" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="218.0" y="142.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="232" y="124" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="246.0" y="142.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="260" y="124" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="274.0" y="142.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="288" y="124" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="302.0" y="142.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="316" y="124" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="330.0" y="142.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="498" y="142" class="t t-s" text-anchor="start">coincide la a; falla en la 2.ª</text>
+<text x="110" y="178" class="t t-s t-mono" text-anchor="end">s = 7</text>
+<rect x="316" y="160" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="330.0" y="178.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="344" y="160" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="358.0" y="178.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="372" y="160" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="386.0" y="178.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="400" y="160" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="414.0" y="178.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="428" y="160" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="442.0" y="178.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="498" y="178" class="t t-s" text-anchor="start">falla en la 1.ª letra</text>
+<text x="110" y="214" class="t t-s t-mono" text-anchor="end">s = 8</text>
+<rect x="344" y="196" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="358.0" y="214.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="372" y="196" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="386.0" y="214.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="400" y="196" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="414.0" y="214.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="428" y="196" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="442.0" y="214.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="456" y="196" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="470.0" y="214.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="498" y="214" class="t t-s" text-anchor="start">¡aparición! 5 comparaciones</text>
+<text x="20" y="266" class="t t-xs t-b t-m" text-anchor="start">EL PEOR CASO: TEXTO aaaaaaaa, PATRÓN aaab</text>
+<text x="110" y="298" class="t t-s t-m" text-anchor="end">texto</text>
+<rect x="120" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="134.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="148" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="162.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="176" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="190.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="204" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="218.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="232" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="246.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="260" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="274.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="288" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="302.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="316" y="280" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="330.0" y="298.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<text x="110" y="336" class="t t-s t-mono" text-anchor="end">s = 0</text>
+<rect x="120" y="318" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="134.0" y="336.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="148" y="318" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="162.0" y="336.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="176" y="318" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="190.0" y="336.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="204" y="318" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="218.0" y="336.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<text x="110" y="370" class="t t-s t-mono" text-anchor="end">s = 1</text>
+<rect x="148" y="352" width="28" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="162.0" y="370.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="176" y="352" width="28" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="190.0" y="370.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="204" y="352" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="218.0" y="370.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="232" y="352" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="246.0" y="370.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<text x="110" y="404" class="t t-s t-mono" text-anchor="end">s = 2</text>
+<rect x="176" y="386" width="28" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="190.0" y="404.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="204" y="386" width="28" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="218.0" y="404.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="232" y="386" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="246.0" y="404.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="260" y="386" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="274.0" y="404.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="20" y="431" width="16" height="14" style="fill:var(--good-soft);stroke:var(--good)"/><text x="42" y="442" class="t t-s" text-anchor="start">coincide</text>
+<rect x="120" y="431" width="16" height="14" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="142" y="442" class="t t-s" text-anchor="start">primera diferencia</text>
+<rect x="280" y="431" width="16" height="14" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="302" y="442" class="t t-s" text-anchor="start">comparación que ya se había hecho</text>
+<rect x="530" y="431" width="16" height="14" style="fill:var(--paper);stroke:var(--line)"/><text x="552" y="442" class="t t-s" text-anchor="start">no se mira</text>
+</svg></div><figcaption><b>La fuerza bruta corre la ventana de a un lugar.</b> Arriba, el texto «olla de acero» y el patrón «acero» en cuatro desplazamientos: las casillas verdes coinciden, la roja es la primera diferencia y el resto ni se mira. Abajo, el peor caso: con un texto de solo letras a y el patrón «aaab», cada desplazamiento compara tres a que coinciden antes de fallar en la b, y al correrse un lugar vuelve a comparar dos de ellas. Esas comparaciones repetidas (en ámbar) son lo que KMP evita.</figcaption></figure><div class="prose"><p>En textos reales la fuerza bruta no es tan mala. En español, la primera letra del patrón coincide con la del texto pocas veces, así que la mayoría de los desplazamientos falla en la primera o segunda comparación y el costo se acerca a <span class="math">n</span>. Lo que la condena es el peor caso, que aparece en datos con mucha repetición: secuencias de ADN, archivos binarios, columnas de ceros. Y el defecto de fondo es que <b>olvida</b>: después de comparar nueve a, corre la ventana un lugar y vuelve a compararlas, aunque ya sabe que están ahí.</p></div></section>
+<section><h2>Rabin-Karp: el <i>hash</i> rodante y los falsos positivos</h2><div class="prose"><p>Michael Rabin y Richard Karp propusieron en 1987 una idea distinta: en lugar de comparar letra por letra, comparar <b>números</b>. Se convierte el patrón en un número, cada ventana del texto en otro, y solo cuando los números coinciden se comparan las letras.</p><p>Para verlo con dígitos, piensa en los códigos de producto de la tienda sin el prefijo <code>SKU-</code>. El texto es la lista de códigos de un pedido pegados uno tras otro, <code>0001700088000400006100017</code>, y el patrón es <code>00061</code>, la olla. Cada ventana de cinco dígitos es un número en base 10. Para que esos números no crezcan sin límite se toman <b>módulo</b> un número primo <span class="math">q</span>; aquí <span class="math">q = 13</span>:</p><div class="math-display">h(P) = 00061 \bmod 13 = 9.</div><p>La gracia está en que el número de la ventana siguiente se obtiene del anterior en tiempo constante: se quita el dígito que sale por la izquierda, se corre todo un lugar y se agrega el que entra por la derecha. Es el <b>hash rodante</b> (<i>rolling hash</i>). Con base <span class="math">d</span> (10 para dígitos, 256 para bytes), si <span class="math">t_s</span> es el valor de la ventana que empieza en <span class="math">s</span>:</p><div class="math-display">t_{s+1} = \Big( d\,\big(t_s - T[s+1]\, d^{m-1}\big) + T[s+m+1] \Big) \bmod q.</div><p>El valor <span class="math">d^{m-1} \bmod q</span> se calcula una sola vez. Cada ventana cuesta entonces unas pocas operaciones aritméticas, sin importar <span class="math">m</span>.</p></div><figure class="fig fig-esquema" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 694 284" style="min-width:640px" role="img" aria-label="Hash rodante sobre el texto de dígitos 0001700088000400006100017 con el patrón 00061: cuatro ventanas valen 9 módulo 13, tres son falsos positivos y una es la aparición; abajo, la cuenta para pasar de una ventana a la siguiente">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL VALOR DE CADA VENTANA DE 5 DÍGITOS, MÓDULO 13 (EL DEL PATRÓN 00061 ES 9)</text>
+<rect x="24" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="37.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="50" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="63.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="76" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="89.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="102" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="115.0" y="66.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="128" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="141.0" y="66.0" class="t t-mono" text-anchor="middle">7</text>
+<rect x="154" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="167.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="180" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="193.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="206" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="219.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="232" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="245.0" y="66.0" class="t t-mono" text-anchor="middle">8</text>
+<rect x="258" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="271.0" y="66.0" class="t t-mono" text-anchor="middle">8</text>
+<rect x="284" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="297.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="310" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="323.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="336" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="349.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="362" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="375.0" y="66.0" class="t t-mono" text-anchor="middle">4</text>
+<rect x="388" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="401.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="414" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="427.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="440" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="453.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="466" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="479.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="492" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="505.0" y="66.0" class="t t-mono" text-anchor="middle">6</text>
+<rect x="518" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="531.0" y="66.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="544" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="557.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="570" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="583.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="596" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="609.0" y="66.0" class="t t-mono" text-anchor="middle">0</text>
+<rect x="622" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="635.0" y="66.0" class="t t-mono" text-anchor="middle">1</text>
+<rect x="648" y="48" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="661.0" y="66.0" class="t t-mono" text-anchor="middle">7</text>
+<text x="20" y="86" class="t t-s t-m" text-anchor="start">valor de la ventana que empieza en cada posición:</text>
+<rect x="24" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="37.0" y="112.0" class="t t-s t-mono" text-anchor="middle">4</text>
+<rect x="50" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="63.0" y="112.0" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="76" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="89.0" y="112.0" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="102" y="94" width="26" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="115.0" y="112.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="128" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="141.0" y="112.0" class="t t-s t-mono" text-anchor="middle">3</text>
+<rect x="154" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="167.0" y="112.0" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="180" y="94" width="26" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="193.0" y="112.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="206" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="219.0" y="112.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<rect x="232" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="245.0" y="112.0" class="t t-s t-mono" text-anchor="middle">3</text>
+<rect x="258" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="271.0" y="112.0" class="t t-s t-mono" text-anchor="middle">2</text>
+<rect x="284" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="297.0" y="112.0" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="310" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="323.0" y="112.0" class="t t-s t-mono" text-anchor="middle">10</text>
+<rect x="336" y="94" width="26" height="26" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="349.0" y="112.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="362" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="375.0" y="112.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<rect x="388" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="401.0" y="112.0" class="t t-s t-mono" text-anchor="middle">6</text>
+<rect x="414" y="94" width="26" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="427.0" y="112.0" class="t t-s t-mono" text-anchor="middle">9</text>
+<rect x="440" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="453.0" y="112.0" class="t t-s t-mono" text-anchor="middle">12</text>
+<rect x="466" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="479.0" y="112.0" class="t t-s t-mono" text-anchor="middle">3</text>
+<rect x="492" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="505.0" y="112.0" class="t t-s t-mono" text-anchor="middle">4</text>
+<rect x="518" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="531.0" y="112.0" class="t t-s t-mono" text-anchor="middle">4</text>
+<rect x="544" y="94" width="26" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="557.0" y="112.0" class="t t-s t-mono" text-anchor="middle">4</text>
+<line x1="115.0" y1="122" x2="115.0" y2="140" class="ln"/>
+<line x1="193.0" y1="122" x2="193.0" y2="140" class="ln"/>
+<line x1="349.0" y1="122" x2="349.0" y2="140" class="ln"/>
+<line x1="427.0" y1="122" x2="427.0" y2="140" class="ln"/>
+<rect x="92" y="142" width="64" height="22" rx="4" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="124" y="158" class="t t-s t-mono t-b" text-anchor="middle">17000</text>
+<text x="124" y="180" class="t t-xs" text-anchor="middle">falso positivo</text>
+<rect x="170" y="142" width="64" height="22" rx="4" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="202" y="158" class="t t-s t-mono t-b" text-anchor="middle">00880</text>
+<text x="202" y="180" class="t t-xs" text-anchor="middle">falso positivo</text>
+<rect x="326" y="142" width="64" height="22" rx="4" style="fill:var(--c-fis-s);stroke:var(--c-fis)"/><text x="358" y="158" class="t t-s t-mono t-b" text-anchor="middle">04000</text>
+<text x="358" y="180" class="t t-xs" text-anchor="middle">falso positivo</text>
+<rect x="404" y="142" width="64" height="22" rx="4" style="fill:var(--good-soft);stroke:var(--good)"/><text x="436" y="158" class="t t-s t-mono t-b" text-anchor="middle">00061</text>
+<text x="436" y="180" class="t t-xs" text-anchor="middle">aparición</text>
+<text x="20" y="218" class="t t-s t-b" text-anchor="start">Pasar de la ventana 00006 (s = 14) a la 00061 (s = 15), sin volver a leer los cinco dígitos:</text>
+<text x="20" y="244" class="t t-mono" text-anchor="start">t₁₅ = ( 10 · ( t₁₄ − 0 · 10⁴ ) + 1 ) mod 13 = ( 10 · 6 + 1 ) mod 13 = 61 mod 13 = 9</text>
+<text x="20" y="268" class="t t-s t-m" text-anchor="start">Quitar el dígito que sale, correr un lugar (×10) y sumar el que entra: tiempo constante por ventana.</text>
+</svg></div><figcaption><b>El hash rodante sobre los códigos de un pedido.</b> Arriba, el texto de 25 dígitos y la ventana de cinco que se desliza. Cada ventana tiene su valor módulo 13; el del patrón 00061 es 9. Hay cuatro ventanas con valor 9: tres son <b>falsos positivos</b> (17000, 00880 y 04000, en ámbar), que se descartan al comparar letra por letra, y una es la aparición verdadera (00061, en verde). Abajo, la cuenta para pasar de una ventana a la siguiente: quitar el dígito que sale, multiplicar por 10 y sumar el que entra, todo módulo 13.</figcaption></figure><div class="prose"><p>Dos ventanas con el mismo número no son necesariamente iguales: 17000, 00880 y 04000 también dan 9 módulo 13. Esos <b>falsos positivos</b> (<i>spurious hits</i>) obligan a verificar letra por letra cada coincidencia de números. Con <span class="math">q = 13</span> hay muchos; en la práctica <span class="math">q</span> es un primo grande, del orden de <span class="math">2^{31}</span> o mayor, y son rarísimos.</p><p>Rabin y Karp eligen <span class="math">q</span> <b>al azar</b>, y eso permite acotar la probabilidad de un falso positivo sin suponer nada sobre el texto.</p></div><div class="enunciado enunciado-proposicion" id="c13-rk"><p class="enunciado-t"><b>Proposición 13.1</b> <span class="nombre">(falsos positivos de Rabin-Karp)</span></p><p>Sea <span class="math">N \ge 2</span> y sea <span class="math">q</span> un primo elegido al azar, con distribución uniforme, entre los primos menores o iguales que <span class="math">N</span>. Si una ventana <span class="math">W</span> es distinta del patrón <span class="math">P</span>, la probabilidad de que <span class="math">W \equiv P \pmod q</span> es a lo sumo <span class="math">m \log_2 d \,/\, \pi(N)</span>, donde <span class="math">\pi(N)</span> es la cantidad de primos menores o iguales que <span class="math">N</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-rk">Proposición 13.1</a></summary><p>Lee <span class="math">W</span> y <span class="math">P</span> como números en base <span class="math">d</span>; los dos son menores que <span class="math">d^m</span>. Que <span class="math">W \equiv P \pmod q</span> significa que <span class="math">q</span> divide a <span class="math">x = |W - P|</span>, y <span class="math">x</span> es un entero entre 1 y <span class="math">d^m</span> porque <span class="math">W \ne P</span>. Todo primo es al menos 2, así que un entero <span class="math">x</span> con <span class="math">k</span> factores primos distintos cumple <span class="math">x \ge 2^k</span>; como <span class="math">x &lt; d^m</span>, tiene <span class="math">k &lt; m \log_2 d</span> factores primos distintos. De los <span class="math">\pi(N)</span> primos posibles para <span class="math">q</span>, a lo sumo <span class="math">m \log_2 d</span> dividen a <span class="math">x</span>, y la probabilidad de elegir uno de ellos es a lo sumo <span class="math">m \log_2 d / \pi(N)</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Por el teorema de los números primos, <span class="math">\pi(N) \approx N / \ln N</span>, así que con <span class="math">N</span> grande la probabilidad es minúscula. El tiempo esperado de Rabin-Karp es <span class="math">O(n + m)</span> más el costo de verificar las apariciones verdaderas. El peor caso sigue siendo <span class="math">O(nm)</span>: si el patrón aparece en todas las posiciones (buscar <code>aaa</code> en <code>aaaa…</code>), hay que verificar todas.</p><p>La fuerza de Rabin-Karp no está en buscar un patrón, sino <b>muchos a la vez</b>: si se buscan mil palabras prohibidas del mismo largo, se guardan sus mil valores en una tabla hash y cada ventana del texto se consulta en tiempo constante esperado. La misma idea detecta plagio: se calculan los valores de todas las ventanas de, digamos, 50 caracteres de dos documentos y se buscan los que coinciden.</p></div></section>
+<section><h2>Knuth-Morris-Pratt: la función de prefijos para no retroceder nunca</h2><div class="prose"><p>Volvamos al defecto de la fuerza bruta: olvida lo que comparó. Si el patrón es <code>ababaca</code> y en el texto ya coincidieron <code>ababa</code>, cinco letras, y la sexta falla, ¿cuánto se puede correr la ventana? La fuerza bruta corre un lugar y empieza de cero. Pero las cinco letras del texto que acabamos de ver son conocidas: son <code>ababa</code>. Correr un lugar pondría <code>a</code> del patrón frente a <code>b</code> del texto, que falla seguro. Correr dos pone <code>aba</code> del patrón frente a <code>aba</code> del texto: esas tres letras ya coinciden, y se puede seguir comparando desde la cuarta <b>sin volver a mirar el texto</b>.</p><p>Esa cuenta solo depende del patrón, así que se puede hacer antes de mirar el texto. Donald Knuth, Vaughan Pratt y, por su cuenta, James Morris la publicaron juntos en 1977. El algoritmo <b>KMP</b> (<i>Knuth-Morris-Pratt</i>) guarda, para cada prefijo del patrón, cuánto de él se puede reusar.</p></div><div class="enunciado enunciado-definicion" id="c13-borde"><p class="enunciado-t"><b>Definición 13.2</b> <span class="nombre">(borde y función de prefijos)</span></p><p>Un <b>borde</b> (<i>border</i>) de una cadena <span class="math">x</span> es una cadena que es a la vez prefijo propio y sufijo propio de <span class="math">x</span> (propio: distinto de <span class="math">x</span>). La <b>función de prefijos</b> (<i>prefix function</i>, también llamada función de fallo) del patrón es</p><div class="math-display">\pi(q) = \text{largo del borde más largo de } P[1..q], \qquad 1 \le q \le m.</div></div><div class="prose"><p>Para <code>ababaca</code>:</p><div class="tbl"><table><thead><tr><th><span class="math">q</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody><tr><td><span class="math">P[1..q]</span></td><td>a</td><td>ab</td><td>aba</td><td>abab</td><td>ababa</td><td>ababac</td><td>ababaca</td></tr><tr><td><span class="math">\pi(q)</span></td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td><td>1</td></tr></tbody></table></div><p>El 3 de la columna 5 es la cuenta de arriba: <code>ababa</code> tiene el borde <code>aba</code>, de largo 3. Si coincidieron 5 letras y la sexta falla, el patrón se corre hasta que su prefijo de largo <span class="math">\pi(5) = 3</span> quede bajo las últimas tres letras vistas, y se sigue comparando <span class="math">P[4]</span> con la misma letra del texto que falló.</p></div><figure class="fig fig-esquema" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 680 356" style="min-width:640px" role="img" aria-label="KMP con el patrón ababaca sobre el texto ababababaca: coinciden cinco letras, falla la sexta, el borde aba permite correr el patrón dos lugares sin volver a mirar el texto; abajo, la tabla de la función de prefijos 0 0 1 2 3 0 1">
+<defs><marker id="c13d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">KMP: COINCIDEN 5 LETRAS Y FALLA LA SEXTA</text>
+<text x="100" y="75" class="t t-s t-m" text-anchor="end">texto</text>
+<rect x="110" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="125.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="140" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="155.0" y="75.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="170" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="185.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="200" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="215.0" y="75.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="230" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="245.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="260" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="275.0" y="75.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="290" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="305.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="320" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="335.0" y="75.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="350" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="365.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="380" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="395.0" y="75.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="410" y="56" width="30" height="28" style="fill:var(--card);stroke:var(--line)"/><text x="425.0" y="75.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<text x="125.0" y="50" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="155.0" y="50" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="185.0" y="50" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="215.0" y="50" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="245.0" y="50" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="275.0" y="50" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="305.0" y="50" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="335.0" y="50" class="t t-xs t-m" text-anchor="middle">8</text>
+<text x="365.0" y="50" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="395.0" y="50" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="425.0" y="50" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="100" y="115" class="t t-s t-m" text-anchor="end">patrón</text>
+<rect x="110" y="96" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="125.0" y="115.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="140" y="96" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="155.0" y="115.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="170" y="96" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="185.0" y="115.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="200" y="96" width="30" height="28" style="fill:var(--good-soft);stroke:var(--good)"/><text x="215.0" y="115.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="230" y="96" width="30" height="28" style="fill:var(--good-soft);stroke:var(--good)"/><text x="245.0" y="115.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="260" y="96" width="30" height="28" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="275.0" y="115.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="290" y="96" width="30" height="28" style="fill:var(--paper);stroke:var(--line)"/><text x="305.0" y="115.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<path d="M170 130 h90" style="stroke:var(--c-tra);stroke-width:3"/>
+<path d="M110 130 h90" style="stroke:var(--c-tra);stroke-width:3;stroke-dasharray:4 3"/>
+<text x="456" y="108" class="t t-s" text-anchor="start">ababa coincide; c ≠ b</text>
+<text x="456" y="126" class="t t-s k-tra" text-anchor="start">borde de ababa: aba (π(5) = 3)</text>
+<line x1="275.0" y1="158" x2="275.0" y2="88" style="stroke:var(--c-red);stroke-width:2.5" marker-end="url(#c13d3-a)"/>
+<text x="20" y="172" class="t t-xs t-b t-m" text-anchor="start">SE CORRE EL PATRÓN q − π(q) = 5 − 3 = 2 LUGARES; LA LETRA 6 DEL TEXTO SE VUELVE A COMPARAR CON P[4]</text>
+<text x="100" y="205" class="t t-s t-m" text-anchor="end">patrón</text>
+<rect x="170" y="186" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="185.0" y="205.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="200" y="186" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="215.0" y="205.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="230" y="186" width="30" height="28" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="245.0" y="205.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="260" y="186" width="30" height="28" style="fill:var(--good-soft);stroke:var(--good)"/><text x="275.0" y="205.0" class="t t-mono t-b" text-anchor="middle">b</text>
+<rect x="290" y="186" width="30" height="28" style="fill:var(--paper);stroke:var(--line)"/><text x="305.0" y="205.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="320" y="186" width="30" height="28" style="fill:var(--paper);stroke:var(--line)"/><text x="335.0" y="205.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="350" y="186" width="30" height="28" style="fill:var(--paper);stroke:var(--line)"/><text x="365.0" y="205.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<text x="456" y="198" class="t t-s" text-anchor="start">aba ya se sabe igual:</text>
+<text x="456" y="216" class="t t-s" text-anchor="start">no se vuelve a mirar</text>
+<text x="20" y="260" class="t t-xs t-b t-m" text-anchor="start">LA FUNCIÓN DE PREFIJOS DE ababaca</text>
+<rect x="110" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="125.0" y="289.0" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="110" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="125.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<rect x="110" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="125.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="140" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="155.0" y="289.0" class="t t-s t-mono" text-anchor="middle">2</text>
+<rect x="140" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="155.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">b</text>
+<rect x="140" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="155.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="170" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="185.0" y="289.0" class="t t-s t-mono" text-anchor="middle">3</text>
+<rect x="170" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="185.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<rect x="170" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="185.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<rect x="200" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="215.0" y="289.0" class="t t-s t-mono" text-anchor="middle">4</text>
+<rect x="200" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="215.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">b</text>
+<rect x="200" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="215.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<rect x="230" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="245.0" y="289.0" class="t t-s t-mono" text-anchor="middle">5</text>
+<rect x="230" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="245.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<rect x="230" y="320" width="30" height="24" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/><text x="245.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<rect x="260" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="275.0" y="289.0" class="t t-s t-mono" text-anchor="middle">6</text>
+<rect x="260" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="275.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<rect x="260" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="275.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="290" y="272" width="30" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="305.0" y="289.0" class="t t-s t-mono" text-anchor="middle">7</text>
+<rect x="290" y="296" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="305.0" y="313.0" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<rect x="290" y="320" width="30" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="305.0" y="337.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="100" y="289" class="t t-s t-mono" text-anchor="end">q</text>
+<text x="100" y="313" class="t t-s t-mono" text-anchor="end">P[q]</text>
+<text x="100" y="337" class="t t-s t-mono" text-anchor="end">π(q)</text>
+<line x1="350" y1="300" x2="380" y2="300" style="stroke:var(--c-red);stroke-width:2.5" marker-end="url(#c13d3-a)"/><text x="390" y="304" class="t t-s" text-anchor="start">el puntero del texto nunca vuelve atrás</text>
+</svg></div><figcaption><b>KMP reusa el borde.</b> Arriba, el texto ababababaca y el patrón ababaca: coinciden cinco letras (verde y morado) y la sexta falla (rojo), c contra b. El prefijo que coincidió, ababa, tiene el borde aba, que es a la vez su comienzo y su final (subrayado morado). En el medio, el patrón corrido 5 − π(5) = 2 lugares: su prefijo aba queda bajo el aba que ya se vio, y la comparación sigue en la misma letra 6 del texto contra P[4]. El puntero del texto (la flecha azul) nunca vuelve atrás. Abajo, la tabla de la función de prefijos.</figcaption></figure><div class="prose"><p>El algoritmo mantiene <span class="math">q</span>, el número de letras del patrón que coinciden con las últimas letras leídas del texto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def kmp(T, P):</span>
+<span class="ln">    pi = funcion_de_prefijos(P)        # pi[q-1] = largo del borde más largo de P[:q]</span>
+<span class="ln">    q, posiciones = 0, []</span>
+<span class="ln">    for i, letra in enumerate(T):</span>
+<span class="ln">        while True:                    # una comparación por vuelta</span>
+<span class="ln">            if P[q] == letra:</span>
+<span class="ln">                q += 1</span>
+<span class="ln">                break</span>
+<span class="ln">            if q == 0:</span>
+<span class="ln">                break</span>
+<span class="ln">            q = pi[q - 1]              # usar el borde: correr el patrón sin retroceder en T</span>
+<span class="ln">        if q == len(P):</span>
+<span class="ln">            posiciones.append(i - len(P) + 1)</span>
+<span class="ln">            q = pi[q - 1]              # seguir buscando apariciones que se solapan</span>
+<span class="ln">    return posiciones</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La función de prefijos se calcula con el mismo algoritmo, haciendo que el patrón se busque a sí mismo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def funcion_de_prefijos(P):</span>
+<span class="ln">    pi, k = [0] * len(P), 0</span>
+<span class="ln">    for q in range(1, len(P)):</span>
+<span class="ln">        while k &gt; 0 and P[k] != P[q]:</span>
+<span class="ln">            k = pi[k - 1]</span>
+<span class="ln">        if P[k] == P[q]:</span>
+<span class="ln">            k += 1</span>
+<span class="ln">        pi[q] = k</span>
+<span class="ln">    return pi</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La corrección descansa en un lema: los bordes de una cadena se obtienen iterando <span class="math">\pi</span>. Escribe <span class="math">\pi^{(1)}(q) = \pi(q)</span>, <span class="math">\pi^{(2)}(q) = \pi(\pi(q))</span>, y así hasta llegar a 0.</p></div><div class="enunciado enunciado-lema" id="c13-iterar"><p class="enunciado-t"><b>Lema 13.3</b> <span class="nombre">(los bordes son las iteraciones de π)</span></p><p>Los largos de todos los bordes de <span class="math">P[1..q]</span> son exactamente <span class="math">\pi(q), \pi^{(2)}(q), \pi^{(3)}(q), \dots</span> hasta llegar a 0.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-iterar">Lema 13.3</a></summary><p>Primero, cada iteración es un borde. Un borde de un borde de <span class="math">x</span> es un borde de <span class="math">x</span>: si <span class="math">u</span> es prefijo y sufijo de <span class="math">v</span>, y <span class="math">v</span> es prefijo y sufijo de <span class="math">x</span>, entonces <span class="math">u</span> es prefijo de <span class="math">x</span> (prefijo de un prefijo) y sufijo de <span class="math">x</span> (sufijo de un sufijo). Por inducción, <span class="math">\pi^{(k)}(q)</span> es el largo de un borde de <span class="math">P[1..q]</span>.</p><p>Ahora, no se salta ninguno. Supón que <span class="math">P[1..q]</span> tiene un borde de largo <span class="math">\ell</span> que no está en la lista. La lista es estrictamente decreciente y empieza en <span class="math">\pi(q)</span>, el mayor borde, así que <span class="math">\ell &lt; \pi(q)</span> y hay un <span class="math">k</span> con <span class="math">\pi^{(k+1)}(q) &lt; \ell &lt; \pi^{(k)}(q)</span>. Llama <span class="math">r = \pi^{(k)}(q)</span>. Las cadenas <span class="math">P[1..\ell]</span> y <span class="math">P[1..r]</span> son las dos sufijos de <span class="math">P[1..q]</span>, y la primera es más corta, así que <span class="math">P[1..\ell]</span> es sufijo de <span class="math">P[1..r]</span>; también es prefijo de <span class="math">P[1..r]</span>. Entonces es un borde de <span class="math">P[1..r]</span> más largo que <span class="math">\pi(r) = \pi^{(k+1)}(q)</span>, lo que contradice la definición de <span class="math">\pi(r)</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con el lema, el ciclo interno de KMP prueba, del más largo al más corto, todos los bordes de lo que coincidía, y se queda con el más largo que se puede extender con la letra nueva. Así mantiene la invariante: <b>después de leer <span class="math">T[i]</span>, <span class="math">q</span> es el largo del prefijo más largo de <span class="math">P</span> que es sufijo de <span class="math">T[1..i]</span></b>. Cuando <span class="math">q = m</span>, hay una aparición. Lo sorprendente es el tiempo.</p></div><div class="enunciado enunciado-teorema" id="c13-kmp"><p class="enunciado-t"><b>Teorema 13.4</b> <span class="nombre">(KMP es lineal)</span></p><p>La búsqueda de KMP hace a lo sumo <span class="math">2n</span> comparaciones de caracteres, y el cálculo de la función de prefijos cuesta <span class="math">O(m)</span>. El tiempo total es <span class="math">\Theta(n + m)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-kmp">Teorema 13.4</a></summary><p><b>Idea:</b> <span class="math">q</span> funciona como una alcancía. Sube a lo sumo 1 por letra del texto, y cada comparación fallida con <span class="math">q &gt; 0</span> lo baja al menos en 1; no puede bajar más de lo que subió.</p><p>Cada vuelta del ciclo interno hace una comparación, que termina de una de tres maneras. (a) Coincide: <span class="math">q</span> sube en 1 y se pasa a la letra siguiente. (b) Falla con <span class="math">q = 0</span>: se pasa a la letra siguiente. (c) Falla con <span class="math">q &gt; 0</span>: <span class="math">q</span> pasa a <span class="math">\pi(q) &lt; q</span>, así que baja al menos en 1, y se vuelve a comparar la misma letra. Las vueltas de tipo (a) y (b) terminan el trabajo con una letra, así que hay exactamente <span class="math">n</span> de ellas. Las de tipo (c) bajan <span class="math">q</span>; como <span class="math">q</span> empieza en 0, nunca es negativo y solo sube en las de tipo (a), que son a lo sumo <span class="math">n</span>, la suma de sus bajadas no supera <span class="math">n</span>, y hay a lo sumo <span class="math">n</span> vueltas de tipo (c). En total, a lo sumo <span class="math">2n</span> comparaciones. El mismo argumento, con <span class="math">k</span> en lugar de <span class="math">q</span> y las <span class="math">m - 1</span> letras del patrón, da <span class="math">O(m)</span> para la función de prefijos.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Es un <b>análisis amortizado</b> (<i>amortized analysis</i>), el mismo tipo de argumento que el del arreglo dinámico del capítulo 4: una vuelta del <code>while</code> puede ser cara, pero en total no pueden ser más que las letras leídas. El análisis amortizado a fondo está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>. En el peor caso de la fuerza bruta, el texto de mil a y el patrón <code>aaaaaaaaab</code>, KMP hace 1.991 comparaciones contra 9.910.</p><p>KMP tiene una consecuencia práctica que vale tanto como su velocidad: <b>no retrocede nunca en el texto</b>. Lee cada letra una vez, en orden, y no necesita guardar las anteriores. Por eso sirve para buscar en un flujo que llega por la red o en un archivo que no cabe en memoria. Visto desde la teoría, KMP construye un <b>autómata finito</b> (<i>finite automaton</i>), una máquina con un número fijo de estados que lee una letra a la vez y cambia de estado según la letra, que reconoce el patrón; los autómatas y las expresiones regulares están en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>.</p></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>KMP paso a paso: escribe un patrón, mira su función de prefijos y mira el texto avanzar sin retroceder</h3></div><p class="hint">Empieza con el patrón ababaca y pulsa «Un paso»: la casilla azul del texto solo se mueve a la derecha, y cuando hay una diferencia, el patrón salta usando la tabla π de arriba. Activa «Comparar con fuerza bruta» para ver las dos cuentas lado a lado. Prueba el patrón aaab con el texto «Peor caso»: ¿cuántas comparaciones hace cada uno?</p><style>
+[id="13-lab-1"] input[type=text]{font:500 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="13-lab-1"] .c13l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:2px 0 4px}
+[id="13-lab-1"] .c13l1-zona{overflow-x:auto;padding-bottom:4px}
+[id="13-lab-1"] .c13l1-fila{display:flex;gap:2px;margin:2px 0;min-height:30px}
+[id="13-lab-1"] .c13l1-c{flex:none;width:26px;height:28px;display:flex;align-items:center;justify-content:center;font:600 .95rem var(--f-mono);border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);box-sizing:border-box}
+[id="13-lab-1"] .c13l1-c.v{visibility:hidden}
+[id="13-lab-1"] .c13l1-c.leido{background:var(--paper);color:var(--muted)}
+[id="13-lab-1"] .c13l1-c.ptr{background:var(--c-red-s);border:2px solid var(--c-red);color:var(--ink)}
+[id="13-lab-1"] .c13l1-c.ok{background:var(--good-soft);border-color:var(--good)}
+[id="13-lab-1"] .c13l1-c.no{background:var(--warm-soft);border:2px solid var(--warm)}
+[id="13-lab-1"] .c13l1-c.bor{background:var(--c-tra-s);border-color:var(--c-tra)}
+[id="13-lab-1"] .c13l1-c.hit{background:var(--good-soft);border:2px solid var(--good)}
+[id="13-lab-1"] .c13l1-c.idx{border:none;background:none;font:500 .65rem var(--f-mono);color:var(--muted);height:14px}
+[id="13-lab-1"] .c13l1-pi th,[id="13-lab-1"] .c13l1-pi td{padding:3px 6px;text-align:center;font-family:var(--f-mono);font-size:.85rem;border:1px solid var(--line)}
+[id="13-lab-1"] .c13l1-pi table{width:auto;border-collapse:collapse}
+[id="13-lab-1"] .c13l1-pi td.act{background:var(--c-tra-s);font-weight:700}
+</style>
+<div class="opciones">
+  <label for="c13l1-p">Patrón<input type="text" id="c13l1-p" value="ababaca" maxlength="12" autocomplete="off" spellcheck="false"></label>
+  <label for="c13l1-t">Texto<input type="text" id="c13l1-t" value="ababababacabababaca" maxlength="40" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="btns" role="group" aria-label="Textos de ejemplo">
+  <button type="button" data-c13l1-ej="ababababacabababaca|ababaca">Ejemplo</button>
+  <button type="button" data-c13l1-ej="aaaaaaaaaaaaaaaaaaaaaaaa|aaab">Peor caso</button>
+  <button type="button" data-c13l1-ej="olla de acero con tapa de acero|acero">Catálogo</button>
+</div>
+<div class="c13l1-pi tbl"><span class="c13l1-rot">Función de prefijos del patrón</span><table id="c13l1-pi" aria-label="Tabla de la función de prefijos"></table></div>
+<div class="c13l1-zona" id="c13l1-zona" aria-hidden="true"></div>
+<div class="btns">
+  <button type="button" id="c13l1-paso">Un paso</button>
+  <button type="button" id="c13l1-play" class="primary">Reproducir</button>
+  <button type="button" id="c13l1-fin">Terminar</button>
+  <button type="button" id="c13l1-fb" aria-pressed="false">Comparar con fuerza bruta</button>
+</div>
+<div class="readout texto" id="c13l1-out" aria-live="polite"></div></div></section>
+<section><h2>Boyer-Moore: comparar de derecha a izquierda y saltar</h2><div class="prose"><p>KMP lee todas las letras del texto. Robert Boyer y J Strother Moore publicaron en 1977 un algoritmo que, en textos comunes, <b>no lee la mayoría</b>. Tiene dos ideas.</p><p>La primera es comparar el patrón contra la ventana <b>de derecha a izquierda</b>. Si buscas «acero» y la letra del texto bajo la última letra del patrón es una «z», que no aparece en «acero», ninguna alineación que ponga esa z dentro de la ventana puede funcionar: el patrón se corre entero más allá de ella, cinco lugares, después de una sola comparación.</p></div><div class="analogia"><b>Imagínalo así</b><p>Buscas en un estante de libros ordenados al azar uno cuyo título termina en «-ción» y tiene cinco letras más. Si miras el título de un libro y la última letra es una z, no hace falta leer el resto: ningún libro que empiece en las cinco posiciones anteriores puede servir en ese lugar. Mirar el final primero te deja descartar de un vistazo.</p></div><div class="prose"><p>La segunda idea son dos reglas para decidir cuánto correr el patrón cuando hay una diferencia; se aplica la que corre más.</p><ul><li>La <b>regla del mal carácter</b> (<i>bad character rule</i>): la letra del texto que no coincidió, <span class="math">c</span>, se alinea con la aparición de <span class="math">c</span> más a la derecha en el patrón (a la izquierda de la posición que falló). Si <span class="math">c</span> no está en el patrón, el patrón pasa entero por encima de ella.</li><li>La <b>regla del buen sufijo</b> (<i>good suffix rule</i>): las letras que sí coincidieron, un sufijo <span class="math">u</span> del patrón, se alinean con otra aparición de <span class="math">u</span> en el patrón, o con el prefijo más largo del patrón que sea sufijo de <span class="math">u</span>. Es una idea emparentada con los bordes de KMP, vista desde la derecha.</li></ul><p>Las dos tablas se calculan con el patrón, en tiempo <span class="math">O(m + |\Sigma|)</span>.</p></div><figure class="fig fig-esquema" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 866 356" style="min-width:700px" role="img" aria-label="Boyer-Moore en la versión de Horspool buscando acero en cafetera de acero: el patrón salta 5, 5 y 2 lugares según la letra bajo su final y encuentra la aparición con 8 comparaciones; las letras grises del texto nunca se miran">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">BOYER-MOORE (VERSIÓN DE HORSPOOL): SE MIRA PRIMERO LA LETRA BAJO EL FINAL DEL PATRÓN</text>
+<text x="80" y="68" class="t t-s t-m" text-anchor="end">texto</text>
+<rect x="90" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="104.0" y="68.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="118" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="132.0" y="68.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="146" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="160.0" y="68.0" class="t t-mono t-b" text-anchor="middle">f</text>
+<rect x="174" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="188.0" y="68.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="202" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="216.0" y="68.0" class="t t-mono t-b" text-anchor="middle">t</text>
+<rect x="230" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="244.0" y="68.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="258" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="272.0" y="68.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="286" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="300.0" y="68.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="314" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="328.0" y="68.0" class="t t-mono t-b" text-anchor="middle">·</text>
+<rect x="342" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="356.0" y="68.0" class="t t-mono t-b" text-anchor="middle">d</text>
+<rect x="370" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="384.0" y="68.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="398" y="50" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="412.0" y="68.0" class="t t-mono t-b" text-anchor="middle">·</text>
+<rect x="426" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="440.0" y="68.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="454" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="468.0" y="68.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="482" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="496.0" y="68.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="510" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="524.0" y="68.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="538" y="50" width="28" height="26" style="fill:var(--card);stroke:var(--line)"/><text x="552.0" y="68.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="80" y="112" class="t t-s t-mono" text-anchor="end">s = 0</text>
+<rect x="90" y="94" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="104.0" y="112.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="118" y="94" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="132.0" y="112.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="146" y="94" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="160.0" y="112.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="174" y="94" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="188.0" y="112.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="202" y="94" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="216.0" y="112.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="578" y="112" class="t t-s" text-anchor="start">bajo la o hay «t»: no está en acero, salta 5</text>
+<text x="80" y="152" class="t t-s t-mono" text-anchor="end">s = 5</text>
+<rect x="230" y="134" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="244.0" y="152.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="258" y="134" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="272.0" y="152.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="286" y="134" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="300.0" y="152.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="314" y="134" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="328.0" y="152.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="342" y="134" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="356.0" y="152.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="578" y="152" class="t t-s" text-anchor="start">bajo la o hay «d»: no está en acero, salta 5</text>
+<text x="80" y="192" class="t t-s t-mono" text-anchor="end">s = 10</text>
+<rect x="370" y="174" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="384.0" y="192.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="398" y="174" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="412.0" y="192.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="426" y="174" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="440.0" y="192.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="454" y="174" width="28" height="26" style="fill:var(--paper);stroke:var(--line)"/><text x="468.0" y="192.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="482" y="174" width="28" height="26" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="496.0" y="192.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="578" y="192" class="t t-s" text-anchor="start">bajo la o hay «e»: está a 2 del final, salta 2</text>
+<text x="80" y="232" class="t t-s t-mono" text-anchor="end">s = 12</text>
+<rect x="426" y="214" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="440.0" y="232.0" class="t t-mono t-b" text-anchor="middle">a</text>
+<rect x="454" y="214" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="468.0" y="232.0" class="t t-mono t-b" text-anchor="middle">c</text>
+<rect x="482" y="214" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="496.0" y="232.0" class="t t-mono t-b" text-anchor="middle">e</text>
+<rect x="510" y="214" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="524.0" y="232.0" class="t t-mono t-b" text-anchor="middle">r</text>
+<rect x="538" y="214" width="28" height="26" style="fill:var(--good-soft);stroke:var(--good)"/><text x="552.0" y="232.0" class="t t-mono t-b" text-anchor="middle">o</text>
+<text x="578" y="232" class="t t-s" text-anchor="start">¡aparición! 5 comparaciones</text>
+<text x="20" y="280" class="t t-xs t-b t-m" text-anchor="start">TABLA DEL MAL CARÁCTER DE acero (CUÁNTO SALTA SEGÚN LA LETRA BAJO EL FINAL)</text>
+<rect x="90" y="292" width="60" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="120.0" y="309.0" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<rect x="90" y="316" width="60" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="120.0" y="333.0" class="t t-s t-mono t-b" text-anchor="middle">4</text>
+<rect x="150" y="292" width="60" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="180.0" y="309.0" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<rect x="150" y="316" width="60" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="180.0" y="333.0" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<rect x="210" y="292" width="60" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="240.0" y="309.0" class="t t-s t-mono t-b" text-anchor="middle">e</text>
+<rect x="210" y="316" width="60" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="240.0" y="333.0" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<rect x="270" y="292" width="60" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="300.0" y="309.0" class="t t-s t-mono t-b" text-anchor="middle">r</text>
+<rect x="270" y="316" width="60" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="300.0" y="333.0" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<rect x="330" y="292" width="60" height="24" style="fill:var(--paper);stroke:var(--line)"/><text x="360.0" y="309.0" class="t t-s t-mono t-b" text-anchor="middle">otra</text>
+<rect x="330" y="316" width="60" height="24" style="fill:var(--card);stroke:var(--line)"/><text x="360.0" y="333.0" class="t t-s t-mono t-b" text-anchor="middle">5</text>
+<text x="410" y="310" class="t t-s t-m" text-anchor="start">Letras grises del texto: nunca se miran.</text>
+<text x="410" y="330" class="t t-s t-m" text-anchor="start">8 comparaciones para un texto de 17 letras.</text>
+</svg></div><figcaption><b>Los saltos de Boyer-Moore, en la versión de Horspool.</b> Se busca acero en «cafetera de acero». En cada fila se compara primero la letra del texto que queda bajo la o final del patrón. Con s = 0 es una t, que no está en acero: el patrón salta 5 lugares sin mirar nada más. Con s = 5 es una d: salta otros 5. Con s = 10 es una e, que en acero está a 2 lugares del final: salta 2 para alinearlas. Con s = 12 coinciden las cinco letras, comparadas de derecha a izquierda. Son 8 comparaciones en un texto de 17 letras; las letras grises nunca se miran. Abajo, la tabla del mal carácter de acero.</figcaption></figure><div class="prose"><p>El rendimiento depende del texto. En el peor caso, el Boyer-Moore original es <span class="math">O(nm)</span> cuando hay muchas apariciones; con la <b>regla de Galil</b> (1979), que recuerda qué parte ya coincidió después de una aparición completa, pasa a <span class="math">O(n + m)</span>. En textos naturales con un alfabeto grande, el caso típico es <b>sublineal</b>: cerca de <span class="math">n/m</span> comparaciones, porque casi todos los saltos son de <span class="math">m</span> lugares. Cuanto más largo el patrón, más rápido. En la descripción de 159 letras del laboratorio, buscar «cafetera» cuesta 171 comparaciones con fuerza bruta, 164 con KMP y 45 con Boyer-Moore.</p><p>Nigel Horspool propuso en 1980 una simplificación que se usa mucho: quedarse solo con la regla del mal carácter, y aplicarla siempre con la letra del texto que está bajo la <b>última</b> posición del patrón, coincida o no. Es más corta de programar y, en textos naturales, casi igual de rápida:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def horspool(T, P):</span>
+<span class="ln">    n, m = len(T), len(P)</span>
+<span class="ln">    salto = {letra: m - 1 - i for i, letra in enumerate(P[:-1])}   # tabla del mal carácter</span>
+<span class="ln">    s, posiciones = 0, []</span>
+<span class="ln">    while s &lt;= n - m:</span>
+<span class="ln">        j = m - 1</span>
+<span class="ln">        while j &gt;= 0 and T[s + j] == P[j]:</span>
+<span class="ln">            j -= 1</span>
+<span class="ln">        if j &lt; 0:</span>
+<span class="ln">            posiciones.append(s)</span>
+<span class="ln">        s += salto.get(T[s + m - 1], m)    # si la letra no está en el patrón, salta m</span>
+<span class="ln">    return posiciones</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ninguno de los cuatro algoritmos gana siempre:</p><div class="tbl"><table><thead><tr><th>Algoritmo</th><th>Preproceso</th><th>Peor caso</th><th>Caso típico</th><th>Lo que lo distingue</th></tr></thead><tbody><tr><td>Fuerza bruta</td><td>nada</td><td><span class="math">O(nm)</span></td><td>cerca de <span class="math">n</span></td><td>simple, sin memoria extra</td></tr><tr><td>Rabin-Karp</td><td><span class="math">O(m)</span></td><td><span class="math">O(nm)</span></td><td><span class="math">O(n+m)</span> esperado</td><td>muchos patrones a la vez</td></tr><tr><td>KMP</td><td><span class="math">O(m)</span></td><td><span class="math">O(n+m)</span></td><td><span class="math">O(n+m)</span></td><td>nunca retrocede en el texto</td></tr><tr><td>Boyer-Moore (con Galil)</td><td><span class="math">O(m+\lvert\Sigma\rvert)</span></td><td><span class="math">O(n+m)</span></td><td>cerca de <span class="math">n/m</span></td><td>salta letras sin leerlas</td></tr></tbody></table></div></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Carrera de buscadores: fuerza bruta, KMP y Boyer-Moore sobre el mismo texto, con el contador de comparaciones</h3></div><p class="hint">Elige un texto y escribe un patrón; pulsa «Correr» y mira las tres barras avanzar, con las letras que cada uno mira marcadas en el texto. Empieza con «Descripciones del catálogo» y el patrón acero; después prueba «Peor caso» con aaaaab, y «ADN» con un patrón de 3 y de 12 letras. ¿Cuándo gana KMP y cuándo Boyer-Moore? ¿Qué pasa con Boyer-Moore cuando el patrón se alarga?</p><style>
+[id="13-lab-2"] input[type=text]{font:500 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="13-lab-2"] .c13l2-alg{display:grid;gap:4px;margin:6px 0}
+[id="13-lab-2"] .c13l2-cab{display:flex;justify-content:space-between;gap:8px;font:600 .86rem var(--f-display)}
+[id="13-lab-2"] .c13l2-cab b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+[id="13-lab-2"] canvas{width:100%;height:26px;display:block;border-radius:4px;background:var(--paper)}
+[id="13-lab-2"] .c13l2-barra{height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+[id="13-lab-2"] .c13l2-barra i{display:block;height:100%;width:0}
+</style>
+<div class="opciones">
+  <label for="c13l2-txt">Texto<select id="c13l2-txt">
+    <option value="cat">Descripciones del catálogo (159 letras)</option>
+    <option value="peor">Peor caso: 400 letras a</option>
+    <option value="adn">ADN al azar (600 letras ACGT)</option>
+  </select></label>
+  <label for="c13l2-p">Patrón<input type="text" id="c13l2-p" value="acero" maxlength="20" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="btns">
+  <button type="button" id="c13l2-run" class="primary">Correr</button>
+  <button type="button" id="c13l2-fin">Ver el resultado</button>
+</div>
+<div id="c13l2-pistas"></div>
+<p class="hint" style="margin:0">Cada franja es el texto completo: se marca cada letra que el algoritmo compara (más oscura si la compara varias veces). Las tres avanzan una comparación por cuadro.</p>
+<div class="readout texto" id="c13l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Tres buscadores contra <code>str.find</code> en el catálogo de la tienda</h3></div><p>Vas a generar un texto de un millón de caracteres con descripciones de productos, contar las comparaciones de fuerza bruta, KMP y Horspool, y medir el tiempo contra el <code>find</code> de Python. Entra a la carpeta del curso y activa el entorno (si no la tienes, estos comandos la crean, como en el <a href="01-que-es-un-algoritmo.html">capítulo 1</a>):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>buscadores.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Fuerza bruta, KMP y Horspool con contador de comparaciones, contra str.find."""</span>
+<span class="ln">import random</span>
+<span class="ln">import time</span>
+<span class="ln"></span>
+<span class="ln">def fuerza_bruta(T, P):</span>
+<span class="ln">    comps, pos = 0, []</span>
+<span class="ln">    for s in range(len(T) - len(P) + 1):</span>
+<span class="ln">        j = 0</span>
+<span class="ln">        while j &lt; len(P):</span>
+<span class="ln">            comps += 1</span>
+<span class="ln">            if T[s + j] != P[j]:</span>
+<span class="ln">                break</span>
+<span class="ln">            j += 1</span>
+<span class="ln">        if j == len(P):</span>
+<span class="ln">            pos.append(s)</span>
+<span class="ln">    return pos, comps</span>
+<span class="ln"></span>
+<span class="ln">def kmp(T, P):</span>
+<span class="ln">    pi, k = [0] * len(P), 0</span>
+<span class="ln">    for q in range(1, len(P)):</span>
+<span class="ln">        while k &gt; 0 and P[k] != P[q]:</span>
+<span class="ln">            k = pi[k - 1]</span>
+<span class="ln">        if P[k] == P[q]:</span>
+<span class="ln">            k += 1</span>
+<span class="ln">        pi[q] = k</span>
+<span class="ln">    q, comps, pos = 0, 0, []</span>
+<span class="ln">    for i, letra in enumerate(T):</span>
+<span class="ln">        while True:</span>
+<span class="ln">            comps += 1</span>
+<span class="ln">            if P[q] == letra:</span>
+<span class="ln">                q += 1</span>
+<span class="ln">                break</span>
+<span class="ln">            if q == 0:</span>
+<span class="ln">                break</span>
+<span class="ln">            q = pi[q - 1]</span>
+<span class="ln">        if q == len(P):</span>
+<span class="ln">            pos.append(i - len(P) + 1)</span>
+<span class="ln">            q = pi[q - 1]</span>
+<span class="ln">    return pos, comps</span>
+<span class="ln"></span>
+<span class="ln">def horspool(T, P):</span>
+<span class="ln">    m = len(P)</span>
+<span class="ln">    salto = {c: m - 1 - i for i, c in enumerate(P[:-1])}</span>
+<span class="ln">    s, comps, pos = 0, 0, []</span>
+<span class="ln">    while s &lt;= len(T) - m:</span>
+<span class="ln">        j = m - 1</span>
+<span class="ln">        while j &gt;= 0:</span>
+<span class="ln">            comps += 1</span>
+<span class="ln">            if T[s + j] != P[j]:</span>
+<span class="ln">                break</span>
+<span class="ln">            j -= 1</span>
+<span class="ln">        if j &lt; 0:</span>
+<span class="ln">            pos.append(s)</span>
+<span class="ln">        s += salto.get(T[s + m - 1], m)</span>
+<span class="ln">    return pos, comps</span>
+<span class="ln"></span>
+<span class="ln">random.seed(7)</span>
+<span class="ln">productos = ["cafetera", "olla", "parlante", "reloj de pared", "bloques", "lampara", "cuaderno"]</span>
+<span class="ln">materiales = ["de acero inoxidable", "de aluminio", "de madera", "de vidrio templado", "de plastico reciclado"]</span>
+<span class="ln">lineas = [f"{random.choice(productos)} modelo {random.choice('ABCDE')} {random.choice(materiales)}; "</span>
+<span class="ln">          for _ in range(30000)]</span>
+<span class="ln">catalogo = "".join(lineas)[:1_000_000]</span>
+<span class="ln"></span>
+<span class="ln">casos = [("catalogo", catalogo, "inoxidable"), ("catalogo", catalogo, "vidrio"),</span>
+<span class="ln">         ("peor caso", "a" * 200_000, "a" * 19 + "b"),</span>
+<span class="ln">         ("peor para Horspool", "a" * 200_000, "b" + "a" * 19)]</span>
+<span class="ln">for nombre, T, P in casos:</span>
+<span class="ln">    print(f"\n{nombre}: n = {len(T):,}  patron = {P!r} (m = {len(P)})")</span>
+<span class="ln">    for f in (fuerza_bruta, kmp, horspool):</span>
+<span class="ln">        t0 = time.perf_counter()</span>
+<span class="ln">        pos, comps = f(T, P)</span>
+<span class="ln">        dt = time.perf_counter() - t0</span>
+<span class="ln">        print(f"  {f.__name__:12} {len(pos):6} apariciones  {comps:&gt;11,} comparaciones  {comps / len(T):5.2f} por letra  {dt:6.3f} s")</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    cuenta = T.count(P)</span>
+<span class="ln">    print(f"  {'str.count':12} {cuenta:6} apariciones  {'':&gt;11}                          {time.perf_counter() - t0:6.3f} s")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 76 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python buscadores.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 buscadores.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> en el catálogo, la fuerza bruta hace poco más de una comparación por letra, KMP algo parecido, y Horspool, con «inoxidable», menos de 0,2 por letra: salta casi diez letras cada vez. Con «vidrio», que es más corto, salta menos. En los peores casos todo cambia. Con <code>aaa…ab</code>, la fuerza bruta hace 20 comparaciones por letra, KMP 2 y Horspool 1. Con el patrón al revés, <code>baaa…a</code>, Horspool hace 20 por letra y los otros dos, 1: le falta la regla del buen sufijo, que es la que le da a Boyer-Moore su tiempo lineal garantizado. <code>str.count</code> es decenas o cientos de veces más rápido que los tres: está escrito en C y usa una mezcla de Boyer-Moore y Horspool (y, desde Python 3.10, el algoritmo de dos vías para patrones largos). Los tiempos dependen de tu computadora; las comparaciones, no.</p></div></section>
+<section><h2>Lo que usan <code>grep</code> y los editores</h2><div class="prose"><p>Mike Haertel, el autor original de GNU <code>grep</code> (la versión de <code>grep</code> del proyecto GNU, la que traen casi todas las distribuciones de Linux), explicó en 2010 por qué su programa era tan rápido en un mensaje que se volvió famoso: «GNU grep es rápido porque <b>evita mirar cada byte</b> de la entrada». Usa Boyer-Moore, con el ciclo interno desenrollado de modo que en promedio ejecuta menos de tres instrucciones de máquina por cada byte que sí mira. Y hace algo más: no parte el archivo en líneas antes de buscar, porque encontrar los saltos de línea obligaría a mirar cada byte. Busca en un bloque grande y, solo cuando encuentra el patrón, retrocede y avanza para encontrar la línea que lo contiene.</p><p>Otras herramientas del mercado, como ejemplos:</p><ul><li>La función <code>strstr</code> de la biblioteca de C de GNU (glibc) y, para patrones largos (desde Python 3.10), el <code>find</code> de CPython (el intérprete de referencia de Python, escrito en C) usan el <b>algoritmo de dos vías</b> (<i>Two-Way</i>) de Maxime Crochemore y Dominique Perrin (1991), que combina ideas de KMP y Boyer-Moore: tiempo lineal en el peor caso y memoria constante.</li><li>El buscador de VS Code recorre los archivos del proyecto con <code>ripgrep</code>, que busca primero el byte más raro del patrón con instrucciones vectoriales del procesador (<b>SIMD</b>, <i>single instruction, multiple data</i>: una sola instrucción que compara 16 o 32 bytes a la vez) y solo entonces verifica el resto.</li><li>Cuando se buscan <b>muchos patrones a la vez</b>, como en un antivirus o en un filtro de palabras, se usa el <b>autómata de Aho-Corasick</b> (1975), que generaliza KMP a un conjunto de patrones. Ese y los <b>arreglos de sufijos</b> (<i>suffix arrays</i>), que indexan un texto para buscar cualquier patrón en tiempo proporcional a <span class="math">m</span>, están en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</li><li>Cuando lo que se busca es una <b>expresión regular</b> (<i>regular expression</i>), un patrón con comodines y alternativas como <code>grep -E "olla|cafetera"</code> («olla» o «cafetera»), el programa la convierte en un autómata finito. Cómo y por qué funciona eso está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>.</li></ul></div><figure class="fig fig-comparacion" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 356" style="min-width:620px" role="img" aria-label="Barras de comparaciones por letra: en el peor caso de la fuerza bruta, 9,91 para la fuerza bruta, 1,99 para KMP y 0,99 para Boyer-Moore; cuando todo es aparición, 3,99, 1 y 3,99; en una descripción del catálogo, 1,08, 1,03 y 0,28">
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">COMPARACIONES POR LETRA DEL TEXTO (MENOS ES MEJOR)</text>
+<line x1="60" y1="270.0" x2="740" y2="270.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="274.0" class="t t-s t-m" text-anchor="end">0</text>
+<line x1="60" y1="226.0" x2="740" y2="226.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="230.0" class="t t-s t-m" text-anchor="end">2</text>
+<line x1="60" y1="182.0" x2="740" y2="182.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="186.0" class="t t-s t-m" text-anchor="end">4</text>
+<line x1="60" y1="138.0" x2="740" y2="138.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="142.0" class="t t-s t-m" text-anchor="end">6</text>
+<line x1="60" y1="94.0" x2="740" y2="94.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="98.0" class="t t-s t-m" text-anchor="end">8</text>
+<line x1="60" y1="50.0" x2="740" y2="50.0" style="stroke:var(--line);stroke-width:1"/><text x="52" y="54.0" class="t t-s t-m" text-anchor="end">10</text>
+<rect x="80" y="51.98000000000002" width="46" height="218.01999999999998" style="fill:var(--d-inet)"/>
+<text x="103" y="45.98000000000002" class="t t-s t-b" text-anchor="middle">9,91</text>
+<rect x="138" y="226.22" width="46" height="43.78" style="fill:var(--c-tra)"/>
+<text x="161" y="220.22" class="t t-s t-b" text-anchor="middle">1,99</text>
+<rect x="196" y="248.22" width="46" height="21.78" style="fill:var(--c-red)"/>
+<text x="219" y="242.22" class="t t-s t-b" text-anchor="middle">0,99</text>
+<text x="160" y="292" class="t t-s t-b" text-anchor="middle">Peor caso de la fuerza bruta</text>
+<text x="160" y="310" class="t t-s t-m" text-anchor="middle">1.000 a · patrón aaaaaaaaab</text>
+<rect x="306" y="182.22" width="46" height="87.78" style="fill:var(--d-inet)"/>
+<text x="329" y="176.22" class="t t-s t-b" text-anchor="middle">3,99</text>
+<rect x="364" y="248.0" width="46" height="22.0" style="fill:var(--c-tra)"/>
+<text x="387" y="242.0" class="t t-s t-b" text-anchor="middle">1,00</text>
+<rect x="422" y="182.22" width="46" height="87.78" style="fill:var(--c-red)"/>
+<text x="445" y="176.22" class="t t-s t-b" text-anchor="middle">3,99</text>
+<text x="386" y="292" class="t t-s t-b" text-anchor="middle">Todo es aparición</text>
+<text x="386" y="310" class="t t-s t-m" text-anchor="middle">1.000 a · patrón aaaa</text>
+<rect x="532" y="246.24" width="46" height="23.76" style="fill:var(--d-inet)"/>
+<text x="555" y="240.24" class="t t-s t-b" text-anchor="middle">1,08</text>
+<rect x="590" y="247.34" width="46" height="22.66" style="fill:var(--c-tra)"/>
+<text x="613" y="241.34" class="t t-s t-b" text-anchor="middle">1,03</text>
+<rect x="648" y="263.84" width="46" height="6.160000000000001" style="fill:var(--c-red)"/>
+<text x="671" y="257.84" class="t t-s t-b" text-anchor="middle">0,28</text>
+<text x="612" y="292" class="t t-s t-b" text-anchor="middle">Descripción del catálogo</text>
+<text x="612" y="310" class="t t-s t-m" text-anchor="middle">159 letras · patrón cafetera</text>
+<rect x="60" y="329" width="16" height="14" style="fill:var(--d-inet)"/><text x="84" y="340" class="t t-s" text-anchor="start">Fuerza bruta</text>
+<rect x="230" y="329" width="16" height="14" style="fill:var(--c-tra)"/><text x="254" y="340" class="t t-s" text-anchor="start">KMP</text>
+<rect x="400" y="329" width="16" height="14" style="fill:var(--c-red)"/><text x="424" y="340" class="t t-s" text-anchor="start">Boyer-Moore</text>
+</svg></div><figcaption><b>Comparaciones por letra del texto en tres situaciones.</b> Barras de las comparaciones que hace cada algoritmo, divididas por el largo del texto. A la izquierda, el peor caso de la fuerza bruta (mil letras a y el patrón aaaaaaaaab): la fuerza bruta hace casi 10 por letra, KMP 2 y Boyer-Moore menos de 1. En el centro, el texto de solo a con el patrón aaaa: todas las posiciones son apariciones y Boyer-Moore pierde su ventaja. A la derecha, una descripción del catálogo con el patrón cafetera: la fuerza bruta y KMP rondan 1 y Boyer-Moore baja a 0,3.</figcaption></figure><div class="ml"><b>En la práctica</b><p><b>El buscador de la tienda.</b> El equipo del buscador probó los tres algoritmos sobre las descripciones del catálogo antes de decidir. Para la búsqueda de todos los días se quedaron con el índice invertido, que responde sin recorrer nada. Pero les quedaron dos usos para lo de este capítulo. El primero es la búsqueda «contiene» del panel interno, donde el personal pega un trozo de código o de texto: ahí basta el <code>find</code> del lenguaje, que ya trae una versión de Boyer-Moore. El segundo es el filtro de palabras prohibidas de las reseñas, cientos de patrones contra cada reseña nueva: ahí la herramienta correcta es un autómata de Aho-Corasick o un Rabin-Karp con una tabla hash de valores, no cientos de búsquedas sueltas.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Buscar un patrón de <span class="math">m</span> letras en un texto de <span class="math">n</span> con fuerza bruta cuesta <span class="math">O(nm)</span> en el peor caso, porque cada vez que la ventana se corre olvida lo que ya comparó. Rabin-Karp compara números en lugar de letras con un hash rodante y verifica solo las coincidencias; con un primo al azar los falsos positivos son raros, y brilla buscando muchos patrones. KMP precalcula la función de prefijos, los bordes de cada prefijo del patrón, y con ella nunca retrocede en el texto: a lo sumo <span class="math">2n</span> comparaciones, demostrado con un argumento amortizado. Boyer-Moore compara de derecha a izquierda y salta con las reglas del mal carácter y del buen sufijo; en texto natural lee una fracción de las letras, y por eso lo usa <code>grep</code>. Lo que ya se comparó dice dónde no puede estar el patrón: aprovecharlo es la diferencia entre O(nm) y O(n + m).</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuántas comparaciones hace la fuerza bruta con el texto de 20 letras a y el patrón aab?</summary><p>18 desplazamientos, y en cada uno compara a, a y falla en la b: 54 comparaciones, sin ninguna aparición.</p></details><details><summary>Calcula la función de prefijos de «abcabd».</summary><p>0, 0, 0, 1, 2, 0. El prefijo abcab tiene el borde ab; abcabd no tiene ningún borde, porque ningún prefijo termina en d.</p></details><details><summary>¿Por qué Rabin-Karp necesita comparar letra por letra cuando los valores coinciden?</summary><p>Porque dos ventanas distintas pueden tener el mismo valor módulo q (un falso positivo), como 17000 y 00061 módulo 13.</p></details><details><summary>¿Por qué KMP sirve para buscar en un flujo de datos que llega por la red y Boyer-Moore no tanto?</summary><p>Porque KMP lee el texto una sola vez, de izquierda a derecha, sin volver atrás, y no necesita guardar letras pasadas. Boyer-Moore compara cada ventana de derecha a izquierda, así que necesita tener a mano las m letras de la ventana y saltar hacia adelante.</p></details><details><summary>Con Horspool y el patrón «acero», ¿cuánto salta el patrón si bajo su última letra queda una c? ¿Y una x?</summary><p>La c está en la posición 2 de acero, a 3 lugares del final: salta 3. La x no está en el patrón: salta 5, el largo completo.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la función Z de una cadena y cómo resuelve la búsqueda de patrones con la misma idea de los bordes?<small>Pista: busca «Z-algorithm string matching Gusfield».</small></li><li>¿Qué es el algoritmo de Sunday (<i>Quick Search</i>) y en qué se diferencia de Horspool al elegir la letra que decide el salto?<small>Pista: busca «Sunday 1990 quick search algorithm».</small></li><li>¿Cómo funciona el algoritmo de dos vías de Crochemore y Perrin, y qué es la «factorización crítica» del patrón?<small>Pista: busca «two-way string matching critical factorization».</small></li><li>¿Qué es el <i>content-defined chunking</i> y cómo usa rsync una huella rodante para decidir dónde cortar un archivo en bloques?<small>Pista: busca «Rabin fingerprint content-defined chunking rsync».</small></li><li>¿Cómo busca BLAST secuencias parecidas de ADN en bases de datos enormes, si no puede usar la distancia de edición contra cada secuencia?<small>Pista: busca «BLAST seed and extend heuristic».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://lists.freebsd.org/pipermail/freebsd-current/2010-August/019310.html" target="_blank" rel="noopener">why GNU grep is fast <small>el mensaje de Mike Haertel (2010) sobre Boyer-Moore en grep, en inglés</small></a><a class="vid" href="https://www.cs.utexas.edu/~moore/best-ideas/string-searching/" target="_blank" rel="noopener">String searching (Boyer y Moore) <small>J Strother Moore explica su algoritmo con un ejemplo animado, en inglés</small></a><a class="vid" href="https://github.com/python/cpython/blob/main/Objects/stringlib/stringlib_find_two_way_notes.txt" target="_blank" rel="noopener">Notas del algoritmo de dos vías en CPython <small>cómo busca subcadenas el <code>find</code> de Python, en inglés</small></a><a class="vid" href="https://blog.burntsushi.net/ripgrep/" target="_blank" rel="noopener">ripgrep is faster than {grep, ag, git grep, ucg, pt, sift} <small>el autor de ripgrep explica sus trucos de búsqueda literal, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  let T,P,PI,i,q,comps,hits,leidos,fin,ultimo,timer=null,verFB=false;
+  function prefijos(p){const r=new Array(p.length).fill(0);let k=0;for(let a=1;a<p.length;a++){while(k>0&&p[k]!==p[a])k=r[k-1];if(p[k]===p[a])k++;r[a]=k;}return r;}
+  function fuerzaBruta(t,p){let c=0,h=0;for(let s=0;s+p.length<=t.length;s++){let j=0;while(j<p.length){c++;if(t[s+j]!==p[j])break;j++;}if(j===p.length)h++;}return {c,h};}
+  function reiniciar(){
+    parar();
+    P=$('#c13l1-p').value.slice(0,12)||'a';T=$('#c13l1-t').value.slice(0,40);
+    PI=prefijos(P);i=0;q=0;comps=0;hits=[];leidos=0;fin=T.length===0||P.length>T.length;ultimo=null;
+    let h='<tr><th scope="row">q</th>'+[...P].map((c,k)=>'<td>'+(k+1)+'</td>').join('')+'</tr>';
+    h+='<tr><th scope="row">P[q]</th>'+[...P].map(c=>'<td><b>'+esc(c)+'</b></td>').join('')+'</tr>';
+    h+='<tr><th scope="row">π(q)</th>'+PI.map((v,k)=>'<td data-k="'+k+'">'+v+'</td>').join('')+'</tr>';
+    $('#c13l1-pi').innerHTML=h;
+    pintar();
+  }
+  const esc=c=>c===' '?'·':c.replace(/[<>&]/g,'');
+  function paso(){
+    if(fin)return;
+    const letra=T[i];comps++;
+    const ev={i,q,letra,p:P[q]};
+    if(P[q]===letra){q++;ev.tipo='ok';avanza();}
+    else if(q===0){ev.tipo='cero';avanza();}
+    else{ev.tipo='salto';ev.nq=PI[q-1];q=PI[q-1];}
+    ultimo=ev;
+    function avanza(){
+      if(q===P.length){hits.push(i-P.length+1);ev.hit=i-P.length+1;q=PI[q-1];ev.trasHit=q;}
+      i++;leidos=i;if(i>=T.length)fin=true;
+    }
+  }
+  function pintar(){
+    const zona=$('#c13l1-zona');
+    const s=Math.max(0,(ultimo&&!fin?i:i)-q);
+    let fIdx='<div class="c13l1-fila">',fT='<div class="c13l1-fila">',fP='<div class="c13l1-fila">';
+    const enHit=new Set();hits.forEach(h=>{for(let k=0;k<P.length;k++)enHit.add(h+k);});
+    for(let k=0;k<T.length;k++){
+      fIdx+='<span class="c13l1-c idx">'+(k+1)+'</span>';
+      let cl='c13l1-c';
+      if(!fin&&k===i)cl+=' ptr';else if(enHit.has(k))cl+=' hit';else if(k<i)cl+=' leido';
+      fT+='<span class="'+cl+'">'+esc(T[k])+'</span>';
+    }
+    const off=fin?0:i-q;
+    for(let k=0;k<off;k++)fP+='<span class="c13l1-c v">.</span>';
+    if(!fin){
+      for(let k=0;k<P.length;k++){
+        let cl='c13l1-c';
+        if(k<q)cl+=' ok';
+        if(ultimo&&ultimo.tipo==='salto'&&k<q)cl=cl.replace(' ok','')+' bor';
+        if(k===q)cl+=' ptr';
+        fP+='<span class="'+cl+'">'+esc(P[k])+'</span>';
+      }
+    }
+    zona.innerHTML='<span class="c13l1-rot">Texto (la casilla azul es la próxima letra que se lee)</span>'+fIdx+'</div>'+fT+'</div>'+(fin?'':'<span class="c13l1-rot">Patrón alineado en s = '+off+' (verde: ya coincide; azul: lo que se compara ahora)</span>'+fP+'</div>');
+    raiz.querySelectorAll('#c13l1-pi td[data-k]').forEach(td=>td.classList.toggle('act',!!(ultimo&&ultimo.tipo==='salto'&&+td.dataset.k===ultimo.q-1)));
+    let t='';
+    if(ultimo){
+      const u=ultimo;
+      if(u.tipo==='ok')t+='<span class="big">T['+(u.i+1)+'] = «'+esc(u.letra)+'» = P['+(u.q+1)+']: coincide, q sube a '+(u.q+1)+' y se lee la letra siguiente.</span>';
+      else if(u.tipo==='cero')t+='<span class="big">T['+(u.i+1)+'] = «'+esc(u.letra)+'» ≠ P[1] = «'+esc(u.p)+'» con q = 0: se pasa a la letra siguiente.</span>';
+      else t+='<span class="big">T['+(u.i+1)+'] = «'+esc(u.letra)+'» ≠ P['+(u.q+1)+'] = «'+esc(u.p)+'»: q pasa de '+u.q+' a π('+u.q+') = '+u.nq+'. El patrón se corre '+(u.q-u.nq)+' y la misma letra del texto se compara otra vez.</span>';
+      if(u.hit!==undefined)t+='<span class="ok">¡Aparición en la posición '+(u.hit+1)+'! q sigue en π('+P.length+') = '+u.trasHit+' para encontrar apariciones que se solapan.</span>';
+    }else t+='<span class="big">Pulsa «Un paso»: cada paso es una comparación de caracteres.</span>';
+    t+='<span>KMP: '+comps+' comparaciones · letras leídas: '+leidos+' de '+T.length+' · cota: 2n = '+(2*T.length)+'</span>';
+    if(verFB){const f=fuerzaBruta(T,P);t+='<span>Fuerza bruta con el mismo texto y patrón: '+f.c+' comparaciones (peor caso (n − m + 1)·m = '+Math.max(0,(T.length-P.length+1)*P.length)+').</span>';}
+    if(fin)t+='<span class="ok">Terminado: '+(hits.length?hits.length+' aparición'+(hits.length>1?'es':'')+' (posiciones '+hits.map(h=>h+1).join(', ')+')':'ninguna aparición')+' con '+comps+' comparaciones. El puntero del texto nunca retrocedió.</span>';
+    $('#c13l1-out').innerHTML=t;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;}$('#c13l1-play').textContent='Reproducir';}
+  $('#c13l1-paso').addEventListener('click',()=>{parar();paso();pintar();});
+  $('#c13l1-fin').addEventListener('click',()=>{parar();while(!fin)paso();pintar();});
+  $('#c13l1-play').addEventListener('click',()=>{if(timer){parar();return;}if(fin)reiniciar();$('#c13l1-play').textContent='Pausa';
+    timer=setInterval(()=>{paso();pintar();if(fin)parar();},matchMedia('(prefers-reduced-motion: reduce)').matches?80:450);});
+  $('#c13l1-fb').addEventListener('click',()=>{verFB=!verFB;$('#c13l1-fb').setAttribute('aria-pressed',String(verFB));pintar();});
+  raiz.querySelectorAll('[data-c13l1-ej]').forEach(b=>b.addEventListener('click',()=>{const [t,p]=b.dataset.c13l1Ej.split('|');$('#c13l1-t').value=t;$('#c13l1-p').value=p;reiniciar();}));
+  $('#c13l1-p').addEventListener('input',reiniciar);
+  $('#c13l1-t').addEventListener('input',reiniciar);
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const CAT='cafetera de acero inoxidable para doce tazas; olla de acero con tapa de vidrio; parlante con bluetooth; reloj de pared de madera; cafetera italiana de aluminio';
+  let s=7;const r=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
+  let ADN='';for(let k=0;k<600;k++)ADN+='ACGT'[Math.floor(r()*4)];
+  const TEXTOS={cat:CAT,peor:'a'.repeat(400),adn:ADN};
+  const ALG=[{n:'Fuerza bruta',c:'--d-inet'},{n:'KMP',c:'--c-tra'},{n:'Boyer-Moore',c:'--c-red'}];
+  /* Cada algoritmo devuelve la lista de posiciones del texto que compara, en orden, y las apariciones. */
+  function fb(T,P){const ev=[],h=[];for(let s=0;s+P.length<=T.length;s++){let j=0;while(j<P.length){ev.push(s+j);if(T[s+j]!==P[j])break;j++;}if(j===P.length)h.push(s);}return {ev,h};}
+  function kmp(T,P){const pi=new Array(P.length).fill(0);let k=0;for(let a=1;a<P.length;a++){while(k>0&&P[k]!==P[a])k=pi[k-1];if(P[k]===P[a])k++;pi[a]=k;}
+    const ev=[],h=[];let q=0;for(let i=0;i<T.length;i++){for(;;){ev.push(i);if(P[q]===T[i]){q++;break;}if(q===0)break;q=pi[q-1];}if(q===P.length){h.push(i-P.length+1);q=pi[q-1];}}return {ev,h};}
+  function bm(T,P){const m=P.length,n=T.length,last={};for(let k=0;k<m;k++)last[P[k]]=k;
+    const shift=new Array(m+1).fill(0),bpos=new Array(m+1).fill(0);let i=m,j=m+1;bpos[i]=j;
+    while(i>0){while(j<=m&&P[i-1]!==P[j-1]){if(shift[j]===0)shift[j]=j-i;j=bpos[j];}i--;j--;bpos[i]=j;}
+    j=bpos[0];for(i=0;i<=m;i++){if(shift[i]===0)shift[i]=j;if(i===j)j=bpos[j];}
+    const ev=[],h=[];let s=0;while(s<=n-m){let k=m-1;while(k>=0){ev.push(s+k);if(P[k]!==T[s+k])break;k--;}
+      if(k<0){h.push(s);s+=shift[0];}else s+=Math.max(shift[k+1],k-(T[s+k] in last?last[T[s+k]]:-1));}
+    return {ev,h};}
+  let T,P,res,paso=0,timer=null,max=1;
+  function armar(){
+    let h='';ALG.forEach((a,k)=>{h+='<div class="c13l2-alg"><div class="c13l2-cab"><span style="color:var('+a.c+')">'+a.n+'</span><b id="c13l2-n'+k+'">0</b></div><canvas id="c13l2-c'+k+'" aria-hidden="true"></canvas><div class="c13l2-barra"><i id="c13l2-b'+k+'" style="background:var('+a.c+')"></i></div></div>';});
+    $('#c13l2-pistas').innerHTML=h;
+  }
+  function preparar(){
+    parar();T=TEXTOS[$('#c13l2-txt').value];P=$('#c13l2-p').value.slice(0,20);
+    if(!P){res=null;$('#c13l2-out').innerHTML='<span>Escribe un patrón.</span>';return;}
+    res=[fb(T,P),kmp(T,P),bm(T,P)];max=Math.max(...res.map(x=>x.ev.length),1);paso=0;dibujar();
+  }
+  function dibujar(){
+    if(!res)return;
+    res.forEach((x,k)=>{
+      const cv=$('#c13l2-c'+k),d=window.devicePixelRatio||1,w=cv.clientWidth||300,h=26;
+      cv.width=Math.round(w*d);cv.height=Math.round(h*d);const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+      const cuenta=new Array(T.length).fill(0),hasta=Math.min(paso,x.ev.length);for(let e=0;e<hasta;e++)cuenta[x.ev[e]]++;
+      const cw=w/T.length;g.fillStyle=tok(ALG[k].c);
+      for(let a=0;a<T.length;a++)if(cuenta[a]){g.globalAlpha=Math.min(1,.3+.25*cuenta[a]);g.fillRect(a*cw,3,Math.max(cw,1),h-6);}
+      g.globalAlpha=1;
+      if(hasta>0&&hasta<x.ev.length){g.fillStyle=tok('--ink');g.fillRect(x.ev[hasta-1]*cw-1,0,Math.max(cw,2)+1,h);}
+      $('#c13l2-n'+k).textContent=nf(hasta)+(hasta>=x.ev.length?' ✓':'');
+      $('#c13l2-b'+k).style.width=(100*hasta/max)+'%';
+    });
+    let t='';
+    if(paso>=max){
+      const pl=x=>(x.ev.length/T.length).toFixed(2).replace('.',',');
+      const orden=res.map((x,k)=>[x.ev.length,k]).sort((a,b)=>a[0]-b[0]);
+      t+='<span class="big">Gana '+ALG[orden[0][1]].n+' con '+nf(orden[0][0])+' comparaciones. Apariciones: '+res[0].h.length+'.</span>';
+      t+='<span>Por letra del texto (n = '+T.length+', m = '+P.length+'): fuerza bruta '+pl(res[0])+', KMP '+pl(res[1])+', Boyer-Moore '+pl(res[2])+'.</span>';
+      if(res[2].ev.length<T.length)t+='<span class="ok">Boyer-Moore compara menos letras de las que tiene el texto: salta sin mirarlas.</span>';
+      if(res[0].ev.length>2*T.length)t+='<span class="warn">La fuerza bruta pasa de 2n: está volviendo a comparar letras que ya vio. KMP nunca pasa de 2n = '+2*T.length+'.</span>';
+    }else t+='<span>Comparaciones hechas: '+nf(paso)+'. Pulsa «Correr» para ver la carrera o «Ver el resultado» para saltar al final.</span>';
+    $('#c13l2-out').innerHTML=t;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;}}
+  $('#c13l2-run').addEventListener('click',()=>{preparar();if(!res)return;const k=Math.max(1,Math.ceil(max/150));
+    timer=setInterval(()=>{paso=Math.min(max,paso+k);dibujar();if(paso>=max)parar();},matchMedia('(prefers-reduced-motion: reduce)').matches?10:40);});
+  $('#c13l2-fin').addEventListener('click',()=>{preparar();if(!res)return;paso=max;dibujar();});
+  $('#c13l2-txt').addEventListener('change',()=>{const v=$('#c13l2-txt').value;$('#c13l2-p').value=v==='peor'?'aaaaab':v==='adn'?'GATTACA':'acero';preparar();});
+  $('#c13l2-p').addEventListener('input',preparar);
+  window.addEventListener('resize',dibujar);
+  armar();preparar();
+})();
+</script>
+</body>
+</html>

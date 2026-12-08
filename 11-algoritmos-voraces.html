@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algoritmos voraces · Algoritmos y estructuras de datos · Algoritmos y estructuras de datos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="algoritmos-voraces">
+<header class="topbar"><a class="brand" href="index.html"><b>Algoritmos</b> y estructuras de datos</a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 14</span><h1>Algoritmos voraces</h1><p class="lede">Dar el vuelto con la moneda más grande, preparar primero el lote que vence antes, unir los dos símbolos más raros: un algoritmo voraz elige lo mejor del momento y no se arrepiente nunca. A veces eso basta para llegar al óptimo y a veces es un desastre. Este capítulo enseña a distinguir los dos casos con los turnos del andén de la tienda, los códigos de Huffman y dos maneras de demostrar que la elección local no pierde nada.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>La idea voraz y cuándo falla: el cambio de monedas con monedas raras</h2><div class="prose"><p>Tienda Ejemplo cobra en dólares, y la caja de retiro de su depósito en Puerto tiene monedas de 25, 10, 5 y 1 centavo. Para dar 67 centavos de vuelto, quien atiende toma la moneda más grande que no se pasa del monto, la entrega y repite con lo que falta. 25, otra de 25, 10, 5, 1 y 1: seis monedas, y no hay forma de hacerlo con menos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en alguien que sube una montaña con niebla y solo ve un metro a su alrededor. Su regla: dar siempre el paso que más sube. Si la montaña tiene una sola cima, llega a ella sin mapa. Si tiene varias, puede quedarse en una loma baja, convencido de que está arriba, porque desde ahí todos los pasos bajan. Un algoritmo voraz camina así: cada decisión es la mejor que se ve en ese momento, y nunca se deshace.</p></div><div class="prose"><p>Un <b>algoritmo voraz</b> (<i>greedy algorithm</i>), también llamado goloso, construye la solución por pasos: en cada uno toma la opción que parece mejor según una regla local, sin mirar las consecuencias y sin volver atrás. La <b>programación dinámica</b> (<i>dynamic programming</i>) del <a href="12-programacion-dinamica.html">capítulo 12</a>, que guarda la respuesta de cada subproblema para no calcularla dos veces, resuelve todos los subproblemas antes de decidir; el voraz decide primero y resuelve después el único subproblema que queda.</p><p>Eso lo hace rápido, pero no siempre acierta. Si se acaban las monedas de 5 y la caja queda con 25, 10 y 1, la regla da 30 centavos con 25 y cinco de 1: seis monedas, cuando tres de 10 bastaban. Con monedas de 1, 3 y 4, da 6 como 4 + 1 + 1 en lugar de 3 + 3. Y con las fichas de recarga del metro de Ciudad Ejemplo, de 3 y 5 créditos, ni siquiera puede pagar 9: toma una de 5 y quedan 4, imposibles de formar, cuando tres fichas de 3 lo pagan.</p></div><figure class="fig fig-esquema" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 400" style="min-width:640px" role="img" aria-label="Cambio de monedas: con monedas de 25, 10, 5 y 1 el voraz da 67 centavos con 6 monedas, que es lo óptimo; sin la moneda de 5, para 30 centavos el voraz usa 6 monedas (25 y cinco de 1) y lo óptimo son 3 de 10; con fichas de 3 y 5, para pagar 9 el voraz toma 5 y se queda sin salida, y 3 más 3 más 3 sí lo paga">
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">TRES SISTEMAS DE MONEDAS Y LA MISMA REGLA: LA MONEDA MÁS GRANDE QUE QUEPA</text>
+<rect x="16.0" y="52.0" width="728.0" height="74.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="74.0" class="t t-b" text-anchor="start">Monedas 25, 10, 5 y 1</text>
+<text x="730.0" y="74.0" class="t t-s t-m" text-anchor="end">pagar 67</text>
+<text x="30.0" y="104.0" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">voraz</text>
+<circle cx="117.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="117.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<circle cx="157.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="157.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<circle cx="197.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="197.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<circle cx="237.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="237.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">5</text>
+<circle cx="277.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="277.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<circle cx="317.0" cy="99.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="317.0" y="103.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="346.0" y="104.0" class="t t-s t-mono t-b" text-anchor="start">6 monedas</text>
+<text x="730.0" y="104.0" class="t t-s t-m" text-anchor="end">el voraz acierta: es el óptimo</text>
+<rect x="16.0" y="138.0" width="728.0" height="104.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="160.0" class="t t-b" text-anchor="start">Sin la moneda de 5: 25, 10 y 1</text>
+<text x="730.0" y="160.0" class="t t-s t-m" text-anchor="end">pagar 30</text>
+<text x="30.0" y="190.0" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">voraz</text>
+<circle cx="117.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="117.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<circle cx="157.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="157.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<circle cx="197.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="197.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<circle cx="237.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="237.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<circle cx="277.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="277.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<circle cx="317.0" cy="185.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="317.0" y="189.5" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="346.0" y="190.0" class="t t-s t-mono t-b" text-anchor="start">6 monedas</text>
+<text x="30.0" y="226.0" class="t t-s t-b k-enl" text-anchor="start">óptimo</text>
+<circle cx="117.0" cy="221.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="117.0" y="225.5" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<circle cx="157.0" cy="221.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="157.0" y="225.5" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<circle cx="197.0" cy="221.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="197.0" y="225.5" class="t t-s t-mono t-b" text-anchor="middle">10</text>
+<text x="226.0" y="226.0" class="t t-s t-mono t-b" text-anchor="start">3 monedas</text>
+<text x="730.0" y="190.0" class="t t-s t-m" text-anchor="end">el voraz gasta el doble</text>
+<rect x="16.0" y="254.0" width="728.0" height="104.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="276.0" class="t t-b" text-anchor="start">Fichas de recarga de 3 y 5</text>
+<text x="730.0" y="276.0" class="t t-s t-m" text-anchor="end">pagar 9</text>
+<text x="30.0" y="306.0" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">voraz</text>
+<circle cx="117.0" cy="301.0" r="17" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="117.0" y="305.5" class="t t-s t-mono t-b" text-anchor="middle">5</text>
+<text x="146.0" y="306.0" class="t t-s t-mono t-b" text-anchor="start">quedan 4: sin salida</text>
+<text x="30.0" y="342.0" class="t t-s t-b k-enl" text-anchor="start">óptimo</text>
+<circle cx="117.0" cy="337.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="117.0" y="341.5" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<circle cx="157.0" cy="337.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="157.0" y="341.5" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<circle cx="197.0" cy="337.0" r="17" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="197.0" y="341.5" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<text x="226.0" y="342.0" class="t t-s t-mono t-b" text-anchor="start">3 fichas</text>
+<text x="730.0" y="306.0" class="t t-s t-m" text-anchor="end">el voraz ni siquiera encuentra una solución</text>
+</svg></div><figcaption><b>La misma regla con tres juegos de monedas.</b> Cada recuadro aplica «la moneda más grande que quepa». Arriba, con 25, 10, 5 y 1, da 67 centavos en 6 monedas, lo mejor posible (verde). En el medio, sin la de 5, da 30 con 25 y cinco de 1 (rojo), cuando tres de 10 bastaban. Abajo, con fichas de 3 y 5, toma 5 para pagar 9 y se queda con 4 sin salida.</figcaption></figure><div class="prose"><p>Un sistema de monedas en el que el voraz siempre usa el menor número de monedas se llama <b>canónico</b> (<i>canonical coin system</i>). El de 25, 10, 5 y 1 lo es. Con monedas cualesquiera, el cambio se resuelve con programación dinámica en tiempo <span class="math">O(nk)</span> para un monto <span class="math">n</span> y <span class="math">k</span> tipos de moneda, y la práctica la usa para cazar los montos donde el voraz falla.</p><p>Un voraz es correcto cuando se cumplen dos cosas:</p><ul><li><b>la propiedad de la elección voraz</b> (<i>greedy-choice property</i>): existe una solución óptima que empieza con la elección de la regla;</li><li><b>la subestructura óptima</b> (<i>optimal substructure</i>), la del capítulo 12: lo que queda es un subproblema del mismo tipo, y su solución óptima, junto con la elección, es óptima para el problema completo.</li></ul><p>La segunda suele ser fácil; demostrar la primera es el trabajo de las secciones siguientes.</p></div></section>
+<section><h2>Selección de actividades: los turnos del almacén</h2><div class="prose"><p>El depósito de la tienda en Puerto tiene un solo andén de carga. Los camiones de reparto y los proveedores piden turnos para usarlo, cada uno con hora de inicio y de fin, y dos turnos que se superponen no caben. El área de reparto quiere aceptar <b>la mayor cantidad posible</b>. Un día cualquiera llegan 14 solicitudes, entre las 8:00 y las 20:00.</p><p>Es el problema de <b>selección de actividades</b> (<i>activity selection</i>), o planificación de intervalos (<i>interval scheduling</i>). Cada actividad <span class="math">i</span> es un intervalo semiabierto <span class="math">[s_i, f_i)</span>, y dos actividades son <b>compatibles</b> si sus intervalos no se cortan. Se busca un conjunto de actividades compatibles de tamaño máximo. Probar los <span class="math">2^{14} = 16.384</span> subconjuntos es exponencial: hace falta una regla.</p><p>Una regla voraz elige una actividad, descarta las que chocan con ella y repite. Cuatro criterios razonables:</p><ol class="steps"><li><span><b>Empieza antes</b>, para no dejar el andén vacío.</span></li><li><span><b>Dura menos</b>, para ocuparlo lo menos posible.</span></li><li><span><b>Menos choques</b> con las que quedan, para descartar poco.</span></li><li><span><b>Termina antes</b>, para liberarlo cuanto antes.</span></li></ol><p>Con las 14 solicitudes, «empieza antes» acepta 4 turnos, «dura menos» 6, y «menos choques» y «termina antes» 7, el máximo. Pero acertar un día no prueba nada: las tres primeras tienen contraejemplos pequeños.</p></div><figure class="fig fig-comparacion" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 514" style="min-width:640px" role="img" aria-label="Tres reglas voraces que fallan en la selección de actividades: «empieza antes» elige un turno largo y logra 1 contra 3; «dura menos» elige uno corto que choca con dos y logra 1 contra 2; «menos choques» logra 3 contra 4. En los tres casos la regla «termina antes» alcanza el óptimo">
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">TRES REGLAS VORACES Y SU CONTRAEJEMPLO</text>
+<rect x="16.0" y="44.0" width="728.0" height="104.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="66.0" class="t t-b" text-anchor="start">«Empieza antes»</text>
+<text x="30.0" y="86.0" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">elige 1</text>
+<text x="100.0" y="86.0" class="t t-s t-b k-enl" text-anchor="start">· «termina antes» elige 3</text>
+<line x1="250.0" y1="56.0" x2="250.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="346.0" y1="56.0" x2="346.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="442.0" y1="56.0" x2="442.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="538.0" y1="56.0" x2="538.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="634.0" y1="56.0" x2="634.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="730.0" y1="56.0" x2="730.0" y2="142.0" class="ln" style="stroke-dasharray:2 3"/>
+<rect x="251.0" y="78.0" width="478.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<rect x="275.0" y="93.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="371.0" y="108.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="467.0" y="123.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="16.0" y="164.0" width="728.0" height="89.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="186.0" class="t t-b" text-anchor="start">«Dura menos»</text>
+<text x="30.0" y="206.0" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">elige 1</text>
+<text x="100.0" y="206.0" class="t t-s t-b k-enl" text-anchor="start">· «termina antes» elige 2</text>
+<line x1="250.0" y1="176.0" x2="250.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="346.0" y1="176.0" x2="346.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="442.0" y1="176.0" x2="442.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="538.0" y1="176.0" x2="538.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="634.0" y1="176.0" x2="634.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="730.0" y1="176.0" x2="730.0" y2="247.0" class="ln" style="stroke-dasharray:2 3"/>
+<rect x="251.0" y="198.0" width="142.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="395.0" y="213.0" width="142.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="371.0" y="228.0" width="46.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<rect x="16.0" y="269.0" width="728.0" height="209.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="291.0" class="t t-b" text-anchor="start">«Menos choques»</text>
+<text x="30.0" y="311.0" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">elige 3</text>
+<text x="100.0" y="311.0" class="t t-s t-b k-enl" text-anchor="start">· «termina antes» elige 4</text>
+<line x1="250.0" y1="281.0" x2="250.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="346.0" y1="281.0" x2="346.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="442.0" y1="281.0" x2="442.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="538.0" y1="281.0" x2="538.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="634.0" y1="281.0" x2="634.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="730.0" y1="281.0" x2="730.0" y2="472.0" class="ln" style="stroke-dasharray:2 3"/>
+<rect x="251.0" y="303.0" width="94.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<rect x="251.0" y="303.0" width="94.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--good);stroke-width:2.4"/>
+<rect x="347.0" y="318.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="443.0" y="333.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="539.0" y="348.0" width="94.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<rect x="419.0" y="363.0" width="46.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<rect x="323.0" y="378.0" width="46.0" height="11.0" rx="3" style="fill:var(--card);stroke:var(--line)"/>
+<rect x="323.0" y="393.0" width="46.0" height="11.0" rx="3" style="fill:var(--card);stroke:var(--line)"/>
+<rect x="323.0" y="408.0" width="46.0" height="11.0" rx="3" style="fill:var(--card);stroke:var(--line)"/>
+<rect x="515.0" y="423.0" width="46.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<rect x="515.0" y="438.0" width="46.0" height="11.0" rx="3" style="fill:var(--card);stroke:var(--line)"/>
+<rect x="515.0" y="453.0" width="46.0" height="11.0" rx="3" style="fill:var(--card);stroke:var(--line)"/>
+<rect x="30.0" y="486.0" width="22.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="58.0" y="496.0" class="t t-s" text-anchor="start">elegido por la regla del recuadro</text>
+<rect x="300.0" y="486.0" width="22.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="328.0" y="496.0" class="t t-s" text-anchor="start">elegido solo por «termina antes»</text>
+<rect x="560.0" y="486.0" width="22.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--good);stroke-width:2.4"/>
+<text x="588.0" y="496.0" class="t t-s" text-anchor="start">elegido por las dos</text>
+</svg></div><figcaption><b>Tres reglas voraces y su contraejemplo.</b> Cada recuadro es un juego de turnos sobre una línea de tiempo. Las barras rojas son las que elige la regla del recuadro; las verdes, las que elige «termina antes»; las de fondo rojo y borde verde, las que eligen las dos. «Empieza antes» toma el turno largo y logra 1 cuando caben 3. «Dura menos» toma el turno corto del medio, que choca con los otros dos, y logra 1 cuando caben 2. «Menos choques» empieza por un turno que no está en ninguna solución óptima y logra 3 cuando caben 4.</figcaption></figure><div class="prose"><p>La cuarta regla no tiene contraejemplo, y la sección siguiente lo demuestra. El algoritmo ordena por hora de fin y recorre la lista una vez, aceptando cada actividad que empieza después de que terminó la última aceptada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def seleccionar(actividades):</span>
+<span class="ln">    """actividades: lista de (inicio, fin). Devuelve un subconjunto compatible de tamaño máximo."""</span>
+<span class="ln">    elegidas, libre_desde = [], float("-inf")</span>
+<span class="ln">    for s, f in sorted(actividades, key=lambda a: a[1]):    # por hora de fin</span>
+<span class="ln">        if s &gt;= libre_desde:</span>
+<span class="ln">            elegidas.append((s, f))</span>
+<span class="ln">            libre_desde = f</span>
+<span class="ln">    return elegidas</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ordenar cuesta <span class="math">O(n \log n)</span> y el recorrido, <span class="math">O(n)</span>: basta comparar con la última aceptada. Con las 14 solicitudes, el andén queda con los turnos de 8:30 a 10:00, 10:00 a 11:30, 12:00 a 13:00, 13:30 a 14:30, 14:30 a 15:30, 15:30 a 17:30 y 18:00 a 19:30.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Selección de actividades: arrastra intervalos y compara cuatro reglas voraces; solo una siempre gana</h3></div><p class="hint">Elige una regla y pulsa «Un paso» para verla aceptar un turno (verde) y descartar los que chocan con él (gris); la tabla dice cuántos turnos logra cada regla y cuál es el óptimo. Carga los tres contraejemplos del selector. Después arrastra las barras para armar tu propio día: ¿puedes hacer perder a «termina antes»?</p><style>
+[id="11-lab-1"] canvas{touch-action:none;cursor:grab;border:1px solid var(--line)}
+[id="11-lab-1"] table{border-collapse:collapse;font:500 .84rem var(--f-mono);width:100%}
+[id="11-lab-1"] td,[id="11-lab-1"] th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="11-lab-1"] td.n,[id="11-lab-1"] th.n{text-align:right}
+[id="11-lab-1"] tr.sel td{background:var(--accent-soft)}
+[id="11-lab-1"] td.mal{color:var(--warm);font-weight:700}
+[id="11-lab-1"] td.bien{color:var(--good);font-weight:700}
+</style>
+<div class="btns" role="group" aria-label="Regla voraz">
+  <button type="button" data-r="ini" aria-pressed="false">Empieza antes</button>
+  <button type="button" data-r="dur" aria-pressed="false">Dura menos</button>
+  <button type="button" data-r="cho" aria-pressed="false">Menos choques</button>
+  <button type="button" data-r="fin" aria-pressed="true">Termina antes</button>
+</div>
+<div class="btns">
+  <button type="button" id="c11l1-paso" class="primary">Un paso</button>
+  <button type="button" id="c11l1-fin">Hasta el final</button>
+  <button type="button" id="c11l1-cero">Reiniciar</button>
+</div>
+<div class="opciones"><label>Solicitudes de turno<select id="c11l1-set">
+  <option value="base">Un día del andén (14)</option>
+  <option value="ini">Contraejemplo de «empieza antes»</option>
+  <option value="dur">Contraejemplo de «dura menos»</option>
+  <option value="cho">Contraejemplo de «menos choques»</option>
+  <option value="azar">Al azar</option>
+</select></label></div>
+<p class="hint" style="margin:0">Arrastra una barra para moverla; arrastra su borde derecho para alargarla o acortarla. Cada cuadro es media hora.</p>
+<canvas id="c11l1-c" role="img" aria-label="Las solicitudes de turno del andén de carga como barras en una línea de tiempo; las elegidas por la regla voraz van en verde"></canvas>
+<div class="readout texto" id="c11l1-out" aria-live="polite"></div></div></section>
+<section><h2>Demostrar un algoritmo voraz: el argumento de intercambio y el de mantenerse adelante</h2><div class="prose"><p>Hay dos maneras clásicas de demostrar que un voraz es óptimo, comparándolo con una solución óptima cualquiera:</p><ul><li><b>Mantenerse adelante</b> (<i>greedy stays ahead</i>): paso a paso, el voraz va al menos tan bien como la óptima según alguna medida, así que al final no puede quedar atrás.</li><li><b>El argumento de intercambio</b> (<i>exchange argument</i>): se cambia una pieza de la óptima por la elección voraz sin empeorarla, y repitiendo, la óptima se transforma en la voraz.</li></ul><p>Ordena las actividades por fin, de modo que <span class="math">f_1 \le f_2 \le \dots \le f_n</span>, y sea <span class="math">G = \{g_1, \dots, g_k\}</span> lo que elige el voraz, en el orden en que lo elige.</p></div><div class="enunciado enunciado-lema" id="c11-adelante"><p class="enunciado-t"><b>Lema 11.1</b> <span class="nombre">(el voraz se mantiene adelante)</span></p><p>Sea <span class="math">O = \{o_1, \dots, o_m\}</span> cualquier conjunto de actividades compatibles, ordenado por fin. Para todo <span class="math">r \le \min(k, m)</span>, la <span class="math">r</span>-ésima actividad voraz termina antes o a la vez que la <span class="math">r</span>-ésima de <span class="math">O</span>: <span class="math">f(g_r) \le f(o_r)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-adelante">Lema 11.1</a></summary><p>Por inducción en <span class="math">r</span>. Para <span class="math">r = 1</span>, el voraz elige la actividad que termina antes de todas, así que <span class="math">f(g_1) \le f(o_1)</span>.</p><p>Sea <span class="math">r &gt; 1</span> y supón que <span class="math">f(g_{r-1}) \le f(o_{r-1})</span>. Como las actividades de <span class="math">O</span> son compatibles, <span class="math">o_r</span> empieza después de que termina <span class="math">o_{r-1}</span>: <span class="math">s(o_r) \ge f(o_{r-1}) \ge f(g_{r-1})</span>. Entonces <span class="math">o_r</span> es compatible con todo lo que el voraz eligió hasta <span class="math">g_{r-1}</span>, y estaba disponible cuando el voraz eligió su <span class="math">r</span>-ésima actividad. El voraz tomó la disponible que termina antes, así que <span class="math">f(g_r) \le f(o_r)</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c11-actividades"><p class="enunciado-t"><b>Teorema 11.2</b> <span class="nombre">(«termina antes» es óptima)</span></p><p>El conjunto que elige la regla «termina antes» tiene el mayor tamaño posible entre todos los conjuntos de actividades compatibles.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-actividades">Teorema 11.2</a></summary><p><b>Mantenerse adelante.</b> Sea <span class="math">O</span> un conjunto óptimo, de tamaño <span class="math">m</span>, y supón que el voraz eligió menos: <span class="math">k &lt; m</span>. Por el lema, <span class="math">f(g_k) \le f(o_k)</span>, y como <span class="math">o_{k+1}</span> empieza después de que termina <span class="math">o_k</span>, también empieza después de que termina <span class="math">g_k</span>. Entonces, cuando el voraz eligió <span class="math">g_k</span>, la actividad <span class="math">o_{k+1}</span> seguía disponible, y el voraz no se habría detenido ahí. Contradicción: <span class="math">k = m</span>.</p><p><b>Intercambio.</b> Sea <span class="math">a_1</span> la actividad que termina antes de todas. Hay una solución óptima que la contiene: si <span class="math">O</span> es óptima y no contiene a <span class="math">a_1</span>, sea <span class="math">o_1</span> su primera actividad. Como <span class="math">f(a_1) \le f(o_1) \le s(o_2)</span>, el conjunto <span class="math">O' = (O \setminus \{o_1\}) \cup \{a_1\}</span> sigue siendo compatible y tiene el mismo tamaño: también es óptimo. Esa es la propiedad de la elección voraz. Las actividades de <span class="math">O'</span> distintas de <span class="math">a_1</span> son una solución del subproblema que queda, el de las actividades que empiezan después de <span class="math">f(a_1)</span>, y tienen que ser óptimas allí: si hubiera una solución mejor del subproblema, junto con <span class="math">a_1</span> mejoraría a <span class="math">O'</span>. Es la subestructura óptima. El voraz hace exactamente eso: toma <span class="math">a_1</span> y resuelve el subproblema con la misma regla. Por inducción en el número de actividades, su resultado es óptimo.</p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 392" style="min-width:640px" role="img" aria-label="Las dos demostraciones de la selección de actividades. Arriba, mantenerse adelante: la r-ésima actividad voraz termina antes o a la vez que la r-ésima de cualquier solución óptima, así que la voraz nunca se queda sin lugar. Abajo, el argumento de intercambio: en una solución óptima se cambia su primera actividad por la que termina antes de todas, sin chocar con las demás, y se obtiene otra solución óptima que empieza con la elección voraz">
+<defs><marker id="c11d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">MANTENERSE ADELANTE: f(gᵣ) ≤ f(oᵣ) PARA CADA r</text>
+<text x="108.0" y="76.0" class="t t-s t-b k-enl" text-anchor="end">voraz G</text>
+<text x="108.0" y="136.0" class="t t-s t-b" text-anchor="end">óptima O</text>
+<rect x="149.0" y="60.0" width="82.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="190.0" y="76.0" class="t t-s t-b" text-anchor="middle">g1</text>
+<rect x="205.0" y="120.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="246.0" y="136.0" class="t t-s t-b" text-anchor="middle">o1</text>
+<line x1="232.0" y1="86.0" x2="232.0" y2="112.0" class="ln" style="stroke:var(--good);stroke-dasharray:3 3"/>
+<line x1="288.0" y1="112.0" x2="288.0" y2="150.0" class="ln" style="stroke-dasharray:3 3"/>
+<rect x="233.0" y="60.0" width="82.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="274.0" y="76.0" class="t t-s t-b" text-anchor="middle">g2</text>
+<rect x="289.0" y="120.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="330.0" y="136.0" class="t t-s t-b" text-anchor="middle">o2</text>
+<line x1="316.0" y1="86.0" x2="316.0" y2="112.0" class="ln" style="stroke:var(--good);stroke-dasharray:3 3"/>
+<line x1="372.0" y1="112.0" x2="372.0" y2="150.0" class="ln" style="stroke-dasharray:3 3"/>
+<rect x="345.0" y="60.0" width="54.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="372.0" y="76.0" class="t t-s t-b" text-anchor="middle">g3</text>
+<rect x="373.0" y="120.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="414.0" y="136.0" class="t t-s t-b" text-anchor="middle">o3</text>
+<line x1="400.0" y1="86.0" x2="400.0" y2="112.0" class="ln" style="stroke:var(--good);stroke-dasharray:3 3"/>
+<line x1="456.0" y1="112.0" x2="456.0" y2="150.0" class="ln" style="stroke-dasharray:3 3"/>
+<rect x="429.0" y="60.0" width="54.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="456.0" y="76.0" class="t t-s t-b" text-anchor="middle">g4</text>
+<rect x="485.0" y="120.0" width="54.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="512.0" y="136.0" class="t t-s t-b" text-anchor="middle">o4</text>
+<rect x="485.0" y="60.0" width="54.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="512.0" y="76.0" class="t t-s t-b" text-anchor="middle">g5</text>
+<rect x="541.0" y="120.0" width="110.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="596.0" y="136.0" class="t t-s t-b" text-anchor="middle">o5</text>
+<text x="236.0" y="104.0" class="t t-xs k-enl" text-anchor="start">f(g₁) ≤ f(o₁)</text>
+<text x="120.0" y="184.0" class="t t-s t-m" text-anchor="start">Si gᵣ termina antes que oᵣ, la actividad oᵣ₊₁ también está libre para el voraz: nunca se queda atrás.</text>
+<text x="20.0" y="214.0" class="t t-xs t-b t-m" text-anchor="start">INTERCAMBIO: CAMBIAR o₁ POR a₁, LA QUE TERMINA ANTES DE TODAS</text>
+<text x="108.0" y="262.0" class="t t-s t-b" text-anchor="end">O</text>
+<text x="108.0" y="332.0" class="t t-s t-b" text-anchor="end">O′</text>
+<rect x="205.0" y="246.0" width="82.0" height="24.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="246.0" y="262.0" class="t t-s t-b" text-anchor="middle">o1</text>
+<rect x="289.0" y="246.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="330.0" y="262.0" class="t t-s t-b" text-anchor="middle">o2</text>
+<rect x="373.0" y="246.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="414.0" y="262.0" class="t t-s t-b" text-anchor="middle">o3</text>
+<rect x="485.0" y="246.0" width="54.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="512.0" y="262.0" class="t t-s t-b" text-anchor="middle">o4</text>
+<rect x="541.0" y="246.0" width="110.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="596.0" y="262.0" class="t t-s t-b" text-anchor="middle">o5</text>
+<rect x="149.0" y="316.0" width="82.0" height="24.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="190.0" y="332.0" class="t t-s t-b" text-anchor="middle">a₁</text>
+<rect x="289.0" y="316.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="330.0" y="332.0" class="t t-s t-b" text-anchor="middle">o2</text>
+<rect x="373.0" y="316.0" width="82.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="414.0" y="332.0" class="t t-s t-b" text-anchor="middle">o3</text>
+<rect x="485.0" y="316.0" width="54.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="512.0" y="332.0" class="t t-s t-b" text-anchor="middle">o4</text>
+<rect x="541.0" y="316.0" width="110.0" height="24.0" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+<text x="596.0" y="332.0" class="t t-s t-b" text-anchor="middle">o5</text>
+<path d="M246.0 272 C 246.0 294, 190.0 290, 190.0 312" class="ln" style="fill:none" marker-end="url(#c11d3-m)"/>
+<text x="257.2" y="298.0" class="t t-s k-enl" text-anchor="start">f(a₁) ≤ f(o₁) ≤ s(o₂): no choca</text>
+<text x="120.0" y="360.0" class="t t-s t-m" text-anchor="start">O′ tiene tantas actividades como O, así que también es óptima, y empieza con la elección voraz.</text>
+</svg></div><figcaption><b>Las dos demostraciones, en una línea de tiempo.</b> Arriba, mantenerse adelante: la fila verde es la solución voraz G y la gris, una óptima O. Las líneas punteadas comparan los finales: g₁ termina antes que o₁, g₂ antes que o₂, y así, de modo que la siguiente actividad de O siempre le queda libre al voraz. Abajo, el intercambio: en O se cambia o₁ (rojo) por a₁, la que termina antes de todas (verde), que no choca con o₂; la solución nueva O′ tiene el mismo tamaño.</figcaption></figure><div class="prose"><p>La receta sirve para cualquier voraz: tomar una óptima, encontrar su primera diferencia con la voraz, mostrar que esa pieza se cambia sin empeorar y concluir por inducción. Las reglas que fallan fallan en el cambio: con «dura menos», la actividad más corta puede romper dos de la óptima a la vez. Si la demostración no sale, el contraejemplo suele estar ahí.</p></div></section>
+<section><h2>Planificar tareas con plazos y minimizar el retraso</h2><div class="prose"><p>El depósito tiene un solo equipo que arma los pedidos de cada ruta, un lote a la vez. Hoy hay cinco lotes, cada uno con su duración y su <b>plazo</b> (<i>deadline</i>), la hora en que sale el camión de esa ruta:</p><div class="tbl"><table><thead><tr><th>Lote</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>Duración</td><td>4 h</td><td>1 h</td><td>2 h</td><td>1 h</td><td>2 h</td></tr><tr><td>Plazo</td><td>12:00</td><td>10:00</td><td>16:00</td><td>13:00</td><td>18:00</td></tr></tbody></table></div><p>El trabajo suma 10 horas, de 8:00 a 18:00; solo se decide el orden. Si el lote <span class="math">j</span> termina a la hora <span class="math">f_j</span> y su plazo es <span class="math">d_j</span>, su <b>retraso</b> (<i>lateness</i>) es <span class="math">\max(0, f_j - d_j)</span>, y el área de reparto quiere <b>minimizar el mayor retraso</b> (<i>maximum lateness</i>). Tres reglas voraces razonables:</p><ul><li><b>Más corto primero</b> (<i>shortest processing time</i>): B, D, C, E, A. El lote A, con plazo a las 12:00, termina a las 18:00: <b>6 horas</b> de retraso.</li><li><b>Menos holgura</b>, el menor margen entre duración y plazo: A tiene holgura 0 y va primero, y B termina a las 13:00 con plazo a las 10:00: <b>3 horas</b>.</li><li><b>Plazo más cercano primero</b> (<i>earliest deadline first</i>, EDF), sin mirar las duraciones: B, A, D, C, E, con un peor retraso de <b>1 hora</b>. Ningún orden de los 120 posibles lo mejora.</li></ul></div><figure class="fig fig-esquema" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 404" style="min-width:640px" role="img" aria-label="Cinco lotes de pedidos con su duración y su plazo, preparados en tres órdenes. Con el plazo más cercano primero (B, A, D, C, E) el mayor retraso es de 1 hora; con el más corto primero, de 6 horas, porque el lote A termina a las 18:00 con plazo a las 12:00; con la menor holgura, de 3 horas">
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">LOS LOTES DEL DÍA: DURACIÓN Y PLAZO</text>
+<rect x="20.0" y="38.0" width="134.0" height="40.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="32.0" y="63.0" class="t t-b" text-anchor="start">A</text>
+<text x="52.0" y="56.0" class="t t-s t-mono" text-anchor="start">4 h</text>
+<text x="52.0" y="71.0" class="t t-s t-mono t-m" text-anchor="start">plazo 12:00</text>
+<rect x="166.0" y="38.0" width="134.0" height="40.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="178.0" y="63.0" class="t t-b" text-anchor="start">B</text>
+<text x="198.0" y="56.0" class="t t-s t-mono" text-anchor="start">1 h</text>
+<text x="198.0" y="71.0" class="t t-s t-mono t-m" text-anchor="start">plazo 10:00</text>
+<rect x="312.0" y="38.0" width="134.0" height="40.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="324.0" y="63.0" class="t t-b" text-anchor="start">C</text>
+<text x="344.0" y="56.0" class="t t-s t-mono" text-anchor="start">2 h</text>
+<text x="344.0" y="71.0" class="t t-s t-mono t-m" text-anchor="start">plazo 16:00</text>
+<rect x="458.0" y="38.0" width="134.0" height="40.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="470.0" y="63.0" class="t t-b" text-anchor="start">D</text>
+<text x="490.0" y="56.0" class="t t-s t-mono" text-anchor="start">1 h</text>
+<text x="490.0" y="71.0" class="t t-s t-mono t-m" text-anchor="start">plazo 13:00</text>
+<rect x="604.0" y="38.0" width="134.0" height="40.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="616.0" y="63.0" class="t t-b" text-anchor="start">E</text>
+<text x="636.0" y="56.0" class="t t-s t-mono" text-anchor="start">2 h</text>
+<text x="636.0" y="71.0" class="t t-s t-mono t-m" text-anchor="start">plazo 18:00</text>
+<text x="20.0" y="106.0" class="t t-xs t-b t-m" text-anchor="start">TRES ÓRDENES DE PREPARACIÓN (8:00 A 18:00)</text>
+<line x1="150.0" y1="120.0" x2="150.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="150.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">8:00</text>
+<line x1="206.0" y1="120.0" x2="206.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="262.0" y1="120.0" x2="262.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="262.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">10:00</text>
+<line x1="318.0" y1="120.0" x2="318.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="374.0" y1="120.0" x2="374.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="374.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">12:00</text>
+<line x1="430.0" y1="120.0" x2="430.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="486.0" y1="120.0" x2="486.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="486.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">14:00</text>
+<line x1="542.0" y1="120.0" x2="542.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="598.0" y1="120.0" x2="598.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="598.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">16:00</text>
+<line x1="654.0" y1="120.0" x2="654.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<line x1="710.0" y1="120.0" x2="710.0" y2="366.0" class="ln" style="stroke-dasharray:2 3"/>
+<text x="710.0" y="382.0" class="t t-xs t-m t-mono" text-anchor="middle">18:00</text>
+<text x="138.0" y="148.0" class="t t-s t-b" text-anchor="end">Plazo más cercano</text>
+<rect x="151.0" y="132.0" width="54.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="178.0" y="150.0" class="t t-s t-b" text-anchor="middle">B</text>
+<line x1="262.0" y1="159.0" x2="262.0" y2="168.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="264.0" y="176.0" class="t t-xs t-m" text-anchor="start">▲B</text>
+<rect x="207.0" y="132.0" width="222.0" height="26.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="318.0" y="150.0" class="t t-s t-b" text-anchor="middle">A</text>
+<line x1="374.0" y1="159.0" x2="374.0" y2="168.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="376.0" y="176.0" class="t t-xs t-m" text-anchor="start">▲A</text>
+<rect x="431.0" y="132.0" width="54.0" height="26.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="458.0" y="150.0" class="t t-s t-b" text-anchor="middle">D</text>
+<line x1="430.0" y1="159.0" x2="430.0" y2="168.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="432.0" y="176.0" class="t t-xs t-m" text-anchor="start">▲D</text>
+<rect x="487.0" y="132.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="542.0" y="150.0" class="t t-s t-b" text-anchor="middle">C</text>
+<line x1="598.0" y1="159.0" x2="598.0" y2="168.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="600.0" y="176.0" class="t t-xs t-m" text-anchor="start">▲C</text>
+<rect x="599.0" y="132.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="654.0" y="150.0" class="t t-s t-b" text-anchor="middle">E</text>
+<line x1="710.0" y1="159.0" x2="710.0" y2="168.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="712.0" y="176.0" class="t t-xs t-m" text-anchor="start">▲E</text>
+<text x="138.0" y="164.0" class="t t-xs t-b" text-anchor="end" style="fill:var(--good)">mayor retraso: 1 h</text>
+<text x="138.0" y="236.0" class="t t-s t-b" text-anchor="end">Más corto primero</text>
+<rect x="151.0" y="220.0" width="54.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="178.0" y="238.0" class="t t-s t-b" text-anchor="middle">B</text>
+<line x1="262.0" y1="247.0" x2="262.0" y2="256.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="264.0" y="264.0" class="t t-xs t-m" text-anchor="start">▲B</text>
+<rect x="207.0" y="220.0" width="54.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="234.0" y="238.0" class="t t-s t-b" text-anchor="middle">D</text>
+<line x1="430.0" y1="247.0" x2="430.0" y2="256.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="432.0" y="264.0" class="t t-xs t-m" text-anchor="start">▲D</text>
+<rect x="263.0" y="220.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="318.0" y="238.0" class="t t-s t-b" text-anchor="middle">C</text>
+<line x1="598.0" y1="247.0" x2="598.0" y2="256.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="600.0" y="264.0" class="t t-xs t-m" text-anchor="start">▲C</text>
+<rect x="375.0" y="220.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="430.0" y="238.0" class="t t-s t-b" text-anchor="middle">E</text>
+<line x1="710.0" y1="247.0" x2="710.0" y2="256.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="712.0" y="264.0" class="t t-xs t-m" text-anchor="start">▲E</text>
+<rect x="487.0" y="220.0" width="222.0" height="26.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="598.0" y="238.0" class="t t-s t-b" text-anchor="middle">A</text>
+<line x1="374.0" y1="247.0" x2="374.0" y2="256.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="376.0" y="264.0" class="t t-xs t-m" text-anchor="start">▲A</text>
+<text x="138.0" y="252.0" class="t t-xs t-b" text-anchor="end" style="fill:var(--warm)">mayor retraso: 6 h</text>
+<text x="138.0" y="324.0" class="t t-s t-b" text-anchor="end">Menos holgura</text>
+<rect x="151.0" y="308.0" width="222.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="262.0" y="326.0" class="t t-s t-b" text-anchor="middle">A</text>
+<line x1="374.0" y1="335.0" x2="374.0" y2="344.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="376.0" y="352.0" class="t t-xs t-m" text-anchor="start">▲A</text>
+<rect x="375.0" y="308.0" width="54.0" height="26.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="402.0" y="326.0" class="t t-s t-b" text-anchor="middle">B</text>
+<line x1="262.0" y1="335.0" x2="262.0" y2="344.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="264.0" y="352.0" class="t t-xs t-m" text-anchor="start">▲B</text>
+<rect x="431.0" y="308.0" width="54.0" height="26.0" rx="4" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="458.0" y="326.0" class="t t-s t-b" text-anchor="middle">D</text>
+<line x1="430.0" y1="335.0" x2="430.0" y2="344.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="432.0" y="352.0" class="t t-xs t-m" text-anchor="start">▲D</text>
+<rect x="487.0" y="308.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="542.0" y="326.0" class="t t-s t-b" text-anchor="middle">C</text>
+<line x1="598.0" y1="335.0" x2="598.0" y2="344.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="600.0" y="352.0" class="t t-xs t-m" text-anchor="start">▲C</text>
+<rect x="599.0" y="308.0" width="110.0" height="26.0" rx="4" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="654.0" y="326.0" class="t t-s t-b" text-anchor="middle">E</text>
+<line x1="710.0" y1="335.0" x2="710.0" y2="344.0" class="ln" style="stroke:var(--ink);stroke-width:1.6"/>
+<text x="712.0" y="352.0" class="t t-xs t-m" text-anchor="start">▲E</text>
+<text x="138.0" y="340.0" class="t t-xs t-b" text-anchor="end" style="fill:var(--warm)">mayor retraso: 3 h</text>
+<rect x="150.0" y="386.0" width="22.0" height="11.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="178.0" y="396.0" class="t t-s" text-anchor="start">a tiempo</text>
+<rect x="260.0" y="386.0" width="22.0" height="11.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="288.0" y="396.0" class="t t-s" text-anchor="start">con retraso</text>
+<line x1="390.0" y1="385.0" x2="390.0" y2="398.0" class="ln" style="stroke:var(--ink);stroke-width:1.4"/>
+<text x="396.0" y="396.0" class="t t-s" text-anchor="start">▲ plazo del lote</text>
+</svg></div><figcaption><b>Cinco lotes en tres órdenes.</b> Arriba, los lotes con su duración y su plazo. Abajo, tres diagramas de Gantt de 8:00 a 18:00, uno por regla: cada bloque es un lote, verde si termina a tiempo y rojo si termina tarde, y la línea con ▲ marca su plazo. Plazo más cercano: peor retraso de 1 hora. Más corto primero: A queda al final, 6 horas tarde. Menor holgura: A va primero y empuja a B 3 horas más allá de su plazo.</figcaption></figure><div class="prose"><p>Sorprende que la regla correcta ignore las duraciones. La propuso James R. Jackson en 1955 para las líneas de producción, y se la conoce como <b>regla de Jackson</b> o EDD (<i>earliest due date</i>). Su demostración es un intercambio con una pieza nueva: dos lotes <span class="math">i</span> y <span class="math">j</span> están <b>invertidos</b> si <span class="math">d_i &lt; d_j</span> y aun así <span class="math">j</span> va antes que <span class="math">i</span> en el orden.</p></div><div class="enunciado enunciado-teorema" id="c11-edf"><p class="enunciado-t"><b>Teorema 11.3</b> <span class="nombre">(el plazo más cercano primero minimiza el mayor retraso)</span></p><p>Ordenar las tareas por plazo, sin tiempos muertos entre ellas, da el menor retraso máximo posible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-edf">Teorema 11.3</a></summary><p><b>Idea:</b> se arreglan las inversiones de una solución óptima de a una, sin empeorarla, hasta llegar a la del voraz.</p><p>Hay una solución óptima sin tiempos muertos: correr las tareas hacia la izquierda no retrasa ninguna. Y todos los órdenes sin tiempos muertos ni inversiones tienen el mismo retraso máximo: solo difieren en el orden de tareas con el mismo plazo, que van seguidas, y la última de ellas termina a la misma hora.</p><p>Sea <span class="math">O</span> una solución óptima sin tiempos muertos. Si tiene alguna inversión, tiene una entre dos tareas <b>seguidas</b>: recorriendo <span class="math">O</span> de izquierda a derecha, en algún punto el plazo tiene que bajar. Sean <span class="math">j</span> e <span class="math">i</span> esas dos tareas, con <span class="math">j</span> justo antes de <span class="math">i</span> y <span class="math">d_i &lt; d_j</span>, e intercámbialas. Las demás tareas no se mueven. La tarea <span class="math">i</span> termina más temprano que antes, así que su retraso no sube. La tarea <span class="math">j</span> termina ahora a la hora <span class="math">f</span> en que antes terminaba <span class="math">i</span>, y su retraso nuevo es <span class="math">\max(0, f - d_j) \le \max(0, f - d_i)</span>, que era el retraso de <span class="math">i</span> en <span class="math">O</span>. Ninguna tarea quedó con un retraso mayor que el máximo de <span class="math">O</span>, así que el orden nuevo también es óptimo, y tiene una inversión menos. Repitiendo, se llega a un orden óptimo sin inversiones, cuyo retraso máximo es el del voraz.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El costo es el de ordenar: <span class="math">\Theta(n \log n)</span>. Las reglas que fallaron optimizan otra cosa: «más corto primero» minimiza la <b>suma</b> de las horas de término (la regla de Wayne Smith, 1956): 23 horas con los cinco lotes, contra 30 del orden por plazo. Si cambia el objetivo, cambia la regla correcta.</p><p>C. L. Liu y James Layland demostraron en 1973 que, con tareas periódicas interrumpibles, EDF cumple todos los plazos mientras la carga del procesador no pase del 100 %, y Linux usa EDF en su política <code>SCHED_DEADLINE</code> desde 2014. Los planificadores por dentro están en <a href="https://aaramirez.github.io/sistemas-operativos/temario.html" target="_blank" rel="noopener">Sistemas operativos</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El vuelto, los turnos del andén y los lotes con plazo, en Python</h3></div><p>Vas a comparar cada regla voraz con la respuesta exacta: programación dinámica para el vuelto, fuerza bruta para los turnos y las 120 permutaciones para los lotes. Solo usa la biblioteca estándar. Entra a la carpeta del curso y activa el entorno (si no la tienes, estos comandos la crean, como en el <a href="01-que-es-un-algoritmo.html">capítulo 1</a>):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory -Force $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/algoritmos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>voraces.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Algoritmos voraces: el vuelto, los turnos del andén y los lotes con plazo.</span>
+<span class="ln"></span>
+<span class="ln">Compara cada regla voraz con la respuesta exacta, calculada a la fuerza o con programación dinámica.</span>
+<span class="ln">Uso: python voraces.py</span>
+<span class="ln">"""</span>
+<span class="ln">from itertools import combinations, permutations</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def vuelto_voraz(monedas, x):</span>
+<span class="ln">    """Siempre la moneda más grande que cabe. Devuelve la lista de monedas, o None si se atasca."""</span>
+<span class="ln">    usadas = []</span>
+<span class="ln">    for m in sorted(monedas, reverse=True):</span>
+<span class="ln">        while x &gt;= m:</span>
+<span class="ln">            usadas.append(m)</span>
+<span class="ln">            x -= m</span>
+<span class="ln">    return usadas if x == 0 else None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def vuelto_optimo(monedas, x):</span>
+<span class="ln">    """El menor número de monedas, con programación dinámica (capítulo 12)."""</span>
+<span class="ln">    mejor = [[]] + [None] * x</span>
+<span class="ln">    for v in range(1, x + 1):</span>
+<span class="ln">        for m in monedas:</span>
+<span class="ln">            r = mejor[v - m] if m &lt;= v else None</span>
+<span class="ln">            if r is not None and (mejor[v] is None or len(r) + 1 &lt; len(mejor[v])):</span>
+<span class="ln">                mejor[v] = r + [m]</span>
+<span class="ln">    return mejor[x]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("EL VUELTO")</span>
+<span class="ln">for monedas in [(1, 5, 10, 25), (1, 10, 25), (1, 3, 4), (3, 5)]:</span>
+<span class="ln">    fallas = []</span>
+<span class="ln">    for x in range(1, 100):</span>
+<span class="ln">        v, o = vuelto_voraz(monedas, x), vuelto_optimo(monedas, x)</span>
+<span class="ln">        if o is not None and (v is None or len(v) &gt; len(o)):</span>
+<span class="ln">            fallas.append(x)</span>
+<span class="ln">    primero = fallas[0] if fallas else "-"</span>
+<span class="ln">    print(f"  monedas {monedas}: el voraz falla en {len(fallas)} montos de 1 a 99; el primero es {primero}")</span>
+<span class="ln">print("  30 sin la moneda de 5:", vuelto_voraz((1, 10, 25), 30), "contra", vuelto_optimo((1, 10, 25), 30))</span>
+<span class="ln"></span>
+<span class="ln"># Las 14 solicitudes de turno del andén de carga: (inicio, fin) en medias horas desde las 8:00.</span>
+<span class="ln">TURNOS = [(0, 9), (1, 4), (3, 6), (4, 7), (6, 9), (8, 10), (9, 14), (11, 13),</span>
+<span class="ln">          (12, 17), (13, 15), (15, 19), (18, 21), (16, 24), (20, 23)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def hora(u):</span>
+<span class="ln">    return f"{8 + u // 2}:{30 * (u % 2):02d}"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def choca(a, b):</span>
+<span class="ln">    return a[0] &lt; b[1] and b[0] &lt; a[1]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">REGLAS = {</span>
+<span class="ln">    "empieza antes": lambda t, quedan: t[0],</span>
+<span class="ln">    "dura menos": lambda t, quedan: t[1] - t[0],</span>
+<span class="ln">    "menos choques": lambda t, quedan: sum(choca(t, o) for o in quedan if o != t),</span>
+<span class="ln">    "termina antes": lambda t, quedan: t[1],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def seleccionar(turnos, regla):</span>
+<span class="ln">    quedan, elegidos = list(turnos), []</span>
+<span class="ln">    while quedan:</span>
+<span class="ln">        mejor = min(quedan, key=lambda t: (regla(t, quedan), t[0]))</span>
+<span class="ln">        elegidos.append(mejor)</span>
+<span class="ln">        quedan = [t for t in quedan if t != mejor and not choca(t, mejor)]</span>
+<span class="ln">    return elegidos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def optimo_a_la_fuerza(turnos):</span>
+<span class="ln">    for k in range(len(turnos), 0, -1):</span>
+<span class="ln">        for grupo in combinations(turnos, k):</span>
+<span class="ln">            if all(not choca(a, b) for a, b in combinations(grupo, 2)):</span>
+<span class="ln">                return list(grupo)</span>
+<span class="ln">    return []</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("\nLOS TURNOS DEL ANDÉN")</span>
+<span class="ln">print("  óptimo a la fuerza:", len(optimo_a_la_fuerza(TURNOS)), "turnos")</span>
+<span class="ln">for nombre, regla in REGLAS.items():</span>
+<span class="ln">    elegidos = seleccionar(TURNOS, regla)</span>
+<span class="ln">    print(f"  {nombre:14} {len(elegidos)} turnos:", ", ".join(hora(a) + "-" + hora(b) for a, b in sorted(elegidos)))</span>
+<span class="ln"></span>
+<span class="ln"># Los cinco lotes del día: duración y plazo, en horas desde las 8:00.</span>
+<span class="ln">LOTES = {"A": (4, 4), "B": (1, 2), "C": (2, 8), "D": (1, 5), "E": (2, 10)}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mayor_retraso(orden):</span>
+<span class="ln">    t, peor = 0, 0</span>
+<span class="ln">    for lote in orden:</span>
+<span class="ln">        duracion, plazo = LOTES[lote]</span>
+<span class="ln">        t += duracion</span>
+<span class="ln">        peor = max(peor, t - plazo)</span>
+<span class="ln">    return peor</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("\nLOS LOTES CON PLAZO")</span>
+<span class="ln">ordenes = {</span>
+<span class="ln">    "plazo más cercano": sorted(LOTES, key=lambda k: LOTES[k][1]),</span>
+<span class="ln">    "más corto primero": sorted(LOTES, key=lambda k: LOTES[k]),</span>
+<span class="ln">    "menos holgura": sorted(LOTES, key=lambda k: LOTES[k][1] - LOTES[k][0]),</span>
+<span class="ln">}</span>
+<span class="ln">for nombre, orden in ordenes.items():</span>
+<span class="ln">    print(f"  {nombre:18} {''.join(orden)}: mayor retraso {mayor_retraso(orden)} h")</span>
+<span class="ln">mejor = min(permutations(LOTES), key=mayor_retraso)</span>
+<span class="ln">print(f"  óptimo entre las 120 permutaciones: {mayor_retraso(mejor)} h")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 107 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python voraces.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 voraces.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Agrega a la lista del primer ciclo el sistema <code>(1, 7, 10)</code>, vuelve a correrlo y busca su primer contraejemplo.</span></li></ol><p><b>Qué observar:</b> con 25, 10, 5 y 1 el voraz no falla en ningún monto de 1 a 99; sin la moneda de 5 falla en 30 montos, desde el 30, y con fichas de 3 y 5 en 56, casi siempre porque se atasca. En el andén, la fuerza bruta confirma los 7 turnos que «termina antes» encuentra en una pasada. En los lotes, el plazo más cercano empata con lo mejor de las 120 permutaciones: 1 hora. Con <code>(1, 7, 10)</code> el voraz falla por primera vez en 14: 10 + 1 + 1 + 1 + 1 contra 7 + 7.</p></div></section>
+<section><h2>Códigos de Huffman como algoritmo voraz</h2><div class="prose"><p>La tienda registra cada visita a su web en un archivo de eventos, con la categoría visitada. Con seis categorías, un <b>código de largo fijo</b> (<i>fixed-length code</i>) necesita 3 bits por evento. Pero por cada 100 eventos, 45 son de Electrónica, 16 de Juguetes, 13 de Hogar, 12 de Cocina, 9 de Deportes y 5 de Papelería. ¿No convendría darle a Electrónica un código más corto, aunque Papelería reciba uno más largo?</p></div><div class="analogia"><b>Imagínalo así</b><p>El código Morse ya lo hace: la E, la letra más frecuente del inglés, es un solo punto, y la Q, que es rara, es raya-raya-punto-raya. El código de Huffman hace lo mismo, pero con una garantía: los largos que elige son los mejores posibles.</p></div><div class="prose"><p>Con largos variables hay que saber dónde termina cada código. Para eso se usa un <b>código de prefijo</b> (<i>prefix code</i>): ningún código es el comienzo de otro, así que al leer de izquierda a derecha, en cuanto los bits forman un código, ese es el símbolo. Un código de prefijo es un árbol binario: cada símbolo es una hoja y su código es el camino desde la raíz, 0 a la izquierda y 1 a la derecha, de largo igual a la profundidad <span class="math">d(c)</span> de la hoja. Si <span class="math">f(c)</span> es la frecuencia del símbolo <span class="math">c</span>, el total de bits del árbol <span class="math">T</span> es</p><div class="math-display">B(T) = \sum_{c} f(c)\, d(c).</div><p>En 1951, David Huffman, estudiante de posgrado en el MIT (<i>Massachusetts Institute of Technology</i>, Instituto Tecnológico de Massachusetts), eligió en el curso de Robert Fano un trabajo en lugar del examen final: encontrar el código de prefijo de costo mínimo. El método de Fano y Claude Shannon, de arriba hacia abajo, no siempre era óptimo. Huffman construyó el árbol de abajo hacia arriba y lo publicó en 1952. Es un voraz:</p><ol class="steps"><li><span>Cada símbolo empieza como un árbol de una sola hoja, con su frecuencia como peso.</span></li><li><span>Mientras quede más de un árbol, sacar los <b>dos más livianos</b> y unirlos bajo una raíz nueva cuyo peso es la suma.</span></li><li><span>El árbol que queda es el código.</span></li></ol><p>Con un <b>montículo</b> (<i>heap</i>, la cola de prioridad del <a href="07-monticulos.html">capítulo 7</a>, que entrega siempre el elemento menor), cada paso saca dos árboles e inserta uno en <span class="math">O(\log n)</span>, y hay <span class="math">n - 1</span> uniones: <span class="math">O(n \log n)</span> en total.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import heapq</span>
+<span class="ln"></span>
+<span class="ln">def huffman(frecuencias):</span>
+<span class="ln">    """frecuencias: {símbolo: veces}. Devuelve {símbolo: código}."""</span>
+<span class="ln">    monticulo = [(f, i, s) for i, (s, f) in enumerate(frecuencias.items())]</span>
+<span class="ln">    heapq.heapify(monticulo)</span>
+<span class="ln">    n = len(monticulo)</span>
+<span class="ln">    while len(monticulo) &gt; 1:</span>
+<span class="ln">        f1, _, a = heapq.heappop(monticulo)           # los dos más livianos</span>
+<span class="ln">        f2, _, b = heapq.heappop(monticulo)</span>
+<span class="ln">        heapq.heappush(monticulo, (f1 + f2, n, (a, b)))</span>
+<span class="ln">        n += 1                                         # n desempata: nunca se comparan árboles</span>
+<span class="ln">    codigos = {}</span>
+<span class="ln">    def recorrer(arbol, prefijo):</span>
+<span class="ln">        if isinstance(arbol, tuple):</span>
+<span class="ln">            recorrer(arbol[0], prefijo + "0")</span>
+<span class="ln">            recorrer(arbol[1], prefijo + "1")</span>
+<span class="ln">        else:</span>
+<span class="ln">            codigos[arbol] = prefijo or "0"</span>
+<span class="ln">    recorrer(monticulo[0][2], "")</span>
+<span class="ln">    return codigos</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con las categorías, las uniones son 5 con 9, 12 con 13, 14 con 16, 25 con 30 y 45 con 55. Electrónica recibe el código <code>0</code>; Cocina, Hogar y Juguetes, 3 bits, y Deportes y Papelería, 4. El costo es <span class="math">45 \cdot 1 + (16 + 13 + 12) \cdot 3 + (9 + 5) \cdot 4 = 224</span> bits por cada 100 eventos, contra 300 del código fijo: un 25 % menos.</p></div><figure class="fig fig-esquema" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:640px" role="img" aria-label="Árbol de Huffman de las seis categorías con frecuencias 45, 16, 13, 12, 9 y 5 por cada 100 eventos. Las uniones, en orden: 5 con 9, 12 con 13, 14 con 16, 25 con 30 y 45 con 55. Electrónica queda con el código 0, Cocina 100, Hogar 101, Juguetes 111, Deportes 1101 y Papelería 1100: 224 bits por cada 100 eventos contra 300 de un código fijo de 3 bits">
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">LAS CINCO UNIONES, DE LOS DOS MÁS LIVIANOS AL ÚLTIMO, Y EL CÓDIGO QUE SALE DEL ÁRBOL</text>
+<line x1="202.2" y1="76.0" x2="70.0" y2="106.0" class="ln"/>
+<text x="127.1" y="93.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">0</text>
+<line x1="202.2" y1="76.0" x2="334.5" y2="106.0" class="ln"/>
+<text x="277.4" y="93.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">1</text>
+<line x1="334.5" y1="138.0" x2="208.0" y2="168.0" class="ln"/>
+<text x="262.2" y="155.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">0</text>
+<line x1="208.0" y1="200.0" x2="162.0" y2="230.0" class="ln"/>
+<text x="176.0" y="217.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">0</text>
+<line x1="208.0" y1="200.0" x2="254.0" y2="230.0" class="ln"/>
+<text x="240.0" y="217.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">1</text>
+<line x1="334.5" y1="138.0" x2="461.0" y2="168.0" class="ln"/>
+<text x="406.8" y="155.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">1</text>
+<line x1="461.0" y1="200.0" x2="392.0" y2="230.0" class="ln"/>
+<text x="417.5" y="217.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">0</text>
+<line x1="392.0" y1="262.0" x2="346.0" y2="292.0" class="ln"/>
+<text x="360.0" y="279.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">0</text>
+<line x1="392.0" y1="262.0" x2="438.0" y2="292.0" class="ln"/>
+<text x="424.0" y="279.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">1</text>
+<line x1="461.0" y1="200.0" x2="530.0" y2="230.0" class="ln"/>
+<text x="504.5" y="217.0" class="t t-s t-mono t-b k-tra" text-anchor="middle">1</text>
+<circle cx="202.2" cy="60.0" r="16" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6"/>
+<text x="202.2" y="64.5" class="t t-s t-mono t-b" text-anchor="middle">100</text>
+<circle cx="220.2" cy="46.0" r="8" style="fill:var(--c-apl);stroke:none"/>
+<text x="220.2" y="49.5" class="t t-xs t-b" text-anchor="middle" style="fill:var(--card)">5</text>
+<rect x="30.0" y="106.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="70.0" y="120.0" class="t t-xs t-b" text-anchor="middle">Electrónica</text>
+<text x="70.0" y="133.0" class="t t-xs t-mono" text-anchor="middle">45 · 0</text>
+<circle cx="334.5" cy="122.0" r="16" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6"/>
+<text x="334.5" y="126.5" class="t t-s t-mono t-b" text-anchor="middle">55</text>
+<circle cx="352.5" cy="108.0" r="8" style="fill:var(--c-apl);stroke:none"/>
+<text x="352.5" y="111.5" class="t t-xs t-b" text-anchor="middle" style="fill:var(--card)">4</text>
+<circle cx="208.0" cy="184.0" r="16" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6"/>
+<text x="208.0" y="188.5" class="t t-s t-mono t-b" text-anchor="middle">25</text>
+<circle cx="226.0" cy="170.0" r="8" style="fill:var(--c-apl);stroke:none"/>
+<text x="226.0" y="173.5" class="t t-xs t-b" text-anchor="middle" style="fill:var(--card)">2</text>
+<rect x="122.0" y="230.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="162.0" y="244.0" class="t t-xs t-b" text-anchor="middle">Cocina</text>
+<text x="162.0" y="257.0" class="t t-xs t-mono" text-anchor="middle">12 · 100</text>
+<rect x="214.0" y="230.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="254.0" y="244.0" class="t t-xs t-b" text-anchor="middle">Hogar</text>
+<text x="254.0" y="257.0" class="t t-xs t-mono" text-anchor="middle">13 · 101</text>
+<circle cx="461.0" cy="184.0" r="16" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6"/>
+<text x="461.0" y="188.5" class="t t-s t-mono t-b" text-anchor="middle">30</text>
+<circle cx="479.0" cy="170.0" r="8" style="fill:var(--c-apl);stroke:none"/>
+<text x="479.0" y="173.5" class="t t-xs t-b" text-anchor="middle" style="fill:var(--card)">3</text>
+<circle cx="392.0" cy="246.0" r="16" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6"/>
+<text x="392.0" y="250.5" class="t t-s t-mono t-b" text-anchor="middle">14</text>
+<circle cx="410.0" cy="232.0" r="8" style="fill:var(--c-apl);stroke:none"/>
+<text x="410.0" y="235.5" class="t t-xs t-b" text-anchor="middle" style="fill:var(--card)">1</text>
+<rect x="306.0" y="292.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="346.0" y="306.0" class="t t-xs t-b" text-anchor="middle">Papelería</text>
+<text x="346.0" y="319.0" class="t t-xs t-mono" text-anchor="middle">5 · 1100</text>
+<rect x="398.0" y="292.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="438.0" y="306.0" class="t t-xs t-b" text-anchor="middle">Deportes</text>
+<text x="438.0" y="319.0" class="t t-xs t-mono" text-anchor="middle">9 · 1101</text>
+<rect x="490.0" y="230.0" width="80.0" height="32.0" rx="6" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="530.0" y="244.0" class="t t-xs t-b" text-anchor="middle">Juguetes</text>
+<text x="530.0" y="257.0" class="t t-xs t-mono" text-anchor="middle">16 · 111</text>
+<rect x="590.0" y="44.0" width="156.0" height="140.0" rx="8" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="602.0" y="66.0" class="t t-s t-b" text-anchor="start">Bits por cada 100</text>
+<text x="602.0" y="88.0" class="t t-s" text-anchor="start">Huffman</text>
+<text x="734.0" y="88.0" class="t t-s t-mono t-b k-enl" text-anchor="end">224</text>
+<text x="602.0" y="108.0" class="t t-s" text-anchor="start">fijo de 3 bits</text>
+<text x="734.0" y="108.0" class="t t-s t-mono t-b" text-anchor="end">300</text>
+<text x="602.0" y="128.0" class="t t-s" text-anchor="start">entropía</text>
+<text x="734.0" y="128.0" class="t t-s t-mono" text-anchor="end">≈ 222</text>
+<text x="602.0" y="154.0" class="t t-xs t-m" text-anchor="start">① a ⑤: orden en que</text>
+<text x="602.0" y="170.0" class="t t-xs t-m" text-anchor="start">se unieron los árboles</text>
+</svg></div><figcaption><b>El árbol de Huffman de las seis categorías.</b> Las hojas verdes llevan la categoría, su frecuencia por cada 100 eventos y su código. Los círculos azules son las raíces que se fueron creando, con su peso, y el número del círculo pequeño, de ① a ⑤, dice en qué orden se unieron, el de la lista de arriba. Cada rama izquierda es un 0 y cada derecha, un 1. A la derecha, la cuenta: 224 bits contra 300 del código fijo, y la <b>entropía</b> (<i>entropy</i>), el mínimo teórico de bits que permiten esas frecuencias, unos 222.</figcaption></figure><div class="prose"><p>¿Por qué los dos más livianos? Hay un lema para cada propiedad de un voraz correcto. Se puede suponer que el árbol es <b>lleno</b> (<i>full binary tree</i>): todo nodo interno tiene dos hijos, porque si uno tuviera un solo hijo, subirlo acortaría códigos.</p></div><div class="enunciado enunciado-lema" id="c11-huffman-eleccion"><p class="enunciado-t"><b>Lema 11.4</b> <span class="nombre">(elección voraz de Huffman)</span></p><p>Sean <span class="math">x</span> e <span class="math">y</span> los dos símbolos de menor frecuencia. Hay un árbol óptimo en el que <span class="math">x</span> e <span class="math">y</span> son hermanos y están a la mayor profundidad.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-huffman-eleccion">Lema 11.4</a></summary><p>Sea <span class="math">T</span> un árbol óptimo y sean <span class="math">a</span> y <span class="math">b</span> dos hojas hermanas a la mayor profundidad de <span class="math">T</span> (existen porque <span class="math">T</span> es lleno), con <span class="math">f(a) \le f(b)</span>. Como <span class="math">x</span> e <span class="math">y</span> son los menos frecuentes, <span class="math">f(x) \le f(a)</span> y <span class="math">f(y) \le f(b)</span>. Intercambia en <span class="math">T</span> las hojas <span class="math">x</span> y <span class="math">a</span>. El costo cambia en</p><div class="math-display">f(x)\,d(a) + f(a)\,d(x) - f(x)\,d(x) - f(a)\,d(a) = -\big(f(a) - f(x)\big)\big(d(a) - d(x)\big) \le 0,</div><p>porque los dos factores son mayores o iguales a cero: <span class="math">a</span> es más frecuente que <span class="math">x</span> y está más abajo. Intercambiar después <span class="math">y</span> con <span class="math">b</span> tampoco sube el costo, por la misma cuenta. El árbol que resulta cuesta a lo sumo lo que <span class="math">T</span>, así que es óptimo, y tiene a <span class="math">x</span> e <span class="math">y</span> como hermanos en el nivel más profundo. (Si <span class="math">x</span> o <span class="math">y</span> ya ocupaban el lugar de <span class="math">a</span> o <span class="math">b</span>, el intercambio correspondiente no hace nada.)</p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-lema" id="c11-huffman-sub"><p class="enunciado-t"><b>Lema 11.5</b> <span class="nombre">(subestructura óptima de Huffman)</span></p><p>Sea <span class="math">C'</span> el alfabeto que resulta de quitar <span class="math">x</span> e <span class="math">y</span> y agregar un símbolo nuevo <span class="math">z</span> con <span class="math">f(z) = f(x) + f(y)</span>. Si <span class="math">T'</span> es un árbol óptimo para <span class="math">C'</span>, el árbol <span class="math">T</span> que se obtiene al colgar <span class="math">x</span> e <span class="math">y</span> de la hoja <span class="math">z</span> es óptimo para el alfabeto original.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-huffman-sub">Lema 11.5</a></summary><p>En <span class="math">T</span>, <span class="math">x</span> e <span class="math">y</span> están un nivel más abajo que <span class="math">z</span> en <span class="math">T'</span>, así que <span class="math">B(T) = B(T') + f(x) + f(y)</span>. Supón que hay un árbol <span class="math">T_2</span> para el alfabeto original con <span class="math">B(T_2) &lt; B(T)</span>. Por el lema anterior, se puede suponer que en <span class="math">T_2</span> los símbolos <span class="math">x</span> e <span class="math">y</span> son hermanos. Si se reemplazan por una sola hoja <span class="math">z</span>, sale un árbol <span class="math">T_2'</span> para <span class="math">C'</span> con <span class="math">B(T_2') = B(T_2) - f(x) - f(y) &lt; B(T) - f(x) - f(y) = B(T')</span>, lo que contradice que <span class="math">T'</span> fuera óptimo.</p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c11-huffman"><p class="enunciado-t"><b>Teorema 11.6</b> <span class="nombre">(Huffman es óptimo)</span></p><p>El algoritmo de Huffman produce un código de prefijo de costo mínimo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-huffman">Teorema 11.6</a></summary><p>Por inducción en el número de símbolos. Con uno o dos símbolos no hay nada que decidir. Con más, la primera unión del algoritmo junta a <span class="math">x</span> e <span class="math">y</span> en un símbolo <span class="math">z</span> y sigue con el alfabeto <span class="math">C'</span>, que tiene un símbolo menos. Por hipótesis de inducción, el resto del algoritmo construye un árbol óptimo <span class="math">T'</span> para <span class="math">C'</span>, y por el segundo lema, colgar <span class="math">x</span> e <span class="math">y</span> de <span class="math">z</span> da un árbol óptimo para el alfabeto completo. El primer lema es el que garantiza que esa primera unión no cerró el camino al óptimo.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Huffman es óptimo <b>entre los códigos de prefijo que dan a cada símbolo un número entero de bits</b>. Su promedio queda a menos de un bit por símbolo de la entropía, el límite de Shannon, y la <b>codificación aritmética</b> (<i>arithmetic coding</i>), que codifica el mensaje entero como un solo número, se acerca más. Esa parte está en <a href="https://aaramirez.github.io/teoria-de-la-informacion/temario.html" target="_blank" rel="noopener">Teoría de la información</a>.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Árbol de Huffman: escribe un texto y mira cómo se arma el árbol y cuántos bits ahorra</h3></div><p class="hint">Pulsa «Unir los dos más livianos»: los dos árboles de menor peso se juntan bajo una raíz nueva, resaltada. Al terminar, la tabla da el código de cada letra y el total contra un código fijo y un byte por letra. Prueba «aaaaaaaabbbcd» y después «abcdefgh»: ¿cuándo ahorra Huffman frente al código fijo y cuándo nada? Con «aaaaaaab», ¿por qué no baja de 1 bit por letra?</p><style>
+[id="11-lab-2"] textarea{width:100%;box-sizing:border-box;font:500 .95rem var(--f-mono);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical}
+[id="11-lab-2"] .c11l2-lienzo{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+[id="11-lab-2"] .c11l2-lienzo canvas{min-width:560px}
+[id="11-lab-2"] .c11l2-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+[id="11-lab-2"] table{border-collapse:collapse;font:500 .82rem var(--f-mono);width:100%}
+[id="11-lab-2"] td,[id="11-lab-2"] th{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="11-lab-2"] td.n,[id="11-lab-2"] th.n{text-align:right}
+[id="11-lab-2"] .c11l2-tbl{max-height:320px;overflow:auto}
+</style>
+<label for="c11l2-t" class="hint">Texto que se va a codificar</label>
+<textarea id="c11l2-t" rows="2">tazas, teteras y tenedores para la tienda</textarea>
+<div class="btns">
+  <button type="button" id="c11l2-paso" class="primary">Unir los dos más livianos</button>
+  <button type="button" id="c11l2-fin">Hasta el final</button>
+  <button type="button" id="c11l2-cero">Reiniciar</button>
+</div>
+<div class="c11l2-lienzo"><canvas id="c11l2-c" role="img" aria-label="El bosque de Huffman: cada árbol con su peso; al final, un solo árbol con 0 a la izquierda y 1 a la derecha"></canvas></div>
+<div class="c11l2-dos">
+  <div class="c11l2-tbl" id="c11l2-tab"></div>
+  <div class="readout texto" id="c11l2-out" aria-live="polite"></div>
+</div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El código de Huffman de los nombres del catálogo</h3></div><p>Vas a construir el código de Huffman de las seis categorías y el de los nombres de los 200 productos de la tienda, y a compararlo con un byte por letra y con <code>zlib</code>, el módulo de compresión de la biblioteca estándar. Usa la carpeta <code>algoritmos</code> con el entorno activado, como en la práctica anterior, y el módulo <code>catalogo.py</code> del <a href="01-que-es-un-algoritmo.html">capítulo 1</a>.</p><ol class="steps"><li><span>Guarda este programa como <code>huffman.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El código de Huffman de los nombres del catálogo de Tienda Ejemplo, contra un byte por letra y contra zlib.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python huffman.py</span>
+<span class="ln">"""</span>
+<span class="ln">import heapq</span>
+<span class="ln">import zlib</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln">from catalogo import catalogo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def huffman(frecuencias):</span>
+<span class="ln">    """Devuelve {símbolo: código}. Cada árbol del montículo es (peso, desempate, símbolo o (izq, der))."""</span>
+<span class="ln">    monticulo = [(f, i, s) for i, (s, f) in enumerate(frecuencias.items())]</span>
+<span class="ln">    heapq.heapify(monticulo)</span>
+<span class="ln">    contador = len(monticulo)</span>
+<span class="ln">    while len(monticulo) &gt; 1:</span>
+<span class="ln">        f1, _, a = heapq.heappop(monticulo)        # los dos árboles más livianos</span>
+<span class="ln">        f2, _, b = heapq.heappop(monticulo)</span>
+<span class="ln">        heapq.heappush(monticulo, (f1 + f2, contador, (a, b)))</span>
+<span class="ln">        contador += 1</span>
+<span class="ln">    codigos = {}</span>
+<span class="ln"></span>
+<span class="ln">    def recorrer(arbol, prefijo):</span>
+<span class="ln">        if isinstance(arbol, tuple):</span>
+<span class="ln">            recorrer(arbol[0], prefijo + "0")</span>
+<span class="ln">            recorrer(arbol[1], prefijo + "1")</span>
+<span class="ln">        else:</span>
+<span class="ln">            codigos[arbol] = prefijo or "0"</span>
+<span class="ln">    recorrer(monticulo[0][2], "")</span>
+<span class="ln">    return codigos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">categorias = {"Electrónica": 45, "Juguetes": 16, "Hogar": 13, "Cocina": 12, "Deportes": 9, "Papelería": 5}</span>
+<span class="ln">codigos = huffman(categorias)</span>
+<span class="ln">for c in categorias:</span>
+<span class="ln">    print(f"{c:12} {categorias[c]:3}  {codigos[c]}")</span>
+<span class="ln">print("Bits por cada 100 eventos:", sum(categorias[c] * len(codigos[c]) for c in categorias), "contra 300 con 3 bits fijos\n")</span>
+<span class="ln"></span>
+<span class="ln">texto = "\n".join(nombre for _, nombre, _, _ in catalogo()).encode("utf-8")</span>
+<span class="ln">frec = Counter(texto)</span>
+<span class="ln">codigos = huffman(frec)</span>
+<span class="ln">bits = sum(frec[b] * len(codigos[b]) for b in frec)</span>
+<span class="ln">print(f"Nombres del catálogo: {len(texto)} bytes, {len(frec)} bytes distintos")</span>
+<span class="ln">for b, n in frec.most_common(5):</span>
+<span class="ln">    print(f"   {chr(b)!r:6} aparece {n:4} veces: código {codigos[b]}")</span>
+<span class="ln">print(f"Un byte por letra: {8 * len(texto):6} bits")</span>
+<span class="ln">print(f"Huffman:           {bits:6} bits ({bits / len(texto):.2f} por byte)")</span>
+<span class="ln">print(f"zlib (DEFLATE):    {8 * len(zlib.compress(texto, 9)):6} bits")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 48 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python huffman.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 huffman.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> las categorías reciben los códigos de la figura y suman 224 bits. Los nombres del catálogo ocupan 3.792 bytes, con 45 distintos; la o, el espacio y la e reciben 3 bits, y el total baja de 30.336 a 16.442 bits, unos 4,3 por byte. <code>zlib</code> llega a unos 5.200 bits porque antes de Huffman busca repeticiones, como «modelo A», que Huffman, byte por byte, no ve. Si cambias el orden del diccionario de categorías, los códigos pueden cambiar en los empates, pero el total no.</p></div></section>
+<section><h2>La mochila fraccionaria</h2><div class="prose"><p>Como se verá en el capítulo 12, la tienda reparte 10 mil USD de publicidad entre cinco campañas que se compran enteras o no se compran. Supón ahora que se pueden comprar <b>por partes</b>: media campaña de video es la mitad de los días de pauta, cuesta la mitad y vende la mitad. Es la <b>mochila fraccionaria</b> (<i>fractional knapsack</i>): de cada objeto <span class="math">i</span>, de costo <span class="math">c_i</span> y valor <span class="math">v_i</span>, se toma una cantidad <span class="math">a_i</span> entre 0 y <span class="math">c_i</span>, que aporta <span class="math">v_i \cdot a_i / c_i</span>, sin pasar del presupuesto <span class="math">W</span>.</p><div class="tbl"><table><thead><tr><th>Campaña</th><th>Costo (miles de USD)</th><th>Ventas extra (miles de USD)</th><th>Por cada mil</th></tr></thead><tbody><tr><td>Anuncios en buscadores</td><td>6</td><td>13</td><td>2,17</td></tr><tr><td>Redes sociales</td><td>5</td><td>10</td><td>2,00</td></tr><tr><td>Video</td><td>5</td><td>9</td><td>1,80</td></tr><tr><td>Correo a clientes</td><td>3</td><td>5</td><td>1,67</td></tr><tr><td>Cupones en la app</td><td>2</td><td>3</td><td>1,50</td></tr></tbody></table></div><p>El voraz gasta el presupuesto en orden de <b>valor por unidad de costo</b>, <span class="math">r_i = v_i / c_i</span>. Con 10 mil: buscadores entera (6 mil, 13 de ventas extra) y 4 de los 5 mil de redes sociales (8). Total: <b>21</b>.</p></div><div class="enunciado enunciado-teorema" id="c11-fraccionaria"><p class="enunciado-t"><b>Teorema 11.7</b> <span class="nombre">(el voraz es óptimo en la mochila fraccionaria)</span></p><p>Gastar el presupuesto en orden decreciente de <span class="math">v_i / c_i</span> da el mayor valor posible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-fraccionaria">Teorema 11.7</a></summary><p>Numera los objetos de modo que <span class="math">r_1 \ge r_2 \ge \dots \ge r_n</span> y sea <span class="math">a^*</span> la solución voraz. El valor de una solución <span class="math">a</span> es <span class="math">\sum_i r_i a_i</span>. Toma cualquier solución factible <span class="math">a</span> distinta de <span class="math">a^*</span> y sea <span class="math">i</span> el primer índice donde difieren. El voraz gastó en <span class="math">i</span> todo lo que podía, dados los gastos anteriores, que coinciden, así que <span class="math">a_i &lt; a^*_i</span>. Si hay algún <span class="math">j &gt; i</span> con <span class="math">a_j &gt; 0</span>, pasa <span class="math">\delta = \min(a^*_i - a_i,\ a_j)</span> de <span class="math">j</span> a <span class="math">i</span>: el gasto total no cambia y el valor cambia en <span class="math">\delta(r_i - r_j) \ge 0</span>. Si no hay ninguno, a <span class="math">a</span> le sobra presupuesto (gasta lo mismo que <span class="math">a^*</span> antes de <span class="math">i</span>, menos en <span class="math">i</span> y nada después), y agregar <span class="math">a^*_i - a_i</span> al objeto <span class="math">i</span> solo sube el valor. Cada movida iguala <span class="math">a_i</span> con <span class="math">a^*_i</span> o deja <span class="math">a_j</span> en cero, así que en un número finito de movidas <span class="math">a</span> se convierte en <span class="math">a^*</span> sin haber perdido valor. Ninguna solución vale más que la voraz.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El costo es el de ordenar las razones, <span class="math">O(n \log n)</span>. Se puede bajar a <span class="math">O(n)</span> buscando el <b>objeto crítico</b>, el que parte el presupuesto, con la mediana de medianas del <a href="02-divide-y-venceras.html">capítulo 2</a> adaptada a pesos.</p></div><figure class="fig fig-comparacion" id="11-diagrama-6"><div class="lienzo"><svg viewBox="0 0 760 340" style="min-width:640px" role="img" aria-label="La mochila fraccionaria del presupuesto de publicidad: con 10 mil USD, el voraz por ventas por dólar compra entera la campaña de buscadores (6 mil, 13) y 4 de los 5 mil de redes sociales (8), y llega a 21, el óptimo. Si las campañas no se pueden partir, el mismo voraz llega a 18 y el óptimo es 19, con redes sociales y video">
+<text x="20.0" y="26.0" class="t t-xs t-b t-m" text-anchor="start">LAS CINCO CAMPAÑAS, ORDENADAS POR VENTAS EXTRA POR CADA MIL USD</text>
+<rect x="20.0" y="38.0" width="136.0" height="44.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="30.0" y="56.0" class="t t-s t-b" text-anchor="start">Buscadores</text>
+<text x="30.0" y="73.0" class="t t-s t-mono t-m" text-anchor="start">6 mil → 13  (2,17)</text>
+<rect x="166.0" y="38.0" width="136.0" height="44.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="176.0" y="56.0" class="t t-s t-b" text-anchor="start">Redes sociales</text>
+<text x="176.0" y="73.0" class="t t-s t-mono t-m" text-anchor="start">5 mil → 10  (2,00)</text>
+<rect x="312.0" y="38.0" width="136.0" height="44.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="322.0" y="56.0" class="t t-s t-b" text-anchor="start">Video</text>
+<text x="322.0" y="73.0" class="t t-s t-mono t-m" text-anchor="start">5 mil → 9  (1,80)</text>
+<rect x="458.0" y="38.0" width="136.0" height="44.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="468.0" y="56.0" class="t t-s t-b" text-anchor="start">Correo</text>
+<text x="468.0" y="73.0" class="t t-s t-mono t-m" text-anchor="start">3 mil → 5  (1,67)</text>
+<rect x="604.0" y="38.0" width="136.0" height="44.0" rx="6" style="fill:var(--paper);stroke:var(--line)"/>
+<text x="614.0" y="56.0" class="t t-s t-b" text-anchor="start">Cupones</text>
+<text x="614.0" y="73.0" class="t t-s t-mono t-m" text-anchor="start">2 mil → 3  (1,50)</text>
+<text x="20.0" y="112.0" class="t t-xs t-b t-m" text-anchor="start">PRESUPUESTO DE 10 MIL USD</text>
+<text x="196.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">0</text>
+<text x="288.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">2</text>
+<text x="380.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">4</text>
+<text x="472.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">6</text>
+<text x="564.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">8</text>
+<text x="656.0" y="114.0" class="t t-xs t-m t-mono" text-anchor="middle">10</text>
+<text x="182.0" y="148.0" class="t t-s t-b" text-anchor="end">fraccionaria, voraz</text>
+<rect x="196.0" y="126.0" width="460.0" height="34.0" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>
+<rect x="197.0" y="127.0" width="274.0" height="32.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="334.0" y="141.0" class="t t-xs t-b" text-anchor="middle">Buscadores</text>
+<text x="334.0" y="154.0" class="t t-xs t-mono" text-anchor="middle">6 → 13</text>
+<rect x="473.0" y="127.0" width="182.0" height="32.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="564.0" y="141.0" class="t t-xs t-b" text-anchor="middle">4/5 de redes</text>
+<text x="564.0" y="154.0" class="t t-xs t-mono" text-anchor="middle">4 → 8</text>
+<text x="668.0" y="148.0" class="t t-s t-b k-enl" text-anchor="start">21 (óptimo)</text>
+<text x="196.0" y="178.0" class="t t-s t-m" text-anchor="start">Se llena por orden de razón; la última campaña entra en parte.</text>
+<text x="182.0" y="230.0" class="t t-s t-b" text-anchor="end">0-1, voraz</text>
+<rect x="196.0" y="208.0" width="460.0" height="34.0" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>
+<rect x="197.0" y="209.0" width="274.0" height="32.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="334.0" y="223.0" class="t t-xs t-b" text-anchor="middle">Buscadores</text>
+<text x="334.0" y="236.0" class="t t-xs t-mono" text-anchor="middle">6 → 13</text>
+<rect x="473.0" y="209.0" width="136.0" height="32.0" rx="3" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.6"/>
+<text x="541.0" y="223.0" class="t t-xs t-b" text-anchor="middle">Correo</text>
+<text x="541.0" y="236.0" class="t t-xs t-mono" text-anchor="middle">3 → 5</text>
+<text x="668.0" y="230.0" class="t t-s t-b k-apl" text-anchor="start" style="fill:var(--warm)">18</text>
+<text x="182.0" y="284.0" class="t t-s t-b" text-anchor="end">0-1, óptimo</text>
+<rect x="196.0" y="262.0" width="460.0" height="34.0" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>
+<rect x="197.0" y="263.0" width="228.0" height="32.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="311.0" y="277.0" class="t t-xs t-b" text-anchor="middle">Redes sociales</text>
+<text x="311.0" y="290.0" class="t t-xs t-mono" text-anchor="middle">5 → 10</text>
+<rect x="427.0" y="263.0" width="228.0" height="32.0" rx="3" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.6"/>
+<text x="541.0" y="277.0" class="t t-xs t-b" text-anchor="middle">Video</text>
+<text x="541.0" y="290.0" class="t t-xs t-mono" text-anchor="middle">5 → 9</text>
+<text x="668.0" y="284.0" class="t t-s t-b k-enl" text-anchor="start">19</text>
+<text x="196.0" y="318.0" class="t t-s t-m" text-anchor="start">Sin poder partir, el voraz deja 1 mil sin usar y pierde: ese caso es del capítulo 12.</text>
+<rect x="611.0" y="209.0" width="44.0" height="32.0" rx="3" style="fill:var(--paper);stroke:var(--line);stroke-dasharray:4 3"/>
+<text x="633.0" y="229.0" class="t t-xs t-m" text-anchor="middle">libre</text>
+</svg></div><figcaption><b>La mochila fraccionaria y la 0-1 con el mismo presupuesto.</b> Arriba, las cinco campañas ordenadas por ventas extra por cada mil USD. Cada barra mide 10 mil USD. En la fraccionaria, el voraz llena la barra en orden de razón: buscadores entera y 4 de los 5 mil de redes sociales, 21, el óptimo. En la 0-1 no se puede partir: el voraz compra buscadores, ya no le cabe ninguna de 5 mil, completa con correo y llega a 18 (rojo). El óptimo, redes sociales y video, vale 19.</figcaption></figure><div class="prose"><p>La diferencia está en el intercambio: en la fraccionaria se mueve <span class="math">\delta</span> en cantidades tan pequeñas como haga falta; en la 0-1, sacar buscadores para meter redes sociales libera 6 mil y ocupa 5, la elección voraz cierra el camino al óptimo y hace falta la programación dinámica del <a href="12-programacion-dinamica.html">capítulo 12</a>.</p></div></section>
+<section><h2>Matroides, en una sección: por qué lo voraz funciona donde funciona</h2><div class="prose"><p>Cada voraz tuvo hasta aquí su propia demostración. ¿Hay una razón común? En parte.</p></div><div class="enunciado enunciado-definicion" id="c11-matroide"><p class="enunciado-t"><b>Definición 11.8</b> <span class="nombre">(matroide)</span></p><p>Un <b>matroide</b> (<i>matroid</i>) es un par <span class="math">(E, \mathcal{I})</span>, donde <span class="math">E</span> es un conjunto finito y <span class="math">\mathcal{I}</span> es una familia de subconjuntos de <span class="math">E</span>, llamados <b>independientes</b>, que cumple tres condiciones. El conjunto vacío es independiente. Todo subconjunto de un independiente es independiente: es la <b>herencia</b> (<i>hereditary property</i>). Y si <span class="math">A</span> y <span class="math">B</span> son independientes y <span class="math">|A| &lt; |B|</span>, hay algún <span class="math">x \in B \setminus A</span> tal que <span class="math">A \cup \{x\}</span> es independiente: es el <b>intercambio</b> (<i>exchange property</i>).</p></div><div class="prose"><p>Hassler Whitney los definió en 1935, buscando lo común entre los vectores linealmente independientes y las aristas sin ciclos de un grafo. Este último es el <b>matroide gráfico</b> (<i>graphic matroid</i>): los independientes son los bosques. El intercambio vale porque un bosque con más aristas tiene menos componentes, así que alguna de sus aristas une dos componentes del bosque más chico sin cerrar un ciclo.</p><p>Sobre un matroide con pesos corre el voraz genérico: ordenar de mayor a menor peso y agregar cada elemento si el conjunto sigue siendo independiente.</p></div><div class="enunciado enunciado-teorema" id="c11-rado"><p class="enunciado-t"><b>Teorema 11.9</b> <span class="nombre">(teorema de Rado y Edmonds)</span></p><p>Si <span class="math">(E, \mathcal{I})</span> es un matroide y cada elemento tiene un peso positivo, el voraz genérico encuentra un independiente de peso máximo. Y al revés: si una familia con la propiedad de herencia no es un matroide, hay pesos para los que el voraz falla.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-rado">Teorema 11.9</a></summary><p>Se demuestra la primera parte, que es otro mantenerse adelante. Por el intercambio, todos los independientes maximales tienen el mismo tamaño <span class="math">r</span>: si uno fuera más chico que otro, se le podría agregar un elemento del otro. Con pesos positivos, el óptimo <span class="math">O</span> es maximal, igual que la solución voraz <span class="math">G</span>. Ordena los dos de mayor a menor peso: <span class="math">g_1, \dots, g_r</span> y <span class="math">o_1, \dots, o_r</span>. Supón que en algún lugar <span class="math">w(g_k) &lt; w(o_k)</span> y toma el primero. Como <span class="math">\{o_1, \dots, o_k\}</span> tiene más elementos que <span class="math">\{g_1, \dots, g_{k-1}\}</span>, por el intercambio hay un <span class="math">o_j</span>, con <span class="math">j \le k</span>, que no está entre los primeros <span class="math">k-1</span> del voraz y se les puede agregar sin perder la independencia. Su peso es <span class="math">w(o_j) \ge w(o_k) &gt; w(g_k)</span>, así que el voraz lo examinó antes que a <span class="math">g_k</span>, cuando lo que llevaba elegido era una parte de <span class="math">\{g_1, \dots, g_{k-1}\}</span>. Por herencia, agregarlo era legal en ese momento, y el voraz lo habría tomado. Contradicción: <span class="math">w(g_k) \ge w(o_k)</span> para todo <span class="math">k</span>, y <span class="math">G</span> pesa al menos lo que <span class="math">O</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Richard Rado lo publicó en 1957, y Jack Edmonds, con la equivalencia completa, en 1971. Kruskal, en el <a href="10-arboles-generadores.html">capítulo 10</a>, es el voraz genérico sobre el matroide gráfico, con los pesos de menor a mayor porque busca el mínimo. El teorema habla de máximos con pesos positivos, pero alcanza: con <span class="math">M</span> mayor que todo peso, los pesos <span class="math">w' = M - w</span> son positivos, el voraz devuelve un árbol generador (un independiente maximal), y como todos tienen el mismo número de aristas, el de mayor peso <span class="math">w'</span> es el de menor peso <span class="math">w</span>. Por eso el árbol generador mínimo de Ciudad Ejemplo, los 19 km de la red de fibra, sale sin probar ninguno de los 1.122 árboles generadores de la ciudad. La demostración con la propiedad del corte está en <a href="https://aaramirez.github.io/matematicas-discretas/10-arboles.html" target="_blank" rel="noopener">Matemáticas discretas</a>.</p><p>Pero no todo voraz correcto viene de un matroide. La selección de actividades no lo es: <span class="math">\{[0, 20)\}</span> y <span class="math">\{[1, 5), [5, 9)\}</span> son compatibles, el segundo es más grande, y ninguno de sus intervalos cabe junto al primero. Si cada turno tuviera un peso y se buscara el peso máximo, no se conoce una regla voraz correcta: esa versión se resuelve con programación dinámica en <span class="math">O(n \log n)</span>, con las técnicas del capítulo 12. Huffman y la regla de Jackson tampoco son matroides; para ellos queda el intercambio, caso por caso.</p></div><div class="caso"><b>Un caso real</b><p>Cada vez que un navegador baja una página comprimida con <code>gzip</code>, se abre un <code>.zip</code> o se dibuja una imagen <b>PNG</b> (<i>Portable Network Graphics</i>, gráficos de red portátiles), hay un código de Huffman en juego. El formato <b>DEFLATE</b> (en inglés, «desinflar»), que Phil Katz diseñó para PKZIP y Peter Deutsch describió en el <b>RFC</b> 1951 (<i>Request for Comments</i>, la serie de documentos que publica las normas de Internet), primero reemplaza las repeticiones por referencias a lo que ya apareció y después codifica el resultado con Huffman, con códigos de 15 bits como máximo. Las fotos <b>JPEG</b> (<i>Joint Photographic Experts Group</i>, el comité que definió el formato) y el audio <b>MP3</b> (<i>MPEG-1 Audio Layer III</i>) también terminan con Huffman, y <b>HTTP/2</b> (<i>Hypertext Transfer Protocol</i>, versión 2, el protocolo con que el navegador pide las páginas) comprime las cabeceras con un código de Huffman fijo (<a href="https://www.rfc-editor.org/rfc/rfc7541" target="_blank" rel="noopener">RFC 7541</a>).</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un algoritmo voraz elige en cada paso lo mejor del momento, sin volver atrás. Es rápido y a veces se equivoca, como con monedas de 25, 10 y 1. Es correcto cuando la elección local puede extenderse a una solución óptima y lo que queda es un subproblema del mismo tipo. Eso se demuestra <b>manteniéndose adelante</b>, como «termina antes» en el andén, o con un <b>intercambio</b>, como el plazo más cercano en los lotes, los dos más livianos de Huffman o la mejor razón de la mochila fraccionaria. Los matroides explican a Kruskal, pero no todos los casos: un voraz es correcto solo si se demuestra.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dos propiedades hacen falta para que un algoritmo voraz sea correcto?</summary><p>La propiedad de la elección voraz (hay una solución óptima que empieza con la elección de la regla) y la subestructura óptima (lo que queda es un subproblema del mismo tipo, y su solución óptima, junto con la elección, es óptima).</p></details><details><summary>Con monedas de 1, 3 y 4, ¿cómo da el voraz 6 centavos y cuál es la mejor manera?</summary><p>El voraz da 4 + 1 + 1, tres monedas; lo mejor es 3 + 3, dos monedas.</p></details><details><summary>Da un ejemplo de tres actividades donde la regla «dura menos» pierde.</summary><p>[0, 6), [6, 12) y [5, 7): la más corta es [5, 7), que choca con las otras dos, así que la regla elige 1 actividad cuando caben 2.</p></details><details><summary>En la demostración de la regla de Jackson, ¿por qué intercambiar dos lotes seguidos invertidos no sube el retraso máximo?</summary><p>Porque el lote de plazo más cercano termina antes que antes, y el otro termina a la hora en que antes terminaba el primero, pero con un plazo más tardío: su retraso nuevo es a lo sumo el que tenía el primero.</p></details><details><summary>Con frecuencias 1, 1, 2 y 4, ¿qué largos de código da Huffman y cuántos bits en total?</summary><p>Se unen 1 con 1 (peso 2), 2 con 2 (peso 4) y 4 con 4. Los largos son 3, 3, 2 y 1, y el total es 1·3 + 1·3 + 2·2 + 4·1 = 14 bits.</p></details><details><summary>¿Por qué el voraz por razón valor/costo es óptimo en la mochila fraccionaria y no en la 0-1?</summary><p>En la fraccionaria se puede pasar una cantidad tan pequeña como haga falta de un objeto de menor razón a uno de mayor razón sin pasarse del presupuesto. En la 0-1 los objetos son indivisibles y el intercambio puede no caber.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo se decide, en tiempo polinomial, si un sistema de monedas es canónico?<small>Pista: busca «Pearson 2005 polynomial-time algorithm for the change-making problem».</small></li><li>¿Qué algoritmo minimiza el número de tareas que terminan tarde, y por qué no basta con ordenar por plazo?<small>Pista: busca «Moore-Hodgson algorithm number of late jobs».</small></li><li>¿Qué son los códigos de Huffman canónicos y por qué DEFLATE solo necesita guardar el largo de cada código?<small>Pista: busca «canonical Huffman code <a href="https://www.rfc-editor.org/rfc/rfc1951" target="_blank" rel="noopener">RFC 1951</a> code lengths».</small></li><li>¿Cómo funciona el Huffman adaptativo, que actualiza el árbol mientras lee el texto sin conocer las frecuencias de antemano?<small>Pista: busca «adaptive Huffman coding Vitter algorithm FGK».</small></li><li>¿Por qué el voraz que maximiza una función submodular garantiza al menos el 63 % del óptimo, y qué tiene que ver el número <span class="math">1 - 1/e</span>?<small>Pista: busca «Nemhauser Wolsey Fisher 1978 greedy submodular maximization».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noopener">Greedy Algorithms, de Jeff Erickson <small>el capítulo de algoritmos voraces de su libro gratuito, con planificación de intervalos, Huffman y argumentos de intercambio, en inglés</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc1951" target="_blank" rel="noopener">RFC 1951: DEFLATE Compressed Data Format Specification <small>cómo usan los códigos de Huffman <code>gzip</code>, <code>zip</code> y PNG, en inglés</small></a><a class="vid" href="https://docs.kernel.org/scheduler/sched-deadline.html" target="_blank" rel="noopener">Deadline Task Scheduling <small>la documentación de <code>SCHED_DEADLINE</code>, la planificación EDF del núcleo de Linux, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/heapq.html" target="_blank" rel="noopener">heapq <small>el montículo de la biblioteca estándar de Python, el que usa la implementación de Huffman, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="11-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const SETS={
+  base:[[0,9],[1,4],[3,6],[4,7],[6,9],[8,10],[9,14],[11,13],[12,17],[13,15],[15,19],[18,21],[16,24],[20,23]],
+  ini:[[0,20],[1,5],[5,9],[9,13]],
+  dur:[[0,6],[6,12],[5,7]],
+  cho:[[0,4],[4,8],[8,12],[12,16],[7,9],[3,5],[3,5],[3,5],[11,13],[11,13],[11,13]]
+};
+const NOM={ini:'Empieza antes',dur:'Dura menos',cho:'Menos choques',fin:'Termina antes'};
+const T=24;let iv=SETS.base.map(x=>x.slice()),regla='fin',S,sem=5;
+const rnd=()=>{sem=(sem*48271)%2147483647;return sem/2147483647;};
+const ov=(a,b)=>iv[a][0]<iv[b][1]&&iv[b][0]<iv[a][1];
+function clave(i,rem){
+  if(regla==='ini')return [iv[i][0],iv[i][1],i];
+  if(regla==='dur')return [iv[i][1]-iv[i][0],iv[i][0],i];
+  if(regla==='fin')return [iv[i][1],iv[i][0],i];
+  let c=0;rem.forEach(j=>{if(j!==i&&ov(i,j))c++;});return [c,iv[i][0],i];
+}
+function correr(r){const g=regla;regla=r;let rem=iv.map((_,i)=>i);const out=[];
+  while(rem.length){let b=null,kb=null;rem.forEach(i=>{const k=clave(i,rem);if(!kb||k[0]<kb[0]||(k[0]===kb[0]&&(k[1]<kb[1]||(k[1]===kb[1]&&k[2]<kb[2])))){b=i;kb=k;}});
+    out.push(b);rem=rem.filter(j=>j!==b&&!ov(b,j));}
+  regla=g;return out;}
+function reiniciar(){S={rem:iv.map((_,i)=>i),elegidas:[],descartadas:new Set(),ultima:null,comps:0,fin:false,msg:'La regla «'+NOM[regla]+'» elige, entre las que quedan, la mejor según su criterio; después descarta las que chocan con ella.'};pintar();}
+function paso(){
+  if(S.fin)return;
+  if(!S.rem.length){S.fin=true;return;}
+  let b=null,kb=null;
+  S.rem.forEach(i=>{const k=clave(i,S.rem);S.comps+=regla==='cho'?S.rem.length:1;if(!kb||k[0]<kb[0]||(k[0]===kb[0]&&(k[1]<kb[1]||(k[1]===kb[1]&&k[2]<kb[2])))){b=i;kb=k;}});
+  S.elegidas.push(b);S.ultima=b;const fuera=S.rem.filter(j=>j!==b&&ov(b,j));fuera.forEach(j=>S.descartadas.add(j));
+  S.rem=S.rem.filter(j=>j!==b&&!ov(b,j));
+  S.msg='Elige el turno '+hora(iv[b][0])+'–'+hora(iv[b][1])+' y descarta '+fuera.length+' que chocan con él.';
+  if(!S.rem.length){S.fin=true;}
+}
+function hora(u){const m=8*60+u*30;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
+const c=$('#c11l1-c');let geo=null;
+const rc=Lab.canvasWidget(c,w=>Math.min(1.1,(iv.length*26+46)/w),(ctx,w,h)=>{if(!S)return;
+  ctx.clearRect(0,0,w,h);const izq=8,der=8,arriba=26,fila=Math.min(26,(h-arriba-8)/iv.length),u=(w-izq-der)/T;geo={izq,u,arriba,fila};
+  ctx.font='600 11px '+GL.tok('--f-mono');ctx.textAlign='center';ctx.textBaseline='top';
+  for(let k=0;k<=T;k++){const x=izq+k*u;ctx.strokeStyle=GL.tok(k%2?'--grid':'--line');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,arriba-4);ctx.lineTo(x,h-4);ctx.stroke();
+    if(k%4===0){ctx.fillStyle=GL.tok('--muted');ctx.fillText(hora(k),Math.min(w-18,Math.max(18,x)),6);}}
+  iv.forEach(([s,f],i)=>{const y=arriba+i*fila+3,x=izq+s*u,ww=(f-s)*u;
+    let fill='--card',bor='--muted';
+    if(S.elegidas.includes(i)){fill='--c-enl-s';bor='--c-enl';}else if(S.descartadas.has(i)){fill='--paper';bor='--line';}
+    if(S.ultima===i)bor='--c-apl';
+    ctx.fillStyle=GL.tok(fill);ctx.strokeStyle=GL.tok(bor);ctx.lineWidth=S.ultima===i?3:1.6;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+1,y,ww-2,fila-6,5);else ctx.rect(x+1,y,ww-2,fila-6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=GL.tok(S.descartadas.has(i)?'--muted':'--ink');ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='600 11px '+GL.tok('--f-mono');
+    const t=hora(s)+'–'+hora(f);if(ctx.measureText(t).width<ww-8-(S.elegidas.includes(i)?26:0))ctx.fillText(t,x+5,y+(fila-6)/2+0.5);
+    if(S.elegidas.includes(i)){ctx.textAlign='right';ctx.fillStyle=GL.tok('--c-enl');ctx.font='700 11px '+GL.tok('--f-display');ctx.fillText('#'+(S.elegidas.indexOf(i)+1),x+ww-5,y+(fila-6)/2+0.5);}
+  });});
+function pintar(){
+  rc();
+  const res={};['ini','dur','cho','fin'].forEach(r=>res[r]=correr(r).length);const opt=res.fin;
+  let t='<div>'+S.msg+' <b>Turnos elegidos:</b> '+S.elegidas.length+' · <b>comparaciones:</b> '+GL.nf(S.comps)+'.</div>';
+  if(S.fin)t+='<div>'+(S.elegidas.length===opt?'<span class="ok">Óptimo: '+opt+' turnos.</span>':'<span class="warn">La regla «'+NOM[regla]+'» logró '+S.elegidas.length+'; el óptimo es '+opt+'.</span>')+'</div>';
+  t+='<table><thead><tr><th>Regla voraz</th><th class="n">turnos</th><th class="n">óptimo</th></tr></thead><tbody>'+
+    ['ini','dur','cho','fin'].map(r=>'<tr class="'+(r===regla?'sel':'')+'"><td>'+NOM[r]+'</td><td class="n '+(res[r]===opt?'bien':'mal')+'">'+res[r]+'</td><td class="n">'+opt+'</td></tr>').join('')+'</tbody></table>';
+  $('#c11l1-out').innerHTML=t;
+}
+raiz.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{regla=b.dataset.r;raiz.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));reiniciar();});
+$('#c11l1-paso').onclick=()=>{paso();pintar();};
+$('#c11l1-fin').onclick=()=>{let n=0;while(!S.fin&&n++<99)paso();pintar();};
+$('#c11l1-cero').onclick=reiniciar;
+$('#c11l1-set').onchange=e=>{const v=e.target.value;
+  if(v==='azar'){iv=[];for(let k=0;k<12;k++){const s=Math.floor(rnd()*21),d=1+Math.floor(rnd()*6);iv.push([s,Math.min(T,s+d)]);}}
+  else iv=SETS[v].map(x=>x.slice());
+  reiniciar();};
+let arr=null;
+c.addEventListener('pointerdown',ev=>{if(!geo)return;const r=c.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+  const i=Math.floor((y-geo.arriba)/geo.fila);if(i<0||i>=iv.length)return;const xs=geo.izq+iv[i][0]*geo.u,xf=geo.izq+iv[i][1]*geo.u;
+  if(x<xs-4||x>xf+6)return;arr={i,borde:x>xf-10,x0:x,s0:iv[i][0],f0:iv[i][1]};try{c.setPointerCapture(ev.pointerId);}catch(e){}});
+c.addEventListener('pointermove',ev=>{if(!arr)return;const r=c.getBoundingClientRect(),d=Math.round((ev.clientX-r.left-arr.x0)/geo.u);const v=iv[arr.i];
+  if(arr.borde){v[1]=Math.max(arr.s0+1,Math.min(T,arr.f0+d));}else{const L=arr.f0-arr.s0;v[0]=Math.max(0,Math.min(T-L,arr.s0+d));v[1]=v[0]+L;}reiniciar();});
+c.addEventListener('pointerup',()=>{arr=null;});
+reiniciar();
+})();
+</script>
+<script>
+(function(){
+/* GrafoLab: biblioteca mínima común de los labs de grafos del curso «Algoritmos y estructuras de datos» (capítulos 8 a 11).
+   Va copiada DENTRO de la IIFE de cada lab (el motor solo admite <script> en línea). Sin dependencias.
+   - GL.ciudad(): el grafo de Ciudad Ejemplo (8 barrios, 14 avenidas en km), con las coordenadas de la ficha.
+   - GL.dibujar(ctx,w,h,g,o): dibuja un grafo ajustado al lienzo. o.nodo(id) y o.arista(i) devuelven estilos.
+   - GL.tocar(g,x,y): el nodo bajo el dedo o el ratón (o null).
+   - GL.Monticulo(cmp): montículo binario con contador de comparaciones. */
+const GL=(function(){
+  const root=document.documentElement;
+  const tok=n=>getComputedStyle(root).getPropertyValue(n).trim();
+  const nf=(n,d=0)=>{if(n===Infinity)return '∞';if(!isFinite(n))return '—';const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0&&Number(Math.abs(n).toFixed(d))!==0?'−':'')+s.join(',');};
+  const NOMBRES={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const XY={C:[130,230],P:[90,70],M:[290,130],V:[290,290],D:[170,390],R:[470,210],E:[490,390],B:[610,70]};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  function ciudad(){
+    return {dirigido:false,
+      nodos:Object.keys(XY).map(id=>({id,x:XY[id][0],y:XY[id][1],nombre:NOMBRES[id]})),
+      aristas:AV.map(([u,v,w])=>({u,v,w}))};
+  }
+  function copia(g){return {dirigido:g.dirigido,nodos:g.nodos.map(n=>Object.assign({},n)),aristas:g.aristas.map(a=>Object.assign({},a))};}
+  /* Listas de adyacencia en el orden de las aristas: id -> [{v,w,i}] (i = índice de la arista). */
+  function vecinos(g){
+    const A={};g.nodos.forEach(n=>A[n.id]=[]);
+    g.aristas.forEach((a,i)=>{A[a.u].push({v:a.v,w:a.w,i});if(!g.dirigido)A[a.v].push({v:a.u,w:a.w,i});});
+    return A;
+  }
+  function nodo(g,id){return g.nodos.find(n=>n.id===id);}
+  /* Transformación que ajusta las coordenadas del grafo al lienzo, con la misma escala en x y en y. */
+  function ajuste(g,w,h,pad){
+    pad=pad||30;
+    if(!g.nodos.length&&!g.marco)return {X:x=>x,Y:y=>y,IX:x=>x,IY:y=>y,s:1};
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    if(g.marco){[x0,y0,x1,y1]=g.marco;}
+    g.nodos.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);});
+    const pb=pad+16;
+    const sx=(w-2*pad)/Math.max(1,x1-x0),sy=(h-pad-pb)/Math.max(1,y1-y0),s=Math.min(sx,sy,3);
+    const ox=(w-(x1-x0)*s)/2,oy=pad+((h-pad-pb)-(y1-y0)*s)/2;
+    return {X:x=>ox+(x-x0)*s,Y:y=>oy+(y-y0)*s,IX:px=>x0+(px-ox)/s,IY:py=>y0+(py-oy)/s,s};
+  }
+  function col(c){return c&&c.startsWith('--')?tok(c):c;}
+  /* Estilos por defecto. o.nodo(id) -> {relleno, borde, grosor, texto, sub, sub2}; o.arista(i) -> {color, ancho, guion, peso, oculta}. */
+  function dibujar(ctx,w,h,g,o){
+    o=o||{};
+    const T=ajuste(g,w,h,o.pad);g._T=T;
+    const R=o.radio||Math.max(13,Math.min(19,w/34));g._R=R;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap='round';
+    const fuente=tok('--f-display')||'sans-serif',mono=tok('--f-mono')||'monospace';
+    // aristas
+    g.aristas.forEach((a,i)=>{
+      const st=Object.assign({color:'--line',ancho:1.6,guion:null,peso:true},o.arista?o.arista(i,a)||{}:{});
+      if(st.oculta)return;
+      const A=nodo(g,a.u),B=nodo(g,a.v);if(!A||!B)return;
+      let x1=T.X(A.x),y1=T.Y(A.y),x2=T.X(B.x),y2=T.Y(B.y);
+      const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      // arco curvo si hay arista en sentido contrario (dirigido)
+      let curva=0;
+      if(g.dirigido&&g.aristas.some(b=>b.u===a.v&&b.v===a.u))curva=18;
+      const mx=(x1+x2)/2-uy*curva,my=(y1+y2)/2+ux*curva;
+      ctx.strokeStyle=col(st.color);ctx.lineWidth=st.ancho;ctx.setLineDash(st.guion||[]);
+      ctx.beginPath();
+      let ex=x2-ux*R,ey=y2-uy*R,sx=x1+ux*R,sy=y1+uy*R;
+      if(curva){
+        // puntos sobre la curva cuadrática, recortados por el radio
+        const q=t=>[(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2];
+        const tr=R/L;[sx,sy]=q(tr);[ex,ey]=q(1-tr*1.05);
+        ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+        const [px,py]=q(1-tr*1.05-0.08);var ax=ex-px,ay=ey-py,al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
+      }else{
+        ctx.moveTo(sx,sy);ctx.lineTo(g.dirigido?ex-ux*2:ex,g.dirigido?ey-uy*2:ey);ctx.stroke();
+        var ax=ux,ay=uy;
+      }
+      ctx.setLineDash([]);
+      if(g.dirigido){
+        const s=Math.max(8,st.ancho*3.2);
+        ctx.fillStyle=col(st.color);ctx.beginPath();
+        ctx.moveTo(ex,ey);ctx.lineTo(ex-ax*s-ay*s*0.55,ey-ay*s+ax*s*0.55);ctx.lineTo(ex-ax*s+ay*s*0.55,ey-ay*s-ax*s*0.55);ctx.closePath();ctx.fill();
+      }
+      if(st.peso&&a.w!==undefined&&o.pesos!==false){
+        const lx=curva?(x1+2*mx+x2)/4:(x1+x2)/2,ly=curva?(y1+2*my+y2)/4:(y1+y2)/2;
+        const t=st.textoPeso!==undefined?st.textoPeso:nf(a.w);
+        ctx.font='600 12px '+mono;const tw=ctx.measureText(t).width+8;
+        ctx.fillStyle=tok('--card');ctx.strokeStyle=col(st.color==='--line'?'--line':st.color);ctx.lineWidth=1;
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-9,tw,18,5);else ctx.rect(lx-tw/2,ly-9,tw,18);ctx.fill();ctx.stroke();
+        ctx.fillStyle=col(st.colorPeso||'--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,lx,ly+0.5);
+      }
+    });
+    // nodos
+    g.nodos.forEach(n=>{
+      const st=Object.assign({relleno:'--card',borde:'--muted',grosor:1.6,texto:'--ink'},o.nodo?o.nodo(n.id,n)||{}:{});
+      const x=T.X(n.x),y=T.Y(n.y);
+      ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fillStyle=col(st.relleno);ctx.fill();
+      ctx.lineWidth=st.grosor;ctx.strokeStyle=col(st.borde);ctx.stroke();
+      ctx.fillStyle=col(st.texto);ctx.textAlign='center';ctx.textBaseline='middle';
+      const et=st.etiqueta||n.id;
+      ctx.font='700 '+(et.length>2?11:13)+'px '+fuente;ctx.fillText(et,x,y+0.5);
+      if(st.sub!==undefined&&st.sub!==''){
+        ctx.font='600 12px '+mono;const t=String(st.sub);const tw=ctx.measureText(t).width+8;
+        const by=st.subArriba?y-R-11:y+R+11;
+        ctx.fillStyle=col(st.subFondo||'--paper');ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2,by-9,tw,18,5);else ctx.rect(x-tw/2,by-9,tw,18);ctx.fill();
+        ctx.fillStyle=col(st.subColor||'--ink');ctx.fillText(t,x,by+0.5);
+      }
+    });
+    return T;
+  }
+  function tocar(g,px,py){
+    const T=g._T,R=(g._R||16)+6;if(!T)return null;let mejor=null,dm=Infinity;
+    g.nodos.forEach(n=>{const d=Math.hypot(T.X(n.x)-px,T.Y(n.y)-py);if(d<R&&d<dm){dm=d;mejor=n.id;}});
+    return mejor;
+  }
+  function posEvento(c,ev){const r=c.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
+  /* Montículo binario de mínimos con contador de comparaciones. */
+  function Monticulo(cmp){
+    const a=[];let comps=0;
+    const menor=(i,j)=>{comps++;return cmp(a[i],a[j])<0;};
+    const sw=(i,j)=>{const t=a[i];a[i]=a[j];a[j]=t;};
+    return {
+      get tam(){return a.length;},get comps(){return comps;},datos:()=>a.slice(),
+      push(x){a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(menor(i,p)){sw(i,p);i=p;}else break;}},
+      pop(){if(!a.length)return undefined;const top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&menor(l,m))m=l;if(r<a.length&&menor(r,m))m=r;if(m===i)break;sw(i,m);i=m;}}return top;},
+      ordenados(){return a.slice().sort(cmp);}
+    };
+  }
+  /* Paleta de colores para componentes o grupos. */
+  const PALETA=['--c-red','--c-enl','--c-apl','--c-tra','--c-fis','--d-casa','--d-sis','--d-inet'];
+  return {tok,nf,NOMBRES,ciudad,copia,vecinos,nodo,ajuste,dibujar,tocar,posEvento,Monticulo,PALETA,col};
+})();
+
+const raiz=document.querySelector('[id="11-lab-2"]');
+const $=s=>raiz.querySelector(s);
+let S;
+const ver=ch=>ch===' '?'␣':ch==='\n'?'↵':ch;
+function reiniciar(){
+  const txt=$('#c11l2-t').value||'a',f={};for(const ch of txt)f[ch]=(f[ch]||0)+1;
+  let seq=0;const hojas=Object.keys(f).sort((a,b)=>f[a]-f[b]||(a<b?-1:1)).map(ch=>({w:f[ch],ch,id:seq++}));
+  const H=GL.Monticulo((a,b)=>a.w-b.w||a.id-b.id);hojas.forEach(h=>H.push(h));
+  S={txt,f,H,seq,uniones:0,ultimo:null,msg:hojas.length+' símbolos distintos: cada uno empieza como un árbol de una sola hoja, con su frecuencia como peso.'};
+  pintar();
+}
+function paso(){
+  if(S.H.tam<2)return;
+  const a=S.H.pop(),b=S.H.pop(),n={w:a.w+b.w,izq:a,der:b,id:S.seq++};S.H.push(n);S.uniones++;S.ultimo=n;
+  const et=x=>x.ch!==undefined?'«'+ver(x.ch)+'» ('+x.w+')':'un árbol de peso '+x.w;
+  S.msg='Une '+et(a)+' y '+et(b)+' en un árbol de peso '+n.w+'.'+(S.H.tam===1?' Queda un solo árbol: terminado.':'');
+}
+function codigos(n,p,out){if(n.ch!==undefined){out[n.ch]=p||'0';return out;}codigos(n.izq,p+'0',out);codigos(n.der,p+'1',out);return out;}
+function hojas(n){return n.ch!==undefined?1:hojas(n.izq)+hojas(n.der);}
+function alto(n){return n.ch!==undefined?0:1+Math.max(alto(n.izq),alto(n.der));}
+const c=$('#c11l2-c');
+const rc=Lab.canvasWidget(c,w=>{if(!S)return 0.5;const arb=S.H.ordenados();const hmax=Math.max(...arb.map(alto));return Math.min(1.2,(hmax*48+90)/w);},(ctx,w,h)=>{if(!S)return;
+  ctx.clearRect(0,0,w,h);const arb=S.H.ordenados(),tot=arb.reduce((s,t)=>s+hojas(t),0)+arb.length-1;
+  const u=w/Math.max(1,tot),nivel=Math.max(36,Math.min(56,(h-60)/Math.max(1,Math.max(...arb.map(alto)))));
+  let x0=0;const R=Math.max(11,Math.min(15,u*0.42));
+  const mono=GL.tok('--f-mono');
+  function dib(n,izq,prof){const hh=hojas(n),cx=izq+hh*u/2,cy=22+prof*nivel;
+    if(n.ch===undefined){const a=dib(n.izq,izq,prof+1),b=dib(n.der,izq+hojas(n.izq)*u,prof+1);
+      ctx.strokeStyle=GL.tok('--muted');ctx.lineWidth=1.5;[[a,'0'],[b,'1']].forEach(([p,l])=>{ctx.beginPath();ctx.moveTo(cx,cy+R);ctx.lineTo(p[0],p[1]-R);ctx.stroke();
+        ctx.fillStyle=GL.tok('--c-tra');ctx.font='700 11px '+mono;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l,(cx+p[0])/2+(l==='0'?-7:7),(cy+p[1])/2);});}
+    ctx.beginPath();ctx.arc(cx,cy,R,0,7);const hoja=n.ch!==undefined;
+    ctx.fillStyle=GL.tok(hoja?'--c-fis-s':(n===S.ultimo?'--c-apl-s':'--c-red-s'));ctx.fill();ctx.lineWidth=n===S.ultimo?3:1.6;ctx.strokeStyle=GL.tok(hoja?'--c-fis':(n===S.ultimo?'--c-apl':'--c-red'));ctx.stroke();
+    ctx.fillStyle=GL.tok('--ink');ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 11px '+mono;ctx.fillText(String(n.w),cx,cy+0.5);
+    if(hoja){ctx.font='700 13px '+mono;ctx.fillText(ver(n.ch),cx,cy+R+11);}
+    return [cx,cy];}
+  arb.forEach(t=>{dib(t,x0,0);x0+=(hojas(t)+1)*u;});
+});
+function pintar(){
+  rc();
+  const n=S.txt.length,k=Object.keys(S.f).length;let t='<div>'+S.msg+' <b>Uniones:</b> '+S.uniones+' de '+(k-1)+' · <b>comparaciones en el montículo:</b> '+S.H.comps+'.</div>';
+  let tab='';
+  if(S.H.tam===1){
+    const cod=codigos(S.H.datos()[0],'',{});const bits=Object.keys(S.f).reduce((s,ch)=>s+S.f[ch]*cod[ch].length,0);
+    const fijo=Math.max(1,Math.ceil(Math.log2(k)));
+    t+='<div><b>Huffman:</b> '+GL.nf(bits)+' bits ('+GL.nf(bits/n,2)+' por carácter). <b>Código fijo</b> de '+fijo+' bits: '+GL.nf(fijo*n)+' bits. <b>Un byte por carácter:</b> '+GL.nf(8*n)+' bits.</div><div><span class="ok">Ahorro frente al código fijo: '+GL.nf(100*(1-bits/(fijo*n)),1)+' %.</span> Los símbolos frecuentes quedan cerca de la raíz y reciben códigos cortos.</div>';
+    tab='<table><thead><tr><th>Símbolo</th><th class="n">veces</th><th>código</th><th class="n">bits</th></tr></thead><tbody>'+
+      Object.keys(S.f).sort((a,b)=>S.f[b]-S.f[a]||(a<b?-1:1)).map(ch=>'<tr><td>'+ver(ch)+'</td><td class="n">'+S.f[ch]+'</td><td>'+cod[ch]+'</td><td class="n">'+S.f[ch]*cod[ch].length+'</td></tr>').join('')+'</tbody></table>';
+  }else{
+    tab='<table><thead><tr><th>Símbolo</th><th class="n">veces</th></tr></thead><tbody>'+Object.keys(S.f).sort((a,b)=>S.f[b]-S.f[a]||(a<b?-1:1)).map(ch=>'<tr><td>'+ver(ch)+'</td><td class="n">'+S.f[ch]+'</td></tr>').join('')+'</tbody></table>';
+  }
+  $('#c11l2-tab').innerHTML=tab;$('#c11l2-out').innerHTML=t;
+}
+$('#c11l2-paso').onclick=()=>{paso();pintar();};
+$('#c11l2-fin').onclick=()=>{let n=0;while(S.H.tam>1&&n++<999)paso();pintar();};
+$('#c11l2-cero').onclick=reiniciar;
+$('#c11l2-t').oninput=reiniciar;
+reiniciar();
+})();
+</script>
+</body>
+</html>
