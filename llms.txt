@@ -1,0 +1,37 @@
+# Algoritmos y estructuras de datos
+
+> Ordenar, buscar, grafos y complejidad, con animaciones que se ejecutan paso a paso: análisis asintótico, divide y vencerás, tablas hash, árboles balanceados, montículos, recorridos y caminos mínimos, algoritmos voraces, programación dinámica y búsqueda en cadenas.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/algoritmos/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/algoritmos/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/algoritmos/temario.md)
+
+## Parte 1 · Medir y dividir
+
+- [01. Qué es un algoritmo](https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.md)
+- [02. Divide y vencerás](https://aaramirez.github.io/algoritmos/02-divide-y-venceras.md)
+- [03. Ordenamiento](https://aaramirez.github.io/algoritmos/03-ordenamiento.md)
+
+## Parte 2 · Estructuras de datos
+
+- [04. Estructuras lineales](https://aaramirez.github.io/algoritmos/04-estructuras-lineales.md)
+- [05. Tablas hash](https://aaramirez.github.io/algoritmos/05-tablas-hash.md)
+- [06. Árboles de búsqueda](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.md)
+- [07. Montículos](https://aaramirez.github.io/algoritmos/07-monticulos.md)
+
+## Parte 3 · Grafos
+
+- [08. Recorrer grafos](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.md)
+- [09. Caminos mínimos](https://aaramirez.github.io/algoritmos/09-caminos-minimos.md)
+- [10. Árboles generadores mínimos](https://aaramirez.github.io/algoritmos/10-arboles-generadores.md)
+
+## Parte 4 · Diseñar algoritmos
+
+- [11. Algoritmos voraces](https://aaramirez.github.io/algoritmos/11-algoritmos-voraces.md)
+- [12. Programación dinámica](https://aaramirez.github.io/algoritmos/12-programacion-dinamica.md)
+- [13. Búsqueda en cadenas](https://aaramirez.github.io/algoritmos/13-busqueda-en-cadenas.md)
+- [14. Problemas difíciles](https://aaramirez.github.io/algoritmos/14-problemas-dificiles.md)
