@@ -63,7 +63,7 @@ La propiedad habla de **todo** el subárbol, no solo de los hijos: en la figura,
 
 **Teorema 6.2** (el inorden está ordenado). El recorrido en inorden de un árbol binario de búsqueda visita las llaves en orden creciente.
 
-**Demostración · [Teorema 6.2](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-inorden).** Por inducción fuerte en el número de nodos $n$. Si $n = 0$, no hay nada que visitar. Si $n \ge 1$, sea $r$ la raíz. El inorden visita primero el subárbol izquierdo, después $r$ y después el subárbol derecho. Los dos subárboles son árboles binarios de búsqueda con menos de $n$ nodos, así que, por la hipótesis de inducción, cada uno se visita en orden creciente. Por la propiedad de búsqueda, toda llave de la izquierda es menor que la de $r$, y toda llave de la derecha, mayor. La concatenación de una lista creciente de llaves menores que $r$, la llave de $r$ y otra lista creciente de llaves mayores es creciente. $\blacksquare$
+**Demostración · [Teorema 6.2](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-inorden).** Por inducción fuerte en el número de nodos $n$. Si $n = 0$, no hay nada que visitar. Si $n \ge 1$, sea $r$ la raíz. El inorden visita primero el subárbol izquierdo, después $r$ y después el subárbol derecho. Los dos subárboles son árboles binarios de búsqueda con menos de $n$ nodos, así que, por la hipótesis de inducción, cada uno se visita en orden creciente. Por la propiedad de búsqueda, toda llave de la izquierda es menor que la de $r$, y toda llave de la derecha, mayor. La concatenación de una lista creciente de llaves menores que $r$, la llave de $r$ y otra lista creciente de llaves mayores es creciente.
 
 ∎
 
@@ -159,7 +159,7 @@ $$
 \frac{D(n)}{n+1} = \frac{D(n-1)}{n} + \frac{4}{n+1} - \frac{2}{n} = \sum_{k=1}^{n}\left(\frac{4}{k+1} - \frac{2}{k}\right) = 2H_n + \frac{4}{n+1} - 4.
 $$
 
-Así $D(n) = 2(n+1)H_n - 4n$, y el promedio es $C_n = 1 + D(n)/n = 2(1 + 1/n)H_n - 3$. Como $H_n = \ln n + O(1)$ y $2\ln n = (2 \ln 2)\log_2 n \approx 1{,}386\,\log_2 n$, se obtiene la segunda forma. $\blacksquare$
+Así $D(n) = 2(n+1)H_n - 4n$, y el promedio es $C_n = 1 + D(n)/n = 2(1 + 1/n)H_n - 3$. Como $H_n = \ln n + O(1)$ y $2\ln n = (2 \ln 2)\log_2 n \approx 1{,}386\,\log_2 n$, se obtiene la segunda forma.
 
 ∎
 
@@ -188,7 +188,7 @@ def rotar_der(z):
 
 **Lema 6.4** (una rotación conserva el orden). Una rotación cambia tres enlaces, cuesta $O(1)$ y el árbol resultante sigue siendo un árbol binario de búsqueda con el mismo inorden.
 
-**Demostración · [Lema 6.4](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rotacion).** Sean $A$ y $B$ los subárboles izquierdo y derecho de $y$, y $C$ el subárbol derecho de $z$. Antes de rotar, la propiedad de búsqueda dice que $A < y < B < z < C$ (cada letra representa todas sus llaves), y el inorden es $A, y, B, z, C$. Después, $y$ tiene a la izquierda $A$ y a la derecha a $z$, que tiene a la izquierda $B$ y a la derecha $C$: el inorden es otra vez $A, y, B, z, C$. Cada nodo sigue teniendo a su izquierda solo llaves menores y a su derecha solo mayores, así que el árbol sigue siendo de búsqueda. Cambian el hijo izquierdo de $z$, el derecho de $y$ y el del padre de $z$. $\blacksquare$
+**Demostración · [Lema 6.4](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rotacion).** Sean $A$ y $B$ los subárboles izquierdo y derecho de $y$, y $C$ el subárbol derecho de $z$. Antes de rotar, la propiedad de búsqueda dice que $A < y < B < z < C$ (cada letra representa todas sus llaves), y el inorden es $A, y, B, z, C$. Después, $y$ tiene a la izquierda $A$ y a la derecha a $z$, que tiene a la izquierda $B$ y a la derecha $C$: el inorden es otra vez $A, y, B, z, C$. Cada nodo sigue teniendo a su izquierda solo llaves menores y a su derecha solo mayores, así que el árbol sigue siendo de búsqueda. Cambian el hijo izquierdo de $z$, el derecho de $y$ y el del padre de $z$.
 
 ∎
 
@@ -204,7 +204,7 @@ La condición parece débil, porque los desniveles de un nivel se acumulan, pero
 
 Sea $\varphi = (1 + \sqrt5)/2 \approx 1{,}618$, que cumple $\varphi^2 = \varphi + 1$. Por inducción, $F_k \ge \varphi^{k-2}$ para $k \ge 1$: vale para $F_1 = 1 \ge \varphi^{-1}$ y $F_2 = 1 = \varphi^0$, y si vale para $k - 1$ y $k - 2$, entonces $F_k \ge \varphi^{k-3} + \varphi^{k-4} = \varphi^{k-4}(\varphi + 1) = \varphi^{k-2}$.
 
-Un AVL de altura $h$ con $n$ nodos cumple $n \ge N(h)$, así que $n + 1 \ge F_{h+3} \ge \varphi^{h+1}$, y tomando logaritmos, $h + 1 \le \log_\varphi(n + 1) = \log_2(n+1) / \log_2 \varphi$. Como $1/\log_2\varphi \approx 1{,}4404$, queda la cota. $\blacksquare$
+Un AVL de altura $h$ con $n$ nodos cumple $n \ge N(h)$, así que $n + 1 \ge F_{h+3} \ge \varphi^{h+1}$, y tomando logaritmos, $h + 1 \le \log_\varphi(n + 1) = \log_2(n+1) / \log_2 \varphi$. Como $1/\log_2\varphi \approx 1{,}4404$, queda la cota.
 
 ∎
 
@@ -412,7 +412,7 @@ Esa cantidad, sin contar al propio nodo, es su **altura negra** (*black-height*)
 
 **Demostración · [Teorema 6.8](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rn-altura).** Primero, por inducción en la altura de $v$: el subárbol de un nodo $v$ tiene al menos $2^{bn(v)} - 1$ nodos. Si $v$ es un hueco vacío, $bn(v) = 0$ y $2^0 - 1 = 0$. Si no, cada hijo tiene altura negra $bn(v)$ (si es rojo) o $bn(v) - 1$ (si es negro), y por hipótesis al menos $2^{bn(v)-1} - 1$ nodos; con $v$, son al menos $2(2^{bn(v)-1} - 1) + 1 = 2^{bn(v)} - 1$.
 
-Segundo, en el camino más largo de la raíz a un hueco, con $h + 1$ nodos además del hueco, no hay dos rojos seguidos y la raíz es negra, así que al menos la mitad de los nodos bajo la raíz, contando el hueco, son negros: $bn(\text{raíz}) \ge h/2$. Con lo anterior, $n \ge 2^{h/2} - 1$, y despejando, $h \le 2\log_2(n+1)$. $\blacksquare$
+Segundo, en el camino más largo de la raíz a un hueco, con $h + 1$ nodos además del hueco, no hay dos rojos seguidos y la raíz es negra, así que al menos la mitad de los nodos bajo la raíz, contando el hueco, son negros: $bn(\text{raíz}) \ge h/2$. Con lo anterior, $n \ge 2^{h/2} - 1$, y despejando, $h \le 2\log_2(n+1)$.
 
 ∎
 
@@ -504,7 +504,7 @@ $$
 n \;\ge\; 1 + (t-1)\sum_{i=1}^{h} 2t^{i-1} \;=\; 1 + 2(t-1)\frac{t^h - 1}{t - 1} \;=\; 2t^h - 1.
 $$
 
-Despejando, $t^h \le (n+1)/2$. $\blacksquare$
+Despejando, $t^h \le (n+1)/2$.
 
 ∎
 

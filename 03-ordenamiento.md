@@ -54,7 +54,7 @@ El costo depende de cuánto desorden haya, y hay una forma exacta de medirlo. Un
 
 **Teorema 3.1** (la inserción y las inversiones). Si la lista tiene $I$ inversiones, la inserción hace exactamente $I$ desplazamientos y entre $I$ y $I + n - 1$ comparaciones. Por eso su costo es $\Theta(n + I)$: $\Theta(n)$ en el mejor caso y $\Theta(n^2)$ en el peor y en el caso medio.
 
-**Demostración · [Teorema 3.1](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-inversiones).** Cada desplazamiento mueve $a[j]$ una posición a la derecha, por encima de $x$, con $a[j] > x$ y $a[j]$ antes que $x$: deshace exactamente una inversión, la del par $(a[j], x)$, y no crea ni deshace ninguna otra, porque el orden relativo de los demás pares no cambia. Al final no queda ninguna, así que hubo $I$ desplazamientos. En cada vuelta $i$, cada comparación que da «mayor» produce un desplazamiento, y a lo sumo una comparación da «menor o igual» y detiene el ciclo: el total está entre $I$ e $I + n - 1$. Con $I = 0$ el costo es $n - 1$; con la lista invertida, $I = n(n-1)/2$. Si todas las permutaciones son igual de probables, cada uno de los $\binom{n}{2}$ pares está invertido con probabilidad $1/2$, y el valor esperado es $n(n-1)/4$, todavía cuadrático. $\blacksquare$
+**Demostración · [Teorema 3.1](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-inversiones).** Cada desplazamiento mueve $a[j]$ una posición a la derecha, por encima de $x$, con $a[j] > x$ y $a[j]$ antes que $x$: deshace exactamente una inversión, la del par $(a[j], x)$, y no crea ni deshace ninguna otra, porque el orden relativo de los demás pares no cambia. Al final no queda ninguna, así que hubo $I$ desplazamientos. En cada vuelta $i$, cada comparación que da «mayor» produce un desplazamiento, y a lo sumo una comparación da «menor o igual» y detiene el ciclo: el total está entre $I$ e $I + n - 1$. Con $I = 0$ el costo es $n - 1$; con la lista invertida, $I = n(n-1)/2$. Si todas las permutaciones son igual de probables, cada uno de los $\binom{n}{2}$ pares está invertido con probabilidad $1/2$, y el valor esperado es $n(n-1)/4$, todavía cuadrático.
 
 ∎
 
@@ -248,7 +248,7 @@ $$
 \mathbb{E}[C_n] = \sum_{d=1}^{n-1} (n-d)\,\frac{2}{d+1} = 2\sum_{k=2}^{n} \frac{n+1-k}{k} = 2(n+1)(H_n - 1) - 2(n-1) = 2(n+1)H_n - 4n.
 $$
 
-Como $H_n \le 1 + \ln n$, queda $\mathbb{E}[C_n] \le 2(n+1)(1 + \ln n) - 4n = 2n\ln n + (2\ln n + 2 - 2n) \le 2n\ln n$, porque $\ln n + 1 \le n$ para todo $n \ge 1$. $\blacksquare$
+Como $H_n \le 1 + \ln n$, queda $\mathbb{E}[C_n] \le 2(n+1)(1 + \ln n) - 4n = 2n\ln n + (2\ln n + 2 - 2n) \le 2n\ln n$, porque $\ln n + 1 \le n$ para todo $n \ge 1$.
 
 ∎
 
@@ -385,7 +385,7 @@ La herramienta es el **árbol de decisión** (*decision tree*). Fija $n$ y piens
 Para el orden: los $n/2$ factores más grandes de $n!$ valen al menos $n/2$ cada uno, así que $n! \ge (n/2)^{n/2}$ y
 
 $$
-\log_2 n! \;\ge\; \frac{n}{2}\log_2 \frac{n}{2} \;=\; \frac{n}{2}\log_2 n - \frac{n}{2} \;=\; \Omega(n \log n). \qquad \blacksquare
+\log_2 n! \;\ge\; \frac{n}{2}\log_2 \frac{n}{2} \;=\; \frac{n}{2}\log_2 n - \frac{n}{2} \;=\; \Omega(n \log n).
 $$
 
 ∎
@@ -438,7 +438,7 @@ La salida para llaves con un rango grande es ordenar **cifra por cifra**. El **r
 
 **Teorema 3.4** (corrección y costo del radix LSD). Si las llaves tienen $d$ cifras en base $k$ y cada pasada es un ordenamiento estable por una cifra, después de la pasada $t$ la lista está ordenada según las $t$ últimas cifras. Con conteo en cada pasada, el costo total es $\Theta(d(n + k))$.
 
-**Demostración · [Teorema 3.4](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-radix).** Por inducción en $t$. Tras la pasada 1, la lista está ordenada por la última cifra. Supongamos que tras la pasada $t - 1$ está ordenada por las $t - 1$ últimas cifras, y toma dos llaves $x$ e $y$. Si su cifra $t$ (contando desde la derecha) es distinta, la pasada $t$ las deja en el orden de esa cifra, que es el orden según las $t$ últimas. Si es igual, la pasada, por ser estable, las deja en el orden en que estaban, que por hipótesis es el de las $t - 1$ últimas cifras, y con la cifra $t$ igual, también el de las $t$ últimas. Cada pasada de conteo cuesta $\Theta(n + k)$, y hay $d$. $\blacksquare$
+**Demostración · [Teorema 3.4](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-radix).** Por inducción en $t$. Tras la pasada 1, la lista está ordenada por la última cifra. Supongamos que tras la pasada $t - 1$ está ordenada por las $t - 1$ últimas cifras, y toma dos llaves $x$ e $y$. Si su cifra $t$ (contando desde la derecha) es distinta, la pasada $t$ las deja en el orden de esa cifra, que es el orden según las $t$ últimas. Si es igual, la pasada, por ser estable, las deja en el orden en que estaban, que por hipótesis es el de las $t - 1$ últimas cifras, y con la cifra $t$ igual, también el de las $t$ últimas. Cada pasada de conteo cuesta $\Theta(n + k)$, y hay $d$.
 
 ∎
 

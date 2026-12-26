@@ -403,7 +403,7 @@ $$
 
 **Mantenimiento.** Supongamos que $I$ vale y que $lo < hi$. Entonces $m = \lfloor (lo + hi)/2 \rfloor$ cumple $lo \le m < hi$. Hay tres casos. - Si $A[m] < x$, por el orden $A[i] \le A[m] < x$ para todo $i \le m$, y el programa hace $lo \leftarrow m + 1$: todos los índices menores que el nuevo $lo$ tienen $A[i] < x$. Además $m + 1 \le hi$. La parte de $hi$ no cambia, así que $I$ sigue valiendo. - Si $A[m] > x$, por el mismo argumento $A[i] \ge A[m] > x$ para todo $i \ge m$, y el programa hace $hi \leftarrow m$, con $lo \le m$: $I$ sigue valiendo. - Si $A[m] = x$, el programa devuelve $m$, que es una respuesta correcta.
 
-**Terminación.** Sea $v = hi - lo$, un natural por $I$. En el primer caso el nuevo valor es $hi - m - 1 < hi - lo$ porque $m \ge lo$; en el segundo, $m - lo < hi - lo$ porque $m < hi$. La variante baja estrictamente en cada vuelta que no devuelve, así que el ciclo termina. Si termina sin devolver, es porque $lo \ge hi$, y con $I$, $lo = hi$. Entonces todo índice $i$ cumple $i < lo$ o $i \ge hi$, y en los dos casos $A[i] \ne x$: $x$ no aparece y devolver $-1$ es correcto. $\blacksquare$
+**Terminación.** Sea $v = hi - lo$, un natural por $I$. En el primer caso el nuevo valor es $hi - m - 1 < hi - lo$ porque $m \ge lo$; en el segundo, $m - lo < hi - lo$ porque $m < hi$. La variante baja estrictamente en cada vuelta que no devuelve, así que el ciclo termina. Si termina sin devolver, es porque $lo \ge hi$, y con $I$, $lo = hi$. Entonces todo índice $i$ cumple $i < lo$ o $i \ge hi$, y en los dos casos $A[i] \ne x$: $x$ no aparece y devolver $-1$ es correcto.
 
 ∎
 
@@ -454,7 +454,7 @@ Con el catálogo de 200, son 100,5 comparaciones en promedio. Para la búsqueda 
 
 Por inducción, después de $k$ vueltas el tamaño es a lo sumo $\lfloor n/2^k \rfloor$ (se usa que $\lfloor \lfloor n/2^k \rfloor / 2 \rfloor = \lfloor n/2^{k+1} \rfloor$). La vuelta $k+1$ solo se hace si el tamaño es al menos 1, es decir, si $2^k \le n$, o sea $k \le \log_2 n$. Entonces la última vuelta posible tiene número $k + 1$ con $k = \lfloor \log_2 n \rfloor$.
 
-Si la llave es menor que todos los elementos, cada vuelta toma la zona izquierda, de tamaño exactamente $\lfloor s/2 \rfloor$: tras $k$ vueltas queda $\lfloor n/2^k \rfloor$, que es positivo mientras $2^k \le n$. Se hacen exactamente $\lfloor \log_2 n \rfloor + 1$ vueltas. $\blacksquare$
+Si la llave es menor que todos los elementos, cada vuelta toma la zona izquierda, de tamaño exactamente $\lfloor s/2 \rfloor$: tras $k$ vueltas queda $\lfloor n/2^k \rfloor$, que es positivo mientras $2^k \le n$. Se hacen exactamente $\lfloor \log_2 n \rfloor + 1$ vueltas.
 
 ∎
 
@@ -626,7 +626,7 @@ En la práctica, muchas comparaciones se resuelven con límites.
 
 **Proposición 1.5** (criterio del límite). Si existe $L = \lim_{n\to\infty} f(n)/g(n)$ (finito o infinito), entonces: si $0 < L < \infty$, $f = \Theta(g)$; si $L = 0$, $f = o(g)$; si $L = \infty$, $f = \omega(g)$.
 
-**Demostración · [Proposición 1.5](https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.html#a1-limites).** Si $0 < L < \infty$, por la definición de límite con $\varepsilon = L/2$ hay un $n_0$ a partir del cual $L/2 \le f(n)/g(n) \le 3L/2$; multiplicando por $g(n) > 0$ se obtiene $\Theta$ con $c_1 = L/2$ y $c_2 = 3L/2$. Si $L = 0$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) < c$, que es la definición de $o$. Si $L = \infty$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) > c$, que es la de $\omega$. $\blacksquare$
+**Demostración · [Proposición 1.5](https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.html#a1-limites).** Si $0 < L < \infty$, por la definición de límite con $\varepsilon = L/2$ hay un $n_0$ a partir del cual $L/2 \le f(n)/g(n) \le 3L/2$; multiplicando por $g(n) > 0$ se obtiene $\Theta$ con $c_1 = L/2$ y $c_2 = 3L/2$. Si $L = 0$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) < c$, que es la definición de $o$. Si $L = \infty$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) > c$, que es la de $\omega$.
 
 ∎
 
@@ -859,7 +859,7 @@ def mergesort(lista):
 
 Al inicio, `salida` está vacía y la afirmación es trivial. En cada vuelta se agrega el menor entre $a[i]$ y $b[j]$; como $a$ y $b$ están ordenadas, ese elemento es menor o igual que todos los que quedan en las dos listas, así que `salida` sigue ordenada y sigue teniendo los menores. El ciclo termina porque $i + j$ crece en cada vuelta. Al salir, una de las listas se agotó y lo que queda de la otra está ordenado y es mayor o igual que todo lo de `salida`: pegarlo al final da una lista ordenada con todos los elementos.
 
-Cada comparación coloca un elemento en `salida`, y la última posición se llena siempre sin comparar (cuando una lista se agota, el resto se copia), así que hay a lo sumo $|a| + |b| - 1$ comparaciones. $\blacksquare$
+Cada comparación coloca un elemento en `salida`, y la última posición se llena siempre sin comparar (cuando una lista se agota, el resto se copia), así que hay a lo sumo $|a| + |b| - 1$ comparaciones.
 
 ∎
 
@@ -986,7 +986,7 @@ $$
 T(n) \le 2\cdot 2\lfloor n/2\rfloor \log_2\lfloor n/2\rfloor + n \le 2n\log_2(n/2) + n = 2n\log_2 n - 2n + n \le 2n \log_2 n.
 $$
 
-El último paso usa $-2n + n = -n \le 0$. $\blacksquare$
+El último paso usa $-2n + n = -n \le 0$.
 
 ∎
 
@@ -1133,7 +1133,7 @@ Lo sorprendente es el paso 3: aunque la franja puede tener casi todos los puntos
 
 **Lema 2.4** (pocos puntos en la franja). Si dos puntos de la franja están a distancia menor que $\delta$, entre ellos hay a lo sumo seis puntos en el orden por $y$. Por eso basta comparar cada punto con los siete que lo siguen.
 
-**Demostración · [Lema 2.4](https://aaramirez.github.io/algoritmos/02-divide-y-venceras.html#a2-franja).** Sea $p$ un punto de la franja y $q$ uno posterior en el orden por $y$ con $d(p, q) < \delta$. Entonces $q$ está en el rectángulo $R$ de ancho $2\delta$ (la franja) y alto $\delta$ cuyo borde inferior pasa por $p$. Partamos $R$ en ocho cuadrados de lado $\delta/2$, cuatro de cada lado de la recta, y **asignemos** cada punto de $R$ a un cuadrado de su propia mitad: los de la mitad izquierda, a uno de los cuatro cuadrados izquierdos, y los de la derecha, a uno de los derechos. Un punto que está justo sobre la recta (o en el borde entre dos cuadrados) toca a varios cuadrados, pero va a uno solo, del lado de la mitad a la que pertenece. Dos puntos asignados a un mismo cuadrado estarían a distancia a lo sumo $\delta/\sqrt{2} < \delta$, la diagonal del cuadrado; pero los dos serían de la misma mitad, donde todas las distancias son al menos $\delta$. Así que cada cuadrado recibe a lo sumo un punto, y $R$ tiene a lo sumo 8, contando a $p$. Todo punto entre $p$ y $q$ en el orden por $y$ también está en $R$, así que hay a lo sumo seis, y $q$ está entre los siete siguientes de $p$. $\blacksquare$
+**Demostración · [Lema 2.4](https://aaramirez.github.io/algoritmos/02-divide-y-venceras.html#a2-franja).** Sea $p$ un punto de la franja y $q$ uno posterior en el orden por $y$ con $d(p, q) < \delta$. Entonces $q$ está en el rectángulo $R$ de ancho $2\delta$ (la franja) y alto $\delta$ cuyo borde inferior pasa por $p$. Partamos $R$ en ocho cuadrados de lado $\delta/2$, cuatro de cada lado de la recta, y **asignemos** cada punto de $R$ a un cuadrado de su propia mitad: los de la mitad izquierda, a uno de los cuatro cuadrados izquierdos, y los de la derecha, a uno de los derechos. Un punto que está justo sobre la recta (o en el borde entre dos cuadrados) toca a varios cuadrados, pero va a uno solo, del lado de la mitad a la que pertenece. Dos puntos asignados a un mismo cuadrado estarían a distancia a lo sumo $\delta/\sqrt{2} < \delta$, la diagonal del cuadrado; pero los dos serían de la misma mitad, donde todas las distancias son al menos $\delta$. Así que cada cuadrado recibe a lo sumo un punto, y $R$ tiene a lo sumo 8, contando a $p$. Todo punto entre $p$ y $q$ en el orden por $y$ también está en $R$, así que hay a lo sumo seis, y $q$ está entre los siete siguientes de $p$.
 
 ∎
 
@@ -1169,7 +1169,7 @@ $$
 3\Big(\Big\lceil \frac{1}{2}\Big\lceil \frac{n}{5} \Big\rceil \Big\rceil - 2\Big) \ \ge\ \frac{3n}{10} - 6
 $$
 
-elementos mayores que $p$. El argumento para los menores es simétrico. El lado que se descarta tiene al menos $3n/10 - 6$ elementos, así que el que queda tiene a lo sumo $n - (3n/10 - 6) = 7n/10 + 6$. $\blacksquare$
+elementos mayores que $p$. El argumento para los menores es simétrico. El lado que se descarta tiene al menos $3n/10 - 6$ elementos, así que el que queda tiene a lo sumo $n - (3n/10 - 6) = 7n/10 + 6$.
 
 ∎
 
@@ -1187,7 +1187,7 @@ $$
 T(n) \le c\Big(\frac{n}{5} + 1\Big) + c\Big(\frac{7n}{10} + 6\Big) + a\,n = \frac{9cn}{10} + 7c + a\,n.
 $$
 
-Esto es a lo sumo $cn$ si $\frac{cn}{10} - 7c - an \ge 0$, es decir, si $c\,(n - 70) \ge 10an$. Para $n \ge 140$ vale $n - 70 \ge n/2$, y con $c = 20a$ queda $c\,(n-70) \ge 10an$. Tomando $n_1 \ge 140$, la inducción cierra y $T(n) = O(n)$. $\blacksquare$
+Esto es a lo sumo $cn$ si $\frac{cn}{10} - 7c - an \ge 0$, es decir, si $c\,(n - 70) \ge 10an$. Para $n \ge 140$ vale $n - 70 \ge n/2$, y con $c = 20a$ queda $c\,(n-70) \ge 10an$. Tomando $n_1 \ge 140$, la inducción cierra y $T(n) = O(n)$.
 
 ∎
 
@@ -1294,7 +1294,7 @@ El costo depende de cuánto desorden haya, y hay una forma exacta de medirlo. Un
 
 **Teorema 3.1** (la inserción y las inversiones). Si la lista tiene $I$ inversiones, la inserción hace exactamente $I$ desplazamientos y entre $I$ y $I + n - 1$ comparaciones. Por eso su costo es $\Theta(n + I)$: $\Theta(n)$ en el mejor caso y $\Theta(n^2)$ en el peor y en el caso medio.
 
-**Demostración · [Teorema 3.1](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-inversiones).** Cada desplazamiento mueve $a[j]$ una posición a la derecha, por encima de $x$, con $a[j] > x$ y $a[j]$ antes que $x$: deshace exactamente una inversión, la del par $(a[j], x)$, y no crea ni deshace ninguna otra, porque el orden relativo de los demás pares no cambia. Al final no queda ninguna, así que hubo $I$ desplazamientos. En cada vuelta $i$, cada comparación que da «mayor» produce un desplazamiento, y a lo sumo una comparación da «menor o igual» y detiene el ciclo: el total está entre $I$ e $I + n - 1$. Con $I = 0$ el costo es $n - 1$; con la lista invertida, $I = n(n-1)/2$. Si todas las permutaciones son igual de probables, cada uno de los $\binom{n}{2}$ pares está invertido con probabilidad $1/2$, y el valor esperado es $n(n-1)/4$, todavía cuadrático. $\blacksquare$
+**Demostración · [Teorema 3.1](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-inversiones).** Cada desplazamiento mueve $a[j]$ una posición a la derecha, por encima de $x$, con $a[j] > x$ y $a[j]$ antes que $x$: deshace exactamente una inversión, la del par $(a[j], x)$, y no crea ni deshace ninguna otra, porque el orden relativo de los demás pares no cambia. Al final no queda ninguna, así que hubo $I$ desplazamientos. En cada vuelta $i$, cada comparación que da «mayor» produce un desplazamiento, y a lo sumo una comparación da «menor o igual» y detiene el ciclo: el total está entre $I$ e $I + n - 1$. Con $I = 0$ el costo es $n - 1$; con la lista invertida, $I = n(n-1)/2$. Si todas las permutaciones son igual de probables, cada uno de los $\binom{n}{2}$ pares está invertido con probabilidad $1/2$, y el valor esperado es $n(n-1)/4$, todavía cuadrático.
 
 ∎
 
@@ -1488,7 +1488,7 @@ $$
 \mathbb{E}[C_n] = \sum_{d=1}^{n-1} (n-d)\,\frac{2}{d+1} = 2\sum_{k=2}^{n} \frac{n+1-k}{k} = 2(n+1)(H_n - 1) - 2(n-1) = 2(n+1)H_n - 4n.
 $$
 
-Como $H_n \le 1 + \ln n$, queda $\mathbb{E}[C_n] \le 2(n+1)(1 + \ln n) - 4n = 2n\ln n + (2\ln n + 2 - 2n) \le 2n\ln n$, porque $\ln n + 1 \le n$ para todo $n \ge 1$. $\blacksquare$
+Como $H_n \le 1 + \ln n$, queda $\mathbb{E}[C_n] \le 2(n+1)(1 + \ln n) - 4n = 2n\ln n + (2\ln n + 2 - 2n) \le 2n\ln n$, porque $\ln n + 1 \le n$ para todo $n \ge 1$.
 
 ∎
 
@@ -1625,7 +1625,7 @@ La herramienta es el **árbol de decisión** (*decision tree*). Fija $n$ y piens
 Para el orden: los $n/2$ factores más grandes de $n!$ valen al menos $n/2$ cada uno, así que $n! \ge (n/2)^{n/2}$ y
 
 $$
-\log_2 n! \;\ge\; \frac{n}{2}\log_2 \frac{n}{2} \;=\; \frac{n}{2}\log_2 n - \frac{n}{2} \;=\; \Omega(n \log n). \qquad \blacksquare
+\log_2 n! \;\ge\; \frac{n}{2}\log_2 \frac{n}{2} \;=\; \frac{n}{2}\log_2 n - \frac{n}{2} \;=\; \Omega(n \log n).
 $$
 
 ∎
@@ -1678,7 +1678,7 @@ La salida para llaves con un rango grande es ordenar **cifra por cifra**. El **r
 
 **Teorema 3.4** (corrección y costo del radix LSD). Si las llaves tienen $d$ cifras en base $k$ y cada pasada es un ordenamiento estable por una cifra, después de la pasada $t$ la lista está ordenada según las $t$ últimas cifras. Con conteo en cada pasada, el costo total es $\Theta(d(n + k))$.
 
-**Demostración · [Teorema 3.4](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-radix).** Por inducción en $t$. Tras la pasada 1, la lista está ordenada por la última cifra. Supongamos que tras la pasada $t - 1$ está ordenada por las $t - 1$ últimas cifras, y toma dos llaves $x$ e $y$. Si su cifra $t$ (contando desde la derecha) es distinta, la pasada $t$ las deja en el orden de esa cifra, que es el orden según las $t$ últimas. Si es igual, la pasada, por ser estable, las deja en el orden en que estaban, que por hipótesis es el de las $t - 1$ últimas cifras, y con la cifra $t$ igual, también el de las $t$ últimas. Cada pasada de conteo cuesta $\Theta(n + k)$, y hay $d$. $\blacksquare$
+**Demostración · [Teorema 3.4](https://aaramirez.github.io/algoritmos/03-ordenamiento.html#a3-radix).** Por inducción en $t$. Tras la pasada 1, la lista está ordenada por la última cifra. Supongamos que tras la pasada $t - 1$ está ordenada por las $t - 1$ últimas cifras, y toma dos llaves $x$ e $y$. Si su cifra $t$ (contando desde la derecha) es distinta, la pasada $t$ las deja en el orden de esa cifra, que es el orden según las $t$ últimas. Si es igual, la pasada, por ser estable, las deja en el orden en que estaban, que por hipótesis es el de las $t - 1$ últimas cifras, y con la cifra $t$ igual, también el de las $t$ últimas. Cada pasada de conteo cuesta $\Theta(n + k)$, y hay $d$.
 
 ∎
 
@@ -1897,7 +1897,7 @@ $$
 \sum_{j=0}^{J} 2^j = 2^{J+1} - 1 \le 2(n - 1) - 1 < 2n.
 $$
 
-Sumando las escrituras, el costo total es menor que $n + 2n = 3n$. $\blacksquare$
+Sumando las escrituras, el costo total es menor que $n + 2n = 3n$.
 
 ∎
 
@@ -2041,7 +2041,7 @@ La corrección descansa en un invariante, como los del capítulo 1, pero de una 
 
 **Demostración · [Teorema 4.2](https://aaramirez.github.io/algoritmos/04-estructuras-lineales.html#c4-centinela).** En `insertar_despues`, sea $q$ el valor de `p.sig` antes de la operación; por $I$, `q.ant` $= p$. Al terminar: `n.ant` $= p$ y `p.sig` $= n$, así que `n.ant.sig` $= n$; `n.sig` $= q$ y `q.ant` $= n$, así que `n.sig.ant` $= n$. Para $p$: `p.sig.ant` $=$ `n.ant` $= p$, y `p.ant` no cambió. Para $q$: `q.ant.sig` $=$ `n.sig` $= q$, y `q.sig` no cambió. Ningún otro nodo cambió. Si $p = q$ (la lista estaba vacía y $p = c$), los dos argumentos valen a la vez, porque `p.sig` y `p.ant` pasan a ser $n$.
 
-En `borrar(n)`, sean $a$ = `n.ant` y $s$ = `n.sig`. Después, `a.sig` $= s$ y `s.ant` $= a$, así que $a$ y $s$ siguen cumpliendo $I$ entre ellos, y $n$ ya no es parte de la estructura. Si $a = s$, se trata de $c$ con un solo nodo de datos, y queda `c.sig` $=$ `c.ant` $= c$. $\blacksquare$
+En `borrar(n)`, sean $a$ = `n.ant` y $s$ = `n.sig`. Después, `a.sig` $= s$ y `s.ant` $= a$, así que $a$ y $s$ siguen cumpliendo $I$ entre ellos, y $n$ ya no es parte de la estructura. Si $a = s$, se trata de $c$ con un solo nodo de datos, y queda `c.sig` $=$ `c.ant` $= c$.
 
 ∎
 
@@ -2075,7 +2075,7 @@ La pila lo decide en una pasada: cada signo que abre se apila, y cada uno que ci
 
 **Si la acepta, está balanceada.** Por inducción en el largo. La cadena vacía está balanceada. Si $w$ no es vacía y se acepta, su primer signo abre (si cerrara, fallaría con la pila vacía). Sea $j$ el primer momento en que la pila vuelve a quedar vacía, que existe porque al final está vacía. Hasta ahí, el primer signo nunca salió de la pila, así que el signo de la posición $j$ es su pareja y $w = (u)v$ (o con corchetes o llaves). Al leer $u$, la pila nunca bajó del primer signo, así que el verificador acepta $u$ por sí sola; también acepta $v$, que empieza y termina con la pila vacía. Las dos son más cortas que $w$: por hipótesis están balanceadas, y entonces $w$ también.
 
-Cada carácter provoca a lo sumo una operación de pila de costo $\Theta(1)$. $\blacksquare$
+Cada carácter provoca a lo sumo una operación de pila de costo $\Theta(1)$.
 
 ∎
 
@@ -2890,7 +2890,7 @@ La propiedad habla de **todo** el subárbol, no solo de los hijos: en la figura,
 
 **Teorema 6.2** (el inorden está ordenado). El recorrido en inorden de un árbol binario de búsqueda visita las llaves en orden creciente.
 
-**Demostración · [Teorema 6.2](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-inorden).** Por inducción fuerte en el número de nodos $n$. Si $n = 0$, no hay nada que visitar. Si $n \ge 1$, sea $r$ la raíz. El inorden visita primero el subárbol izquierdo, después $r$ y después el subárbol derecho. Los dos subárboles son árboles binarios de búsqueda con menos de $n$ nodos, así que, por la hipótesis de inducción, cada uno se visita en orden creciente. Por la propiedad de búsqueda, toda llave de la izquierda es menor que la de $r$, y toda llave de la derecha, mayor. La concatenación de una lista creciente de llaves menores que $r$, la llave de $r$ y otra lista creciente de llaves mayores es creciente. $\blacksquare$
+**Demostración · [Teorema 6.2](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-inorden).** Por inducción fuerte en el número de nodos $n$. Si $n = 0$, no hay nada que visitar. Si $n \ge 1$, sea $r$ la raíz. El inorden visita primero el subárbol izquierdo, después $r$ y después el subárbol derecho. Los dos subárboles son árboles binarios de búsqueda con menos de $n$ nodos, así que, por la hipótesis de inducción, cada uno se visita en orden creciente. Por la propiedad de búsqueda, toda llave de la izquierda es menor que la de $r$, y toda llave de la derecha, mayor. La concatenación de una lista creciente de llaves menores que $r$, la llave de $r$ y otra lista creciente de llaves mayores es creciente.
 
 ∎
 
@@ -2986,7 +2986,7 @@ $$
 \frac{D(n)}{n+1} = \frac{D(n-1)}{n} + \frac{4}{n+1} - \frac{2}{n} = \sum_{k=1}^{n}\left(\frac{4}{k+1} - \frac{2}{k}\right) = 2H_n + \frac{4}{n+1} - 4.
 $$
 
-Así $D(n) = 2(n+1)H_n - 4n$, y el promedio es $C_n = 1 + D(n)/n = 2(1 + 1/n)H_n - 3$. Como $H_n = \ln n + O(1)$ y $2\ln n = (2 \ln 2)\log_2 n \approx 1{,}386\,\log_2 n$, se obtiene la segunda forma. $\blacksquare$
+Así $D(n) = 2(n+1)H_n - 4n$, y el promedio es $C_n = 1 + D(n)/n = 2(1 + 1/n)H_n - 3$. Como $H_n = \ln n + O(1)$ y $2\ln n = (2 \ln 2)\log_2 n \approx 1{,}386\,\log_2 n$, se obtiene la segunda forma.
 
 ∎
 
@@ -3015,7 +3015,7 @@ def rotar_der(z):
 
 **Lema 6.4** (una rotación conserva el orden). Una rotación cambia tres enlaces, cuesta $O(1)$ y el árbol resultante sigue siendo un árbol binario de búsqueda con el mismo inorden.
 
-**Demostración · [Lema 6.4](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rotacion).** Sean $A$ y $B$ los subárboles izquierdo y derecho de $y$, y $C$ el subárbol derecho de $z$. Antes de rotar, la propiedad de búsqueda dice que $A < y < B < z < C$ (cada letra representa todas sus llaves), y el inorden es $A, y, B, z, C$. Después, $y$ tiene a la izquierda $A$ y a la derecha a $z$, que tiene a la izquierda $B$ y a la derecha $C$: el inorden es otra vez $A, y, B, z, C$. Cada nodo sigue teniendo a su izquierda solo llaves menores y a su derecha solo mayores, así que el árbol sigue siendo de búsqueda. Cambian el hijo izquierdo de $z$, el derecho de $y$ y el del padre de $z$. $\blacksquare$
+**Demostración · [Lema 6.4](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rotacion).** Sean $A$ y $B$ los subárboles izquierdo y derecho de $y$, y $C$ el subárbol derecho de $z$. Antes de rotar, la propiedad de búsqueda dice que $A < y < B < z < C$ (cada letra representa todas sus llaves), y el inorden es $A, y, B, z, C$. Después, $y$ tiene a la izquierda $A$ y a la derecha a $z$, que tiene a la izquierda $B$ y a la derecha $C$: el inorden es otra vez $A, y, B, z, C$. Cada nodo sigue teniendo a su izquierda solo llaves menores y a su derecha solo mayores, así que el árbol sigue siendo de búsqueda. Cambian el hijo izquierdo de $z$, el derecho de $y$ y el del padre de $z$.
 
 ∎
 
@@ -3031,7 +3031,7 @@ La condición parece débil, porque los desniveles de un nivel se acumulan, pero
 
 Sea $\varphi = (1 + \sqrt5)/2 \approx 1{,}618$, que cumple $\varphi^2 = \varphi + 1$. Por inducción, $F_k \ge \varphi^{k-2}$ para $k \ge 1$: vale para $F_1 = 1 \ge \varphi^{-1}$ y $F_2 = 1 = \varphi^0$, y si vale para $k - 1$ y $k - 2$, entonces $F_k \ge \varphi^{k-3} + \varphi^{k-4} = \varphi^{k-4}(\varphi + 1) = \varphi^{k-2}$.
 
-Un AVL de altura $h$ con $n$ nodos cumple $n \ge N(h)$, así que $n + 1 \ge F_{h+3} \ge \varphi^{h+1}$, y tomando logaritmos, $h + 1 \le \log_\varphi(n + 1) = \log_2(n+1) / \log_2 \varphi$. Como $1/\log_2\varphi \approx 1{,}4404$, queda la cota. $\blacksquare$
+Un AVL de altura $h$ con $n$ nodos cumple $n \ge N(h)$, así que $n + 1 \ge F_{h+3} \ge \varphi^{h+1}$, y tomando logaritmos, $h + 1 \le \log_\varphi(n + 1) = \log_2(n+1) / \log_2 \varphi$. Como $1/\log_2\varphi \approx 1{,}4404$, queda la cota.
 
 ∎
 
@@ -3239,7 +3239,7 @@ Esa cantidad, sin contar al propio nodo, es su **altura negra** (*black-height*)
 
 **Demostración · [Teorema 6.8](https://aaramirez.github.io/algoritmos/06-arboles-de-busqueda.html#c6-rn-altura).** Primero, por inducción en la altura de $v$: el subárbol de un nodo $v$ tiene al menos $2^{bn(v)} - 1$ nodos. Si $v$ es un hueco vacío, $bn(v) = 0$ y $2^0 - 1 = 0$. Si no, cada hijo tiene altura negra $bn(v)$ (si es rojo) o $bn(v) - 1$ (si es negro), y por hipótesis al menos $2^{bn(v)-1} - 1$ nodos; con $v$, son al menos $2(2^{bn(v)-1} - 1) + 1 = 2^{bn(v)} - 1$.
 
-Segundo, en el camino más largo de la raíz a un hueco, con $h + 1$ nodos además del hueco, no hay dos rojos seguidos y la raíz es negra, así que al menos la mitad de los nodos bajo la raíz, contando el hueco, son negros: $bn(\text{raíz}) \ge h/2$. Con lo anterior, $n \ge 2^{h/2} - 1$, y despejando, $h \le 2\log_2(n+1)$. $\blacksquare$
+Segundo, en el camino más largo de la raíz a un hueco, con $h + 1$ nodos además del hueco, no hay dos rojos seguidos y la raíz es negra, así que al menos la mitad de los nodos bajo la raíz, contando el hueco, son negros: $bn(\text{raíz}) \ge h/2$. Con lo anterior, $n \ge 2^{h/2} - 1$, y despejando, $h \le 2\log_2(n+1)$.
 
 ∎
 
@@ -3331,7 +3331,7 @@ $$
 n \;\ge\; 1 + (t-1)\sum_{i=1}^{h} 2t^{i-1} \;=\; 1 + 2(t-1)\frac{t^h - 1}{t - 1} \;=\; 2t^h - 1.
 $$
 
-Despejando, $t^h \le (n+1)/2$. $\blacksquare$
+Despejando, $t^h \le (n+1)/2$.
 
 ∎
 
@@ -4144,13 +4144,13 @@ Sea $\delta(s, v)$ la **distancia en saltos** (*shortest-path distance*): el men
 
 **Demostración · [Teorema 8.2](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-bfs).** **Idea:** si algún vértice quedara mal, se toma el más cercano al origen y se contradice el lema.
 
-Por inducción, `dist[v]` es el largo de un camino real, el de `padre`, así que $\text{dist}[v] \ge \delta(s, v)$. Supón que algún vértice alcanzable termina sin `dist` o con $\text{dist}[v] > \delta(s, v)$, y elige el de $\delta(s, v)$ más chico. No es $s$, así que tiene un camino mínimo $s \leadsto u \to v$ con $\delta(s, u) = \delta(s, v) - 1$, y por la elección de $v$, $u$ quedó bien: entró a la cola con $\text{dist}[u] = \delta(s, u)$ y salió. Al salir, BFS miró la arista $(u, v)$. Si $v$ era blanco, recibió $\text{dist}[u] + 1 = \delta(s, v)$. Si no, ya estaba descubierto: o salió antes que $u$, y por el lema $\text{dist}[v] \le \text{dist}[u]$, o estaba en la cola, y $\text{dist}[v] \le \text{dist}[u] + 1$. Siempre $\text{dist}[v] \le \delta(s, v)$: contradicción. Los no alcanzables nunca se descubren, porque BFS solo sigue aristas. Y como cada `padre` está una capa más cerca, el camino de `padre` tiene $\text{dist}[v]$ aristas. $\blacksquare$
+Por inducción, `dist[v]` es el largo de un camino real, el de `padre`, así que $\text{dist}[v] \ge \delta(s, v)$. Supón que algún vértice alcanzable termina sin `dist` o con $\text{dist}[v] > \delta(s, v)$, y elige el de $\delta(s, v)$ más chico. No es $s$, así que tiene un camino mínimo $s \leadsto u \to v$ con $\delta(s, u) = \delta(s, v) - 1$, y por la elección de $v$, $u$ quedó bien: entró a la cola con $\text{dist}[u] = \delta(s, u)$ y salió. Al salir, BFS miró la arista $(u, v)$. Si $v$ era blanco, recibió $\text{dist}[u] + 1 = \delta(s, v)$. Si no, ya estaba descubierto: o salió antes que $u$, y por el lema $\text{dist}[v] \le \text{dist}[u]$, o estaba en la cola, y $\text{dist}[v] \le \text{dist}[u] + 1$. Siempre $\text{dist}[v] \le \delta(s, v)$: contradicción. Los no alcanzables nunca se descubren, porque BFS solo sigue aristas. Y como cada `padre` está una capa más cerca, el camino de `padre` tiene $\text{dist}[v]$ aristas.
 
 ∎
 
 **Teorema 8.3** (costo de BFS). Con listas de adyacencia, BFS cuesta $O(V + E)$; con matriz, $O(V^2)$.
 
-**Demostración · [Teorema 8.3](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-costo).** Un vértice entra a la cola solo si es blanco y en ese momento deja de serlo: entra y sale a lo sumo una vez. Al salir $u$ se recorre su lista, con trabajo constante por entrada, y la suma de los largos de las listas es $E$ (dirigido) o $2E$ (no dirigido). Con la matriz, cada vértice lee su fila entera: $V \cdot V$. $\blacksquare$
+**Demostración · [Teorema 8.3](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-costo).** Un vértice entra a la cola solo si es blanco y en ese momento deja de serlo: entra y sale a lo sumo una vez. Al salir $u$ se recorre su lista, con trabajo constante por entrada, y la suma de los largos de las listas es $E$ (dirigido) o $2E$ (no dirigido). Con la matriz, cada vértice lee su fila entera: $V \cdot V$.
 
 ∎
 
@@ -4186,7 +4186,7 @@ DFS lleva un reloj `t` y marca cada vértice dos veces: su **tiempo de descubrim
 
 **Teorema 8.4** (teorema del paréntesis). En una DFS, para dos vértices cualesquiera $u$ y $v$ pasa exactamente una de tres cosas: los intervalos $[d[u], f[u]]$ y $[d[v], f[v]]$ están separados; el de $v$ está dentro del de $u$, y $v$ es descendiente de $u$; o al revés.
 
-**Demostración · [Teorema 8.4](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-parentesis).** Supón $d[u] < d[v]$. Si $d[v] < f[u]$, $v$ se descubrió con $u$ en la pila, así que `visitar(v)` corre dentro de `visitar(u)`: $v$ es descendiente de $u$, y la llamada anidada termina antes, $f[v] < f[u]$. Si $f[u] < d[v]$, los intervalos están separados, y ninguno desciende del otro porque al descubrirse $v$, $u$ ya no estaba en la pila. $\blacksquare$
+**Demostración · [Teorema 8.4](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-parentesis).** Supón $d[u] < d[v]$. Si $d[v] < f[u]$, $v$ se descubrió con $u$ en la pila, así que `visitar(v)` corre dentro de `visitar(u)`: $v$ es descendiente de $u$, y la llamada anidada termina antes, $f[v] < f[u]$. Si $f[u] < d[v]$, los intervalos están separados, y ninguno desciende del otro porque al descubrirse $v$, $u$ ya no estaba en la pila.
 
 ∎
 
@@ -4335,13 +4335,13 @@ El orden topológico como extensión lineal de un orden parcial, y el algoritmo 
 
 **Lema 8.5** (ciclos y aristas de retroceso). Un grafo dirigido tiene un ciclo si y solo si una DFS sobre él encuentra una arista de retroceso.
 
-**Demostración · [Lema 8.5](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-aciclico).** Si $(u, v)$ es de retroceso, el camino del árbol de $v$ a $u$ más el arco $(u, v)$ es un ciclo. Al revés, sea $v$ el primer vértice de un ciclo que DFS descubre y $u$ el que lo precede en el ciclo. En el momento $d[v]$ el resto del ciclo es blanco, así que hay un camino blanco de $v$ a $u$: por el teorema del camino blanco, $u$ termina como descendiente de $v$, y cuando DFS mire $(u, v)$, $v$ seguirá gris. $\blacksquare$
+**Demostración · [Lema 8.5](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-aciclico).** Si $(u, v)$ es de retroceso, el camino del árbol de $v$ a $u$ más el arco $(u, v)$ es un ciclo. Al revés, sea $v$ el primer vértice de un ciclo que DFS descubre y $u$ el que lo precede en el ciclo. En el momento $d[v]$ el resto del ciclo es blanco, así que hay un camino blanco de $v$ a $u$: por el teorema del camino blanco, $u$ termina como descendiente de $v$, y cuando DFS mire $(u, v)$, $v$ seguirá gris.
 
 ∎
 
 **Teorema 8.6** (orden topológico por tiempos de fin). En un DAG, los vértices listados de mayor a menor tiempo de fin de una DFS forman un orden topológico.
 
-**Demostración · [Teorema 8.6](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-topo).** Basta ver que $f[v] < f[u]$ para cada arco $(u, v)$. Al examinarlo, $u$ es gris. $v$ no puede ser gris, porque el arco sería de retroceso y habría un ciclo. Si $v$ es blanco, se vuelve descendiente de $u$ y, por el teorema del paréntesis, $f[v] < f[u]$. Si es negro, ya terminó y $u$ todavía no. $\blacksquare$
+**Demostración · [Teorema 8.6](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-topo).** Basta ver que $f[v] < f[u]$ para cada arco $(u, v)$. Al examinarlo, $u$ es gris. $v$ no puede ser gris, porque el arco sería de retroceso y habría un ciclo. Si $v$ es blanco, se vuelve descendiente de $u$ y, por el teorema del paréntesis, $f[v] < f[u]$. Si es negro, ya terminó y $u$ todavía no.
 
 ∎
 
@@ -4375,7 +4375,7 @@ Para una componente $C$, sea $f(C)$ el mayor tiempo de fin de sus vértices en l
 
 **Lema 8.7** (los arcos entre componentes bajan en tiempo de fin). Si $C \ne C'$ son componentes y hay un arco $(u, v)$ con $u \in C$ y $v \in C'$, entonces $f(C) > f(C')$.
 
-**Demostración · [Lema 8.7](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju).** Sea $x$ el primer vértice de $C \cup C'$ que se descubre. Si $x \in C$, en el momento $d[x]$ todo $C \cup C'$ es blanco y alcanzable desde $x$ (por el arco $(u, v)$ hacia $C'$): por el camino blanco, todo es descendiente de $x$, y $f[x] = f(C)$ supera a cualquier fin de $C'$. Si $x \in C'$, todo $C'$ termina a más tardar en $f[x] = f(C')$; desde $C'$ no se llega a $C$ (serían una sola componente), así que $C$ sigue blanco en ese momento y termina después. $\blacksquare$
+**Demostración · [Lema 8.7](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju).** Sea $x$ el primer vértice de $C \cup C'$ que se descubre. Si $x \in C$, en el momento $d[x]$ todo $C \cup C'$ es blanco y alcanzable desde $x$ (por el arco $(u, v)$ hacia $C'$): por el camino blanco, todo es descendiente de $x$, y $f[x] = f(C)$ supera a cualquier fin de $C'$. Si $x \in C'$, todo $C'$ termina a más tardar en $f[x] = f(C')$; desde $C'$ no se llega a $C$ (serían una sola componente), así que $C$ sigue blanco en ese momento y termina después.
 
 ∎
 
@@ -4383,7 +4383,7 @@ Para una componente $C$, sea $f(C)$ el mayor tiempo de fin de sus vértices en l
 
 **Demostración · [Teorema 8.8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju-ok).** **Idea:** la segunda DFS siempre empieza en una componente de la que no puede escaparse.
 
-Por inducción en los árboles ya construidos. El siguiente empieza en el vértice $r$ de mayor fin entre los que quedan; sea $C$ su componente, con $f(C) = f[r]$. Todo $C$ es alcanzable desde $r$ en $G^T$ y ninguno de sus vértices quedó en un árbol anterior, así que todo $C$ cae en este árbol. Un arco de $G^T$ que sale de $C$ hacia $C'$ es un arco de $C'$ a $C$ en $G$, y por el lema $f(C') > f(C) = f[r]$: $C'$ ya quedó entera en un árbol anterior, y la DFS no entra. El costo son dos DFS y construir $G^T$. $\blacksquare$
+Por inducción en los árboles ya construidos. El siguiente empieza en el vértice $r$ de mayor fin entre los que quedan; sea $C$ su componente, con $f(C) = f[r]$. Todo $C$ es alcanzable desde $r$ en $G^T$ y ninguno de sus vértices quedó en un árbol anterior, así que todo $C$ cae en este árbol. Un arco de $G^T$ que sale de $C$ hacia $C'$ es un arco de $C'$ a $C$ en $G$, y por el lema $f(C') > f(C) = f[r]$: $C'$ ya quedó entera en un árbol anterior, y la DFS no entra. El costo son dos DFS y construir $G^T$.
 
 ∎
 
@@ -5159,7 +5159,7 @@ Un **corte** (*cut*) de $G$ es una partición de los vértices en dos grupos, $S
 
 **Demostración · [Teorema 10.1](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-corte).** **Idea:** un intercambio. Si el árbol mínimo que contiene a $A$ no usa $e$, se le cambia por $e$ una arista suya que cruza el mismo corte, y el peso no sube.
 
-Sea $T$ un árbol generador mínimo con $A \subseteq T$. Si $e \in T$, no hay nada que probar. Si no, sea $e = uv$ con $u \in S$ y $v \notin S$. En $T$ hay un único camino de $u$ a $v$; empieza en $S$ y termina fuera, así que alguna arista $f$ de ese camino cruza el corte. Como el corte respeta $A$, $f \notin A$. Sea $T' = T - f + e$. Quitar $f$ parte a $T$ en dos pedazos, uno con $u$ y otro con $v$ (porque $f$ estaba en su único camino), y $e$ los vuelve a unir: $T'$ es conexo, tiene $|V| - 1$ aristas y es un árbol generador. Como $e$ es ligera, $w(e) \le w(f)$, así que $w(T') = w(T) - w(f) + w(e)$ es a lo sumo $w(T)$. Entonces $T'$ también es mínimo, y contiene a $A \cup \{e\}$ porque $f \notin A$. $\blacksquare$
+Sea $T$ un árbol generador mínimo con $A \subseteq T$. Si $e \in T$, no hay nada que probar. Si no, sea $e = uv$ con $u \in S$ y $v \notin S$. En $T$ hay un único camino de $u$ a $v$; empieza en $S$ y termina fuera, así que alguna arista $f$ de ese camino cruza el corte. Como el corte respeta $A$, $f \notin A$. Sea $T' = T - f + e$. Quitar $f$ parte a $T$ en dos pedazos, uno con $u$ y otro con $v$ (porque $f$ estaba en su único camino), y $e$ los vuelve a unir: $T'$ es conexo, tiene $|V| - 1$ aristas y es un árbol generador. Como $e$ es ligera, $w(e) \le w(f)$, así que $w(T') = w(T) - w(f) + w(e)$ es a lo sumo $w(T)$. Entonces $T'$ también es mínimo, y contiene a $A \cup \{e\}$ porque $f \notin A$.
 
 ∎
 
@@ -5169,7 +5169,7 @@ La segunda propiedad mira los ciclos en lugar de los cortes, y sirve para descar
 
 **Teorema 10.2** (propiedad del ciclo). Sea $C$ un ciclo de $G$ y sea $e$ una arista de $C$ estrictamente más pesada que todas las demás aristas de $C$. Entonces ningún árbol generador mínimo contiene a $e$.
 
-**Demostración · [Teorema 10.2](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-ciclo).** Supón que un árbol mínimo $T$ contiene a $e = uv$. Quitar $e$ parte a $T$ en dos pedazos, con $u$ de un lado y $v$ del otro: es un corte. El resto del ciclo, $C - e$, es un camino de $u$ a $v$, así que alguna de sus aristas, $f$, cruza ese corte. Entonces $T - e + f$ es un árbol generador de peso $w(T) - w(e) + w(f)$, menor que $w(T)$ porque $w(f) < w(e)$. Eso contradice que $T$ sea mínimo. $\blacksquare$
+**Demostración · [Teorema 10.2](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-ciclo).** Supón que un árbol mínimo $T$ contiene a $e = uv$. Quitar $e$ parte a $T$ en dos pedazos, con $u$ de un lado y $v$ del otro: es un corte. El resto del ciclo, $C - e$, es un camino de $u$ a $v$, así que alguna de sus aristas, $f$, cruza ese corte. Entonces $T - e + f$ es un árbol generador de peso $w(T) - w(e) + w(f)$, menor que $w(T)$ porque $w(f) < w(e)$. Eso contradice que $T$ sea mínimo.
 
 ∎
 
@@ -5202,7 +5202,7 @@ En la ciudad entran las tres avenidas de 2 km y las tres de 3, y quedan dos árb
 
 Al terminar, $A$ no tiene ciclos (nunca se agregó una arista entre dos vértices de un mismo árbol) y es conexo: si quedaran dos árboles, como $G$ es conexo alguna arista los uniría, y al examinarla se habría aceptado. Así que $A$ es un árbol generador contenido en un árbol mínimo, es decir, es un árbol mínimo.
 
-**Costo.** Ordenar las $E$ aristas cuesta $O(E \log E)$, y como $E \le V^2$, $\log E \le 2 \log V$: es $O(E \log V)$. Después hay a lo sumo $2E$ preguntas de «¿en qué árbol está?» y $V - 1$ uniones, que con la estructura de la próxima sección cuestan $O(E\,\alpha(V))$ en total, menos que el ordenamiento. $\blacksquare$
+**Costo.** Ordenar las $E$ aristas cuesta $O(E \log E)$, y como $E \le V^2$, $\log E \le 2 \log V$: es $O(E \log V)$. Después hay a lo sumo $2E$ preguntas de «¿en qué árbol está?» y $V - 1$ uniones, que con la estructura de la próxima sección cuestan $O(E\,\alpha(V))$ en total, menos que el ordenamiento.
 
 ∎
 
@@ -5232,7 +5232,7 @@ La representación de Bernard Galler y Michael Fischer (1964) es un **bosque** e
 
 *Si $r_a = r_b = r$*, el rango de $a$ pasa a $r + 1$. El árbol nuevo tiene al menos $2^r + 2^r = 2^{r+1}$ elementos, y su altura es a lo sumo $\max(r, r + 1) = r + 1$.
 
-En los dos casos la afirmación sigue valiendo, y las raíces que no participan no cambian. Como un árbol no puede tener más de $n$ elementos, $2^r \le n$, así que $r \le \log_2 n$, y la altura también. $\blacksquare$
+En los dos casos la afirmación sigue valiendo, y las raíces que no participan no cambian. Como un árbol no puede tener más de $n$ elementos, $2^r \le n$, así que $r \le \log_2 n$, y la altura también.
 
 ∎
 
@@ -5304,7 +5304,7 @@ En la ciudad, desde el depósito de Puerto, el montículo arranca con C–P (3),
 
 **Teorema 10.5** (costo de Prim con un montículo binario). La versión perezosa de Prim con un montículo binario tarda $O(E \log V)$ y usa $O(E)$ de memoria extra.
 
-**Demostración · [Teorema 10.5](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-prim).** Cada arista $uv$ entra al montículo a lo sumo dos veces, una cuando entra $u$ y otra cuando entra $v$, así que hay a lo sumo $2E$ inserciones y $2E$ extracciones, y el montículo nunca tiene más de $2E$ elementos. Cada operación cuesta $O(\log E)$ (capítulo 7), y $\log E \le 2 \log V$. El resto del trabajo, revisar las aristas de cada vértice que entra, es $O(V + E)$. En total, $O(E \log V)$. $\blacksquare$
+**Demostración · [Teorema 10.5](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-prim).** Cada arista $uv$ entra al montículo a lo sumo dos veces, una cuando entra $u$ y otra cuando entra $v$, así que hay a lo sumo $2E$ inserciones y $2E$ extracciones, y el montículo nunca tiene más de $2E$ elementos. Cada operación cuesta $O(\log E)$ (capítulo 7), y $\log E \le 2 \log V$. El resto del trabajo, revisar las aristas de cada vértice que entra, es $O(V + E)$. En total, $O(E \log V)$.
 
 ∎
 
@@ -5465,7 +5465,7 @@ Cada arista elegida es la más liviana del corte que separa su árbol del resto:
 
 **Teorema 10.6** (rondas de Borůvka). Borůvka termina en a lo sumo $\lfloor \log_2 V \rfloor$ rondas, y cada ronda cuesta $O(V + E)$. En total, $O(E \log V)$ en un grafo conexo.
 
-**Demostración · [Teorema 10.6](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-boruvka).** Sea $k > 1$ el número de árboles al empezar una ronda. Cada árbol elige una arista hacia otro árbol, así que cada árbol nuevo contiene al menos dos de los viejos, y quedan a lo sumo $\lfloor k/2 \rfloor$. Empezando con $V$ árboles de un vértice, después de $i$ rondas quedan a lo sumo $V/2^i$, y el algoritmo termina cuando queda 1: a lo sumo $\lfloor \log_2 V \rfloor$ rondas. En cada ronda se recorre una vez cada arista para encontrar la mínima de cada árbol y se reetiquetan los vértices con su árbol nuevo (con un recorrido, o con unión-búsqueda): $O(V + E)$. Como el grafo es conexo, $V - 1 \le E$, y el total es $O(E \log V)$. $\blacksquare$
+**Demostración · [Teorema 10.6](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-boruvka).** Sea $k > 1$ el número de árboles al empezar una ronda. Cada árbol elige una arista hacia otro árbol, así que cada árbol nuevo contiene al menos dos de los viejos, y quedan a lo sumo $\lfloor k/2 \rfloor$. Empezando con $V$ árboles de un vértice, después de $i$ rondas quedan a lo sumo $V/2^i$, y el algoritmo termina cuando queda 1: a lo sumo $\lfloor \log_2 V \rfloor$ rondas. En cada ronda se recorre una vez cada arista para encontrar la mínima de cada árbol y se reetiquetan los vértices con su árbol nuevo (con un recorrido, o con unión-búsqueda): $O(V + E)$. Como el grafo es conexo, $V - 1 \le E$, y el total es $O(E \log V)$.
 
 ∎
 
@@ -5479,7 +5479,7 @@ El área de reparto quiere dividir la ciudad en **zonas**, cada una con su equip
 
 **Demostración · [Teorema 10.7](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-espaciado).** Primero, el espaciado de $\mathcal{C}$ es $d^*$. Toda arista entre dos zonas de $\mathcal{C}$ pesa al menos $d^*$: las más livianas que $d^*$ ya se examinaron, y si una de ellas uniera dos zonas se habría aceptado. Y la arista que Kruskal aceptaría a continuación une dos zonas y pesa exactamente $d^*$.
 
-Ahora sea $\mathcal{C}'$ otra división en $k$ zonas. Como las dos tienen $k$ zonas y son distintas, hay dos vértices $p$ y $q$ que están en la misma zona de $\mathcal{C}$ y en zonas distintas de $\mathcal{C}'$. En la zona de $\mathcal{C}$ que los contiene, el bosque de Kruskal tiene un camino de $p$ a $q$, y todas sus aristas pesan a lo sumo $d^*$, porque se aceptaron antes que la arista de peso $d^*$. Ese camino empieza en la zona de $p$ en $\mathcal{C}'$ y termina en otra, así que alguna de sus aristas une dos zonas distintas de $\mathcal{C}'$. Entonces el espaciado de $\mathcal{C}'$ es a lo sumo el peso de esa arista, que es a lo sumo $d^*$. $\blacksquare$
+Ahora sea $\mathcal{C}'$ otra división en $k$ zonas. Como las dos tienen $k$ zonas y son distintas, hay dos vértices $p$ y $q$ que están en la misma zona de $\mathcal{C}$ y en zonas distintas de $\mathcal{C}'$. En la zona de $\mathcal{C}$ que los contiene, el bosque de Kruskal tiene un camino de $p$ a $q$, y todas sus aristas pesan a lo sumo $d^*$, porque se aceptaron antes que la arista de peso $d^*$. Ese camino empieza en la zona de $p$ en $\mathcal{C}'$ y termina en otra, así que alguna de sus aristas une dos zonas distintas de $\mathcal{C}'$. Entonces el espaciado de $\mathcal{C}'$ es a lo sumo el peso de esa arista, que es a lo sumo $d^*$.
 
 ∎
 

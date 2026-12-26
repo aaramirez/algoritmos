@@ -41,7 +41,7 @@ Un **corte** (*cut*) de $G$ es una partición de los vértices en dos grupos, $S
 
 **Demostración · [Teorema 10.1](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-corte).** **Idea:** un intercambio. Si el árbol mínimo que contiene a $A$ no usa $e$, se le cambia por $e$ una arista suya que cruza el mismo corte, y el peso no sube.
 
-Sea $T$ un árbol generador mínimo con $A \subseteq T$. Si $e \in T$, no hay nada que probar. Si no, sea $e = uv$ con $u \in S$ y $v \notin S$. En $T$ hay un único camino de $u$ a $v$; empieza en $S$ y termina fuera, así que alguna arista $f$ de ese camino cruza el corte. Como el corte respeta $A$, $f \notin A$. Sea $T' = T - f + e$. Quitar $f$ parte a $T$ en dos pedazos, uno con $u$ y otro con $v$ (porque $f$ estaba en su único camino), y $e$ los vuelve a unir: $T'$ es conexo, tiene $|V| - 1$ aristas y es un árbol generador. Como $e$ es ligera, $w(e) \le w(f)$, así que $w(T') = w(T) - w(f) + w(e)$ es a lo sumo $w(T)$. Entonces $T'$ también es mínimo, y contiene a $A \cup \{e\}$ porque $f \notin A$. $\blacksquare$
+Sea $T$ un árbol generador mínimo con $A \subseteq T$. Si $e \in T$, no hay nada que probar. Si no, sea $e = uv$ con $u \in S$ y $v \notin S$. En $T$ hay un único camino de $u$ a $v$; empieza en $S$ y termina fuera, así que alguna arista $f$ de ese camino cruza el corte. Como el corte respeta $A$, $f \notin A$. Sea $T' = T - f + e$. Quitar $f$ parte a $T$ en dos pedazos, uno con $u$ y otro con $v$ (porque $f$ estaba en su único camino), y $e$ los vuelve a unir: $T'$ es conexo, tiene $|V| - 1$ aristas y es un árbol generador. Como $e$ es ligera, $w(e) \le w(f)$, así que $w(T') = w(T) - w(f) + w(e)$ es a lo sumo $w(T)$. Entonces $T'$ también es mínimo, y contiene a $A \cup \{e\}$ porque $f \notin A$.
 
 ∎
 
@@ -51,7 +51,7 @@ La segunda propiedad mira los ciclos en lugar de los cortes, y sirve para descar
 
 **Teorema 10.2** (propiedad del ciclo). Sea $C$ un ciclo de $G$ y sea $e$ una arista de $C$ estrictamente más pesada que todas las demás aristas de $C$. Entonces ningún árbol generador mínimo contiene a $e$.
 
-**Demostración · [Teorema 10.2](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-ciclo).** Supón que un árbol mínimo $T$ contiene a $e = uv$. Quitar $e$ parte a $T$ en dos pedazos, con $u$ de un lado y $v$ del otro: es un corte. El resto del ciclo, $C - e$, es un camino de $u$ a $v$, así que alguna de sus aristas, $f$, cruza ese corte. Entonces $T - e + f$ es un árbol generador de peso $w(T) - w(e) + w(f)$, menor que $w(T)$ porque $w(f) < w(e)$. Eso contradice que $T$ sea mínimo. $\blacksquare$
+**Demostración · [Teorema 10.2](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-ciclo).** Supón que un árbol mínimo $T$ contiene a $e = uv$. Quitar $e$ parte a $T$ en dos pedazos, con $u$ de un lado y $v$ del otro: es un corte. El resto del ciclo, $C - e$, es un camino de $u$ a $v$, así que alguna de sus aristas, $f$, cruza ese corte. Entonces $T - e + f$ es un árbol generador de peso $w(T) - w(e) + w(f)$, menor que $w(T)$ porque $w(f) < w(e)$. Eso contradice que $T$ sea mínimo.
 
 ∎
 
@@ -84,7 +84,7 @@ En la ciudad entran las tres avenidas de 2 km y las tres de 3, y quedan dos árb
 
 Al terminar, $A$ no tiene ciclos (nunca se agregó una arista entre dos vértices de un mismo árbol) y es conexo: si quedaran dos árboles, como $G$ es conexo alguna arista los uniría, y al examinarla se habría aceptado. Así que $A$ es un árbol generador contenido en un árbol mínimo, es decir, es un árbol mínimo.
 
-**Costo.** Ordenar las $E$ aristas cuesta $O(E \log E)$, y como $E \le V^2$, $\log E \le 2 \log V$: es $O(E \log V)$. Después hay a lo sumo $2E$ preguntas de «¿en qué árbol está?» y $V - 1$ uniones, que con la estructura de la próxima sección cuestan $O(E\,\alpha(V))$ en total, menos que el ordenamiento. $\blacksquare$
+**Costo.** Ordenar las $E$ aristas cuesta $O(E \log E)$, y como $E \le V^2$, $\log E \le 2 \log V$: es $O(E \log V)$. Después hay a lo sumo $2E$ preguntas de «¿en qué árbol está?» y $V - 1$ uniones, que con la estructura de la próxima sección cuestan $O(E\,\alpha(V))$ en total, menos que el ordenamiento.
 
 ∎
 
@@ -114,7 +114,7 @@ La representación de Bernard Galler y Michael Fischer (1964) es un **bosque** e
 
 *Si $r_a = r_b = r$*, el rango de $a$ pasa a $r + 1$. El árbol nuevo tiene al menos $2^r + 2^r = 2^{r+1}$ elementos, y su altura es a lo sumo $\max(r, r + 1) = r + 1$.
 
-En los dos casos la afirmación sigue valiendo, y las raíces que no participan no cambian. Como un árbol no puede tener más de $n$ elementos, $2^r \le n$, así que $r \le \log_2 n$, y la altura también. $\blacksquare$
+En los dos casos la afirmación sigue valiendo, y las raíces que no participan no cambian. Como un árbol no puede tener más de $n$ elementos, $2^r \le n$, así que $r \le \log_2 n$, y la altura también.
 
 ∎
 
@@ -186,7 +186,7 @@ En la ciudad, desde el depósito de Puerto, el montículo arranca con C–P (3),
 
 **Teorema 10.5** (costo de Prim con un montículo binario). La versión perezosa de Prim con un montículo binario tarda $O(E \log V)$ y usa $O(E)$ de memoria extra.
 
-**Demostración · [Teorema 10.5](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-prim).** Cada arista $uv$ entra al montículo a lo sumo dos veces, una cuando entra $u$ y otra cuando entra $v$, así que hay a lo sumo $2E$ inserciones y $2E$ extracciones, y el montículo nunca tiene más de $2E$ elementos. Cada operación cuesta $O(\log E)$ (capítulo 7), y $\log E \le 2 \log V$. El resto del trabajo, revisar las aristas de cada vértice que entra, es $O(V + E)$. En total, $O(E \log V)$. $\blacksquare$
+**Demostración · [Teorema 10.5](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-prim).** Cada arista $uv$ entra al montículo a lo sumo dos veces, una cuando entra $u$ y otra cuando entra $v$, así que hay a lo sumo $2E$ inserciones y $2E$ extracciones, y el montículo nunca tiene más de $2E$ elementos. Cada operación cuesta $O(\log E)$ (capítulo 7), y $\log E \le 2 \log V$. El resto del trabajo, revisar las aristas de cada vértice que entra, es $O(V + E)$. En total, $O(E \log V)$.
 
 ∎
 
@@ -347,7 +347,7 @@ Cada arista elegida es la más liviana del corte que separa su árbol del resto:
 
 **Teorema 10.6** (rondas de Borůvka). Borůvka termina en a lo sumo $\lfloor \log_2 V \rfloor$ rondas, y cada ronda cuesta $O(V + E)$. En total, $O(E \log V)$ en un grafo conexo.
 
-**Demostración · [Teorema 10.6](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-boruvka).** Sea $k > 1$ el número de árboles al empezar una ronda. Cada árbol elige una arista hacia otro árbol, así que cada árbol nuevo contiene al menos dos de los viejos, y quedan a lo sumo $\lfloor k/2 \rfloor$. Empezando con $V$ árboles de un vértice, después de $i$ rondas quedan a lo sumo $V/2^i$, y el algoritmo termina cuando queda 1: a lo sumo $\lfloor \log_2 V \rfloor$ rondas. En cada ronda se recorre una vez cada arista para encontrar la mínima de cada árbol y se reetiquetan los vértices con su árbol nuevo (con un recorrido, o con unión-búsqueda): $O(V + E)$. Como el grafo es conexo, $V - 1 \le E$, y el total es $O(E \log V)$. $\blacksquare$
+**Demostración · [Teorema 10.6](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-boruvka).** Sea $k > 1$ el número de árboles al empezar una ronda. Cada árbol elige una arista hacia otro árbol, así que cada árbol nuevo contiene al menos dos de los viejos, y quedan a lo sumo $\lfloor k/2 \rfloor$. Empezando con $V$ árboles de un vértice, después de $i$ rondas quedan a lo sumo $V/2^i$, y el algoritmo termina cuando queda 1: a lo sumo $\lfloor \log_2 V \rfloor$ rondas. En cada ronda se recorre una vez cada arista para encontrar la mínima de cada árbol y se reetiquetan los vértices con su árbol nuevo (con un recorrido, o con unión-búsqueda): $O(V + E)$. Como el grafo es conexo, $V - 1 \le E$, y el total es $O(E \log V)$.
 
 ∎
 
@@ -361,7 +361,7 @@ El área de reparto quiere dividir la ciudad en **zonas**, cada una con su equip
 
 **Demostración · [Teorema 10.7](https://aaramirez.github.io/algoritmos/10-arboles-generadores.html#c10-espaciado).** Primero, el espaciado de $\mathcal{C}$ es $d^*$. Toda arista entre dos zonas de $\mathcal{C}$ pesa al menos $d^*$: las más livianas que $d^*$ ya se examinaron, y si una de ellas uniera dos zonas se habría aceptado. Y la arista que Kruskal aceptaría a continuación une dos zonas y pesa exactamente $d^*$.
 
-Ahora sea $\mathcal{C}'$ otra división en $k$ zonas. Como las dos tienen $k$ zonas y son distintas, hay dos vértices $p$ y $q$ que están en la misma zona de $\mathcal{C}$ y en zonas distintas de $\mathcal{C}'$. En la zona de $\mathcal{C}$ que los contiene, el bosque de Kruskal tiene un camino de $p$ a $q$, y todas sus aristas pesan a lo sumo $d^*$, porque se aceptaron antes que la arista de peso $d^*$. Ese camino empieza en la zona de $p$ en $\mathcal{C}'$ y termina en otra, así que alguna de sus aristas une dos zonas distintas de $\mathcal{C}'$. Entonces el espaciado de $\mathcal{C}'$ es a lo sumo el peso de esa arista, que es a lo sumo $d^*$. $\blacksquare$
+Ahora sea $\mathcal{C}'$ otra división en $k$ zonas. Como las dos tienen $k$ zonas y son distintas, hay dos vértices $p$ y $q$ que están en la misma zona de $\mathcal{C}$ y en zonas distintas de $\mathcal{C}'$. En la zona de $\mathcal{C}$ que los contiene, el bosque de Kruskal tiene un camino de $p$ a $q$, y todas sus aristas pesan a lo sumo $d^*$, porque se aceptaron antes que la arista de peso $d^*$. Ese camino empieza en la zona de $p$ en $\mathcal{C}'$ y termina en otra, así que alguna de sus aristas une dos zonas distintas de $\mathcal{C}'$. Entonces el espaciado de $\mathcal{C}'$ es a lo sumo el peso de esa arista, que es a lo sumo $d^*$.
 
 ∎
 

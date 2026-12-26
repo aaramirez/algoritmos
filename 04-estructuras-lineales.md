@@ -74,7 +74,7 @@ $$
 \sum_{j=0}^{J} 2^j = 2^{J+1} - 1 \le 2(n - 1) - 1 < 2n.
 $$
 
-Sumando las escrituras, el costo total es menor que $n + 2n = 3n$. $\blacksquare$
+Sumando las escrituras, el costo total es menor que $n + 2n = 3n$.
 
 ∎
 
@@ -218,7 +218,7 @@ La corrección descansa en un invariante, como los del capítulo 1, pero de una 
 
 **Demostración · [Teorema 4.2](https://aaramirez.github.io/algoritmos/04-estructuras-lineales.html#c4-centinela).** En `insertar_despues`, sea $q$ el valor de `p.sig` antes de la operación; por $I$, `q.ant` $= p$. Al terminar: `n.ant` $= p$ y `p.sig` $= n$, así que `n.ant.sig` $= n$; `n.sig` $= q$ y `q.ant` $= n$, así que `n.sig.ant` $= n$. Para $p$: `p.sig.ant` $=$ `n.ant` $= p$, y `p.ant` no cambió. Para $q$: `q.ant.sig` $=$ `n.sig` $= q$, y `q.sig` no cambió. Ningún otro nodo cambió. Si $p = q$ (la lista estaba vacía y $p = c$), los dos argumentos valen a la vez, porque `p.sig` y `p.ant` pasan a ser $n$.
 
-En `borrar(n)`, sean $a$ = `n.ant` y $s$ = `n.sig`. Después, `a.sig` $= s$ y `s.ant` $= a$, así que $a$ y $s$ siguen cumpliendo $I$ entre ellos, y $n$ ya no es parte de la estructura. Si $a = s$, se trata de $c$ con un solo nodo de datos, y queda `c.sig` $=$ `c.ant` $= c$. $\blacksquare$
+En `borrar(n)`, sean $a$ = `n.ant` y $s$ = `n.sig`. Después, `a.sig` $= s$ y `s.ant` $= a$, así que $a$ y $s$ siguen cumpliendo $I$ entre ellos, y $n$ ya no es parte de la estructura. Si $a = s$, se trata de $c$ con un solo nodo de datos, y queda `c.sig` $=$ `c.ant` $= c$.
 
 ∎
 
@@ -252,7 +252,7 @@ La pila lo decide en una pasada: cada signo que abre se apila, y cada uno que ci
 
 **Si la acepta, está balanceada.** Por inducción en el largo. La cadena vacía está balanceada. Si $w$ no es vacía y se acepta, su primer signo abre (si cerrara, fallaría con la pila vacía). Sea $j$ el primer momento en que la pila vuelve a quedar vacía, que existe porque al final está vacía. Hasta ahí, el primer signo nunca salió de la pila, así que el signo de la posición $j$ es su pareja y $w = (u)v$ (o con corchetes o llaves). Al leer $u$, la pila nunca bajó del primer signo, así que el verificador acepta $u$ por sí sola; también acepta $v$, que empieza y termina con la pila vacía. Las dos son más cortas que $w$: por hipótesis están balanceadas, y entonces $w$ también.
 
-Cada carácter provoca a lo sumo una operación de pila de costo $\Theta(1)$. $\blacksquare$
+Cada carácter provoca a lo sumo una operación de pila de costo $\Theta(1)$.
 
 ∎
 

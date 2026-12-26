@@ -98,13 +98,13 @@ Sea $\delta(s, v)$ la **distancia en saltos** (*shortest-path distance*): el men
 
 **Demostración · [Teorema 8.2](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-bfs).** **Idea:** si algún vértice quedara mal, se toma el más cercano al origen y se contradice el lema.
 
-Por inducción, `dist[v]` es el largo de un camino real, el de `padre`, así que $\text{dist}[v] \ge \delta(s, v)$. Supón que algún vértice alcanzable termina sin `dist` o con $\text{dist}[v] > \delta(s, v)$, y elige el de $\delta(s, v)$ más chico. No es $s$, así que tiene un camino mínimo $s \leadsto u \to v$ con $\delta(s, u) = \delta(s, v) - 1$, y por la elección de $v$, $u$ quedó bien: entró a la cola con $\text{dist}[u] = \delta(s, u)$ y salió. Al salir, BFS miró la arista $(u, v)$. Si $v$ era blanco, recibió $\text{dist}[u] + 1 = \delta(s, v)$. Si no, ya estaba descubierto: o salió antes que $u$, y por el lema $\text{dist}[v] \le \text{dist}[u]$, o estaba en la cola, y $\text{dist}[v] \le \text{dist}[u] + 1$. Siempre $\text{dist}[v] \le \delta(s, v)$: contradicción. Los no alcanzables nunca se descubren, porque BFS solo sigue aristas. Y como cada `padre` está una capa más cerca, el camino de `padre` tiene $\text{dist}[v]$ aristas. $\blacksquare$
+Por inducción, `dist[v]` es el largo de un camino real, el de `padre`, así que $\text{dist}[v] \ge \delta(s, v)$. Supón que algún vértice alcanzable termina sin `dist` o con $\text{dist}[v] > \delta(s, v)$, y elige el de $\delta(s, v)$ más chico. No es $s$, así que tiene un camino mínimo $s \leadsto u \to v$ con $\delta(s, u) = \delta(s, v) - 1$, y por la elección de $v$, $u$ quedó bien: entró a la cola con $\text{dist}[u] = \delta(s, u)$ y salió. Al salir, BFS miró la arista $(u, v)$. Si $v$ era blanco, recibió $\text{dist}[u] + 1 = \delta(s, v)$. Si no, ya estaba descubierto: o salió antes que $u$, y por el lema $\text{dist}[v] \le \text{dist}[u]$, o estaba en la cola, y $\text{dist}[v] \le \text{dist}[u] + 1$. Siempre $\text{dist}[v] \le \delta(s, v)$: contradicción. Los no alcanzables nunca se descubren, porque BFS solo sigue aristas. Y como cada `padre` está una capa más cerca, el camino de `padre` tiene $\text{dist}[v]$ aristas.
 
 ∎
 
 **Teorema 8.3** (costo de BFS). Con listas de adyacencia, BFS cuesta $O(V + E)$; con matriz, $O(V^2)$.
 
-**Demostración · [Teorema 8.3](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-costo).** Un vértice entra a la cola solo si es blanco y en ese momento deja de serlo: entra y sale a lo sumo una vez. Al salir $u$ se recorre su lista, con trabajo constante por entrada, y la suma de los largos de las listas es $E$ (dirigido) o $2E$ (no dirigido). Con la matriz, cada vértice lee su fila entera: $V \cdot V$. $\blacksquare$
+**Demostración · [Teorema 8.3](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-costo).** Un vértice entra a la cola solo si es blanco y en ese momento deja de serlo: entra y sale a lo sumo una vez. Al salir $u$ se recorre su lista, con trabajo constante por entrada, y la suma de los largos de las listas es $E$ (dirigido) o $2E$ (no dirigido). Con la matriz, cada vértice lee su fila entera: $V \cdot V$.
 
 ∎
 
@@ -140,7 +140,7 @@ DFS lleva un reloj `t` y marca cada vértice dos veces: su **tiempo de descubrim
 
 **Teorema 8.4** (teorema del paréntesis). En una DFS, para dos vértices cualesquiera $u$ y $v$ pasa exactamente una de tres cosas: los intervalos $[d[u], f[u]]$ y $[d[v], f[v]]$ están separados; el de $v$ está dentro del de $u$, y $v$ es descendiente de $u$; o al revés.
 
-**Demostración · [Teorema 8.4](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-parentesis).** Supón $d[u] < d[v]$. Si $d[v] < f[u]$, $v$ se descubrió con $u$ en la pila, así que `visitar(v)` corre dentro de `visitar(u)`: $v$ es descendiente de $u$, y la llamada anidada termina antes, $f[v] < f[u]$. Si $f[u] < d[v]$, los intervalos están separados, y ninguno desciende del otro porque al descubrirse $v$, $u$ ya no estaba en la pila. $\blacksquare$
+**Demostración · [Teorema 8.4](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-parentesis).** Supón $d[u] < d[v]$. Si $d[v] < f[u]$, $v$ se descubrió con $u$ en la pila, así que `visitar(v)` corre dentro de `visitar(u)`: $v$ es descendiente de $u$, y la llamada anidada termina antes, $f[v] < f[u]$. Si $f[u] < d[v]$, los intervalos están separados, y ninguno desciende del otro porque al descubrirse $v$, $u$ ya no estaba en la pila.
 
 ∎
 
@@ -289,13 +289,13 @@ El orden topológico como extensión lineal de un orden parcial, y el algoritmo 
 
 **Lema 8.5** (ciclos y aristas de retroceso). Un grafo dirigido tiene un ciclo si y solo si una DFS sobre él encuentra una arista de retroceso.
 
-**Demostración · [Lema 8.5](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-aciclico).** Si $(u, v)$ es de retroceso, el camino del árbol de $v$ a $u$ más el arco $(u, v)$ es un ciclo. Al revés, sea $v$ el primer vértice de un ciclo que DFS descubre y $u$ el que lo precede en el ciclo. En el momento $d[v]$ el resto del ciclo es blanco, así que hay un camino blanco de $v$ a $u$: por el teorema del camino blanco, $u$ termina como descendiente de $v$, y cuando DFS mire $(u, v)$, $v$ seguirá gris. $\blacksquare$
+**Demostración · [Lema 8.5](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-aciclico).** Si $(u, v)$ es de retroceso, el camino del árbol de $v$ a $u$ más el arco $(u, v)$ es un ciclo. Al revés, sea $v$ el primer vértice de un ciclo que DFS descubre y $u$ el que lo precede en el ciclo. En el momento $d[v]$ el resto del ciclo es blanco, así que hay un camino blanco de $v$ a $u$: por el teorema del camino blanco, $u$ termina como descendiente de $v$, y cuando DFS mire $(u, v)$, $v$ seguirá gris.
 
 ∎
 
 **Teorema 8.6** (orden topológico por tiempos de fin). En un DAG, los vértices listados de mayor a menor tiempo de fin de una DFS forman un orden topológico.
 
-**Demostración · [Teorema 8.6](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-topo).** Basta ver que $f[v] < f[u]$ para cada arco $(u, v)$. Al examinarlo, $u$ es gris. $v$ no puede ser gris, porque el arco sería de retroceso y habría un ciclo. Si $v$ es blanco, se vuelve descendiente de $u$ y, por el teorema del paréntesis, $f[v] < f[u]$. Si es negro, ya terminó y $u$ todavía no. $\blacksquare$
+**Demostración · [Teorema 8.6](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-topo).** Basta ver que $f[v] < f[u]$ para cada arco $(u, v)$. Al examinarlo, $u$ es gris. $v$ no puede ser gris, porque el arco sería de retroceso y habría un ciclo. Si $v$ es blanco, se vuelve descendiente de $u$ y, por el teorema del paréntesis, $f[v] < f[u]$. Si es negro, ya terminó y $u$ todavía no.
 
 ∎
 
@@ -329,7 +329,7 @@ Para una componente $C$, sea $f(C)$ el mayor tiempo de fin de sus vértices en l
 
 **Lema 8.7** (los arcos entre componentes bajan en tiempo de fin). Si $C \ne C'$ son componentes y hay un arco $(u, v)$ con $u \in C$ y $v \in C'$, entonces $f(C) > f(C')$.
 
-**Demostración · [Lema 8.7](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju).** Sea $x$ el primer vértice de $C \cup C'$ que se descubre. Si $x \in C$, en el momento $d[x]$ todo $C \cup C'$ es blanco y alcanzable desde $x$ (por el arco $(u, v)$ hacia $C'$): por el camino blanco, todo es descendiente de $x$, y $f[x] = f(C)$ supera a cualquier fin de $C'$. Si $x \in C'$, todo $C'$ termina a más tardar en $f[x] = f(C')$; desde $C'$ no se llega a $C$ (serían una sola componente), así que $C$ sigue blanco en ese momento y termina después. $\blacksquare$
+**Demostración · [Lema 8.7](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju).** Sea $x$ el primer vértice de $C \cup C'$ que se descubre. Si $x \in C$, en el momento $d[x]$ todo $C \cup C'$ es blanco y alcanzable desde $x$ (por el arco $(u, v)$ hacia $C'$): por el camino blanco, todo es descendiente de $x$, y $f[x] = f(C)$ supera a cualquier fin de $C'$. Si $x \in C'$, todo $C'$ termina a más tardar en $f[x] = f(C')$; desde $C'$ no se llega a $C$ (serían una sola componente), así que $C$ sigue blanco en ese momento y termina después.
 
 ∎
 
@@ -337,7 +337,7 @@ Para una componente $C$, sea $f(C)$ el mayor tiempo de fin de sus vértices en l
 
 **Demostración · [Teorema 8.8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html#c8-kosaraju-ok).** **Idea:** la segunda DFS siempre empieza en una componente de la que no puede escaparse.
 
-Por inducción en los árboles ya construidos. El siguiente empieza en el vértice $r$ de mayor fin entre los que quedan; sea $C$ su componente, con $f(C) = f[r]$. Todo $C$ es alcanzable desde $r$ en $G^T$ y ninguno de sus vértices quedó en un árbol anterior, así que todo $C$ cae en este árbol. Un arco de $G^T$ que sale de $C$ hacia $C'$ es un arco de $C'$ a $C$ en $G$, y por el lema $f(C') > f(C) = f[r]$: $C'$ ya quedó entera en un árbol anterior, y la DFS no entra. El costo son dos DFS y construir $G^T$. $\blacksquare$
+Por inducción en los árboles ya construidos. El siguiente empieza en el vértice $r$ de mayor fin entre los que quedan; sea $C$ su componente, con $f(C) = f[r]$. Todo $C$ es alcanzable desde $r$ en $G^T$ y ninguno de sus vértices quedó en un árbol anterior, así que todo $C$ cae en este árbol. Un arco de $G^T$ que sale de $C$ hacia $C'$ es un arco de $C'$ a $C$ en $G$, y por el lema $f(C') > f(C) = f[r]$: $C'$ ya quedó entera en un árbol anterior, y la DFS no entra. El costo son dos DFS y construir $G^T$.
 
 ∎
 

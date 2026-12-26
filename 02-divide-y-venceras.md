@@ -97,7 +97,7 @@ def mergesort(lista):
 
 Al inicio, `salida` está vacía y la afirmación es trivial. En cada vuelta se agrega el menor entre $a[i]$ y $b[j]$; como $a$ y $b$ están ordenadas, ese elemento es menor o igual que todos los que quedan en las dos listas, así que `salida` sigue ordenada y sigue teniendo los menores. El ciclo termina porque $i + j$ crece en cada vuelta. Al salir, una de las listas se agotó y lo que queda de la otra está ordenado y es mayor o igual que todo lo de `salida`: pegarlo al final da una lista ordenada con todos los elementos.
 
-Cada comparación coloca un elemento en `salida`, y la última posición se llena siempre sin comparar (cuando una lista se agota, el resto se copia), así que hay a lo sumo $|a| + |b| - 1$ comparaciones. $\blacksquare$
+Cada comparación coloca un elemento en `salida`, y la última posición se llena siempre sin comparar (cuando una lista se agota, el resto se copia), así que hay a lo sumo $|a| + |b| - 1$ comparaciones.
 
 ∎
 
@@ -224,7 +224,7 @@ $$
 T(n) \le 2\cdot 2\lfloor n/2\rfloor \log_2\lfloor n/2\rfloor + n \le 2n\log_2(n/2) + n = 2n\log_2 n - 2n + n \le 2n \log_2 n.
 $$
 
-El último paso usa $-2n + n = -n \le 0$. $\blacksquare$
+El último paso usa $-2n + n = -n \le 0$.
 
 ∎
 
@@ -371,7 +371,7 @@ Lo sorprendente es el paso 3: aunque la franja puede tener casi todos los puntos
 
 **Lema 2.4** (pocos puntos en la franja). Si dos puntos de la franja están a distancia menor que $\delta$, entre ellos hay a lo sumo seis puntos en el orden por $y$. Por eso basta comparar cada punto con los siete que lo siguen.
 
-**Demostración · [Lema 2.4](https://aaramirez.github.io/algoritmos/02-divide-y-venceras.html#a2-franja).** Sea $p$ un punto de la franja y $q$ uno posterior en el orden por $y$ con $d(p, q) < \delta$. Entonces $q$ está en el rectángulo $R$ de ancho $2\delta$ (la franja) y alto $\delta$ cuyo borde inferior pasa por $p$. Partamos $R$ en ocho cuadrados de lado $\delta/2$, cuatro de cada lado de la recta, y **asignemos** cada punto de $R$ a un cuadrado de su propia mitad: los de la mitad izquierda, a uno de los cuatro cuadrados izquierdos, y los de la derecha, a uno de los derechos. Un punto que está justo sobre la recta (o en el borde entre dos cuadrados) toca a varios cuadrados, pero va a uno solo, del lado de la mitad a la que pertenece. Dos puntos asignados a un mismo cuadrado estarían a distancia a lo sumo $\delta/\sqrt{2} < \delta$, la diagonal del cuadrado; pero los dos serían de la misma mitad, donde todas las distancias son al menos $\delta$. Así que cada cuadrado recibe a lo sumo un punto, y $R$ tiene a lo sumo 8, contando a $p$. Todo punto entre $p$ y $q$ en el orden por $y$ también está en $R$, así que hay a lo sumo seis, y $q$ está entre los siete siguientes de $p$. $\blacksquare$
+**Demostración · [Lema 2.4](https://aaramirez.github.io/algoritmos/02-divide-y-venceras.html#a2-franja).** Sea $p$ un punto de la franja y $q$ uno posterior en el orden por $y$ con $d(p, q) < \delta$. Entonces $q$ está en el rectángulo $R$ de ancho $2\delta$ (la franja) y alto $\delta$ cuyo borde inferior pasa por $p$. Partamos $R$ en ocho cuadrados de lado $\delta/2$, cuatro de cada lado de la recta, y **asignemos** cada punto de $R$ a un cuadrado de su propia mitad: los de la mitad izquierda, a uno de los cuatro cuadrados izquierdos, y los de la derecha, a uno de los derechos. Un punto que está justo sobre la recta (o en el borde entre dos cuadrados) toca a varios cuadrados, pero va a uno solo, del lado de la mitad a la que pertenece. Dos puntos asignados a un mismo cuadrado estarían a distancia a lo sumo $\delta/\sqrt{2} < \delta$, la diagonal del cuadrado; pero los dos serían de la misma mitad, donde todas las distancias son al menos $\delta$. Así que cada cuadrado recibe a lo sumo un punto, y $R$ tiene a lo sumo 8, contando a $p$. Todo punto entre $p$ y $q$ en el orden por $y$ también está en $R$, así que hay a lo sumo seis, y $q$ está entre los siete siguientes de $p$.
 
 ∎
 
@@ -407,7 +407,7 @@ $$
 3\Big(\Big\lceil \frac{1}{2}\Big\lceil \frac{n}{5} \Big\rceil \Big\rceil - 2\Big) \ \ge\ \frac{3n}{10} - 6
 $$
 
-elementos mayores que $p$. El argumento para los menores es simétrico. El lado que se descarta tiene al menos $3n/10 - 6$ elementos, así que el que queda tiene a lo sumo $n - (3n/10 - 6) = 7n/10 + 6$. $\blacksquare$
+elementos mayores que $p$. El argumento para los menores es simétrico. El lado que se descarta tiene al menos $3n/10 - 6$ elementos, así que el que queda tiene a lo sumo $n - (3n/10 - 6) = 7n/10 + 6$.
 
 ∎
 
@@ -425,7 +425,7 @@ $$
 T(n) \le c\Big(\frac{n}{5} + 1\Big) + c\Big(\frac{7n}{10} + 6\Big) + a\,n = \frac{9cn}{10} + 7c + a\,n.
 $$
 
-Esto es a lo sumo $cn$ si $\frac{cn}{10} - 7c - an \ge 0$, es decir, si $c\,(n - 70) \ge 10an$. Para $n \ge 140$ vale $n - 70 \ge n/2$, y con $c = 20a$ queda $c\,(n-70) \ge 10an$. Tomando $n_1 \ge 140$, la inducción cierra y $T(n) = O(n)$. $\blacksquare$
+Esto es a lo sumo $cn$ si $\frac{cn}{10} - 7c - an \ge 0$, es decir, si $c\,(n - 70) \ge 10an$. Para $n \ge 140$ vale $n - 70 \ge n/2$, y con $c = 20a$ queda $c\,(n-70) \ge 10an$. Tomando $n_1 \ge 140$, la inducción cierra y $T(n) = O(n)$.
 
 ∎
 

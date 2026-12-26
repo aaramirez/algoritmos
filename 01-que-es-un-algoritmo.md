@@ -103,7 +103,7 @@ $$
 
 **Mantenimiento.** Supongamos que $I$ vale y que $lo < hi$. Entonces $m = \lfloor (lo + hi)/2 \rfloor$ cumple $lo \le m < hi$. Hay tres casos. - Si $A[m] < x$, por el orden $A[i] \le A[m] < x$ para todo $i \le m$, y el programa hace $lo \leftarrow m + 1$: todos los índices menores que el nuevo $lo$ tienen $A[i] < x$. Además $m + 1 \le hi$. La parte de $hi$ no cambia, así que $I$ sigue valiendo. - Si $A[m] > x$, por el mismo argumento $A[i] \ge A[m] > x$ para todo $i \ge m$, y el programa hace $hi \leftarrow m$, con $lo \le m$: $I$ sigue valiendo. - Si $A[m] = x$, el programa devuelve $m$, que es una respuesta correcta.
 
-**Terminación.** Sea $v = hi - lo$, un natural por $I$. En el primer caso el nuevo valor es $hi - m - 1 < hi - lo$ porque $m \ge lo$; en el segundo, $m - lo < hi - lo$ porque $m < hi$. La variante baja estrictamente en cada vuelta que no devuelve, así que el ciclo termina. Si termina sin devolver, es porque $lo \ge hi$, y con $I$, $lo = hi$. Entonces todo índice $i$ cumple $i < lo$ o $i \ge hi$, y en los dos casos $A[i] \ne x$: $x$ no aparece y devolver $-1$ es correcto. $\blacksquare$
+**Terminación.** Sea $v = hi - lo$, un natural por $I$. En el primer caso el nuevo valor es $hi - m - 1 < hi - lo$ porque $m \ge lo$; en el segundo, $m - lo < hi - lo$ porque $m < hi$. La variante baja estrictamente en cada vuelta que no devuelve, así que el ciclo termina. Si termina sin devolver, es porque $lo \ge hi$, y con $I$, $lo = hi$. Entonces todo índice $i$ cumple $i < lo$ o $i \ge hi$, y en los dos casos $A[i] \ne x$: $x$ no aparece y devolver $-1$ es correcto.
 
 ∎
 
@@ -154,7 +154,7 @@ Con el catálogo de 200, son 100,5 comparaciones en promedio. Para la búsqueda 
 
 Por inducción, después de $k$ vueltas el tamaño es a lo sumo $\lfloor n/2^k \rfloor$ (se usa que $\lfloor \lfloor n/2^k \rfloor / 2 \rfloor = \lfloor n/2^{k+1} \rfloor$). La vuelta $k+1$ solo se hace si el tamaño es al menos 1, es decir, si $2^k \le n$, o sea $k \le \log_2 n$. Entonces la última vuelta posible tiene número $k + 1$ con $k = \lfloor \log_2 n \rfloor$.
 
-Si la llave es menor que todos los elementos, cada vuelta toma la zona izquierda, de tamaño exactamente $\lfloor s/2 \rfloor$: tras $k$ vueltas queda $\lfloor n/2^k \rfloor$, que es positivo mientras $2^k \le n$. Se hacen exactamente $\lfloor \log_2 n \rfloor + 1$ vueltas. $\blacksquare$
+Si la llave es menor que todos los elementos, cada vuelta toma la zona izquierda, de tamaño exactamente $\lfloor s/2 \rfloor$: tras $k$ vueltas queda $\lfloor n/2^k \rfloor$, que es positivo mientras $2^k \le n$. Se hacen exactamente $\lfloor \log_2 n \rfloor + 1$ vueltas.
 
 ∎
 
@@ -326,7 +326,7 @@ En la práctica, muchas comparaciones se resuelven con límites.
 
 **Proposición 1.5** (criterio del límite). Si existe $L = \lim_{n\to\infty} f(n)/g(n)$ (finito o infinito), entonces: si $0 < L < \infty$, $f = \Theta(g)$; si $L = 0$, $f = o(g)$; si $L = \infty$, $f = \omega(g)$.
 
-**Demostración · [Proposición 1.5](https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.html#a1-limites).** Si $0 < L < \infty$, por la definición de límite con $\varepsilon = L/2$ hay un $n_0$ a partir del cual $L/2 \le f(n)/g(n) \le 3L/2$; multiplicando por $g(n) > 0$ se obtiene $\Theta$ con $c_1 = L/2$ y $c_2 = 3L/2$. Si $L = 0$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) < c$, que es la definición de $o$. Si $L = \infty$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) > c$, que es la de $\omega$. $\blacksquare$
+**Demostración · [Proposición 1.5](https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.html#a1-limites).** Si $0 < L < \infty$, por la definición de límite con $\varepsilon = L/2$ hay un $n_0$ a partir del cual $L/2 \le f(n)/g(n) \le 3L/2$; multiplicando por $g(n) > 0$ se obtiene $\Theta$ con $c_1 = L/2$ y $c_2 = 3L/2$. Si $L = 0$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) < c$, que es la definición de $o$. Si $L = \infty$, para cada $c > 0$ hay un $n_0$ a partir del cual $f(n)/g(n) > c$, que es la de $\omega$.
 
 ∎
 
